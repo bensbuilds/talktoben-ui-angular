@@ -94,6 +94,12 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* The composer border stays gray. The caret shows that the field is active. */
+.composer textarea:focus,
+.composer textarea:focus-visible {
+  outline: none;
+}
+
 .sr-only,
 .skip-link {
   position: absolute;
@@ -828,7 +834,10 @@ button.chip:hover {
 }
 
 .chip .chevron {
+  width: 0.875rem;
+  height: 0.875rem;
   margin-left: auto;
+  transition: transform 150ms;
 }
 
 .muted,
@@ -1237,10 +1246,8 @@ html.light .error {
     grid-column: 1;
     grid-row: 1;
     align-self: start;
-    min-height: 0;
-    max-height: 100%;
-    padding: 1rem 0;
-    overflow: auto;
+    padding: 0.75rem 0;
+    overflow-y: auto;
     border-top: 0;
   }
 
