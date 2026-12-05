@@ -27,6 +27,7 @@ import {
   resumeFiles,
 } from './profile-view';
 import { applyTheme, readStoredTheme, themeToggleLabel, type Theme } from './theme';
+import { prefersReducedMotion, typingStep } from './typing-pace';
 
 /** One bubble in the transcript. The opening greeting is not sent to the API. */
 interface Turn {
@@ -92,11 +93,15 @@ export class ChatPage {
   /** Soft edge while more messages sit below the transcript. */
   readonly fadeBottom = signal(false);
   private readonly transcript = viewChild<ElementRef<HTMLElement>>('transcript');
+  private readonly reducedMotion = prefersReducedMotion();
+  /** Characters revealed so far for each assistant turn. */
+  private readonly revealed = signal<Record<string, number>>({});
 
   constructor() {
     applyTheme(this.theme(), localStorage);
     void this.loadProfile();
     this.watchTranscriptEdges();
+    this.watchTyping();
   }
 
   toggleTheme(): void {
@@ -129,6 +134,15 @@ export class ChatPage {
     return formatBubbleTime(when);
   }
 
+  /** Assistant text the visitor can see. Reduced motion shows the whole reply. */
+  shownContent(turn: Turn): string {
+    if (turn.role !== 'assistant' || this.reducedMotion) {
+      return turn.content;
+    }
+    const count = this.revealed()[turn.id] ?? 0;
+    return turn.content.slice(0, Math.min(count, turn.content.length));
+  }
+
   replyBlocks(content: string): ReplyBlock[] {
     return parseAssistantReply(content);
   }
@@ -137,10 +151,16 @@ export class ChatPage {
     return projectsMentionedInReply(content, this.profile()?.projects ?? []);
   }
 
+  /** Blinking caret while the reply is still arriving or still being typed. */
+  showCaret(turn: Turn): boolean {
+    return turn.role === 'assistant' && (turn.pending || this.stillTyping(turn));
+  }
+
   showAskBen(turn: Turn): boolean {
     return (
       turn.role === 'assistant' &&
       !turn.pending &&
+      !this.stillTyping(turn) &&
       !turn.localOnly &&
       turn.content.trim() !== '' &&
       looksLikeUnknownAnswer(turn.content)
@@ -297,6 +317,7 @@ export class ChatPage {
     effect(() => {
       this.turns();
       this.error();
+      this.revealed();
       const node = this.transcript()?.nativeElement;
       if (!node) {
         return;
@@ -306,6 +327,49 @@ export class ChatPage {
         this.updateScrollFades();
       });
     });
+  }
+
+  private watchTyping(): void {
+    effect((onCleanup) => {
+      if (this.reducedMotion) {
+        return;
+      }
+      const revealed = this.revealed();
+      const timers: number[] = [];
+      for (const turn of this.turns()) {
+        if (turn.role !== 'assistant') {
+          continue;
+        }
+        const step = typingStep(turn.content, revealed[turn.id] ?? 0);
+        if (!step) {
+          continue;
+        }
+        timers.push(
+          window.setTimeout(() => {
+            this.revealed.update((current) => {
+              const live = this.turns().find((item) => item.id === turn.id);
+              const next = typingStep(live?.content ?? '', current[turn.id] ?? 0);
+              if (!next) {
+                return current;
+              }
+              return { ...current, [turn.id]: next.next };
+            });
+          }, step.delay),
+        );
+      }
+      onCleanup(() => {
+        for (const id of timers) {
+          window.clearTimeout(id);
+        }
+      });
+    });
+  }
+
+  private stillTyping(turn: Turn): boolean {
+    if (turn.role !== 'assistant' || this.reducedMotion) {
+      return false;
+    }
+    return (this.revealed()[turn.id] ?? 0) < turn.content.length;
   }
 
   private updateScrollFades(): void {

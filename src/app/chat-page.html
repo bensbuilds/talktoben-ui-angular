@@ -254,7 +254,7 @@
                 </p>
                 @if (turn.role === 'assistant') {
                   <div class="reply">
-                    @for (block of replyBlocks(turn.content); track $index) {
+                    @for (block of replyBlocks(shownContent(turn)); track $index) {
                       @if (block.kind === 'paragraph') {
                         <!-- prettier-ignore -->
                         <p class="turn-text">@for (line of block.lines; track $index; let last = $last) {@for (part of line; track $index) {@if (part.kind === 'text') {<ng-container>{{ part.text }}</ng-container>}@else{<a [href]="part.href" [attr.target]="part.external ? '_blank' : null" [attr.rel]="part.external ? 'noopener noreferrer' : null">{{ part.label }}</a>}@if (!last){<br />}}}</p>
@@ -298,8 +298,11 @@
                         </ul>
                       }
                     }
+                    @if (showCaret(turn)) {
+                      <span class="type-caret" aria-hidden="true"></span>
+                    }
                   </div>
-                  @if (projectCards(turn.content); as cards) {
+                  @if (projectCards(shownContent(turn)); as cards) {
                     @if (cards.length > 0) {
                       <ul class="project-cards">
                         @for (project of cards; track project.id) {

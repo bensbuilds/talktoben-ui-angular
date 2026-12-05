@@ -535,6 +535,34 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.type-caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 1em;
+  margin-left: 0.125rem;
+  vertical-align: -0.1em;
+  background: var(--foreground);
+  animation: type-caret-blink 1s step-end infinite;
+}
+
+@keyframes type-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .type-caret {
+    animation: none;
+  }
+}
+
 .reply p + p {
   margin-top: 0.5rem;
 }
