@@ -61,9 +61,14 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               @if (theme() === 'dark') {
                 <circle cx="12" cy="12" r="4" />
-                <path
-                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-                />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
               } @else {
                 <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z" />
               }
@@ -101,7 +106,11 @@
           >
             <span class="starter-icon tone-3" aria-hidden="true">
               <svg class="icon" viewBox="0 0 24 24">
-                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                <path d="M8 5h13" />
+                <path d="M13 12h8" />
+                <path d="M13 19h8" />
+                <path d="M3 10a2 2 0 0 0 2 2h3" />
+                <path d="M3 5v12a2 2 0 0 0 2 2h3" />
               </svg>
             </span>
             <span class="starter-label">Suggested questions</span>
@@ -139,19 +148,22 @@
                   @switch (index) {
                     @case (0) {
                       <svg class="icon" viewBox="0 0 24 24">
-                        <rect x="3" y="7" width="18" height="13" rx="2" />
-                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                        <rect width="20" height="14" x="2" y="6" rx="2" />
                       </svg>
                     }
                     @case (1) {
                       <svg class="icon" viewBox="0 0 24 24">
-                        <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+                        <path d="m18 16 4-4-4-4" />
+                        <path d="m6 8-4 4 4 4" />
+                        <path d="m14.5 4-5 16" />
                       </svg>
                     }
                     @default {
                       <svg class="icon" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="8" />
-                        <circle cx="12" cy="12" r="3" />
+                        <circle cx="12" cy="12" r="10" />
+                        <circle cx="12" cy="12" r="6" />
+                        <circle cx="12" cy="12" r="2" />
                       </svg>
                     }
                   }
@@ -171,7 +183,11 @@
             >
               <span class="starter-icon tone-3" aria-hidden="true">
                 <svg class="icon" viewBox="0 0 24 24">
-                  <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                  <path d="M8 5h13" />
+                  <path d="M13 12h8" />
+                  <path d="M13 19h8" />
+                  <path d="M3 10a2 2 0 0 0 2 2h3" />
+                  <path d="M3 5v12a2 2 0 0 0 2 2h3" />
                 </svg>
               </span>
               <span class="starter-label">More…</span>
@@ -363,7 +379,8 @@
           [attr.aria-label]="busy() ? 'Sending' : 'Send message'"
         >
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 19V5M6 11l6-6 6 6" />
+            <path d="m5 12 7-7 7 7" />
+            <path d="M12 19V5" />
           </svg>
         </button>
       </form>
@@ -390,8 +407,10 @@
           <p class="headline" data-region="headline">{{ profile.headline }}</p>
           <p class="location" data-region="location">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
-              <circle cx="12" cy="10" r="2.2" />
+              <path
+                d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+              />
+              <circle cx="12" cy="10" r="3" />
             </svg>
             {{ profile.location }}
           </p>
@@ -440,8 +459,13 @@
             >
               <span class="chip-icon tone-pdf" aria-hidden="true">
                 <svg class="icon" viewBox="0 0 24 24">
-                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-                  <path d="M14 3v5h5" />
+                  <path
+                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                  />
+                  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+                  <path d="M10 9H8" />
+                  <path d="M16 13H8" />
+                  <path d="M16 17H8" />
                 </svg>
               </span>
               <span class="chip-label">Résumé</span>
@@ -515,8 +539,8 @@
   @switch (tone) {
     @case ('email') {
       <svg class="icon" viewBox="0 0 24 24">
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="M3 7l9 7 9-7" />
+        <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+        <rect x="2" y="4" width="20" height="16" rx="2" />
       </svg>
     }
     @case ('linkedin') {
@@ -527,12 +551,16 @@
       </svg>
     }
     @case ('github') {
-      <svg class="icon" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6" /></svg>
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="m18 16 4-4-4-4" />
+        <path d="m6 8-4 4 4 4" />
+        <path d="m14.5 4-5 16" />
+      </svg>
     }
     @case ('phone') {
       <svg class="icon" viewBox="0 0 24 24">
         <path
-          d="M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"
+          d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"
         />
       </svg>
     }
@@ -544,8 +572,13 @@
     }
     @default {
       <svg class="icon" viewBox="0 0 24 24">
-        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-        <path d="M14 3v5h5" />
+        <path
+          d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+        />
+        <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+        <path d="M10 9H8" />
+        <path d="M16 13H8" />
+        <path d="M16 17H8" />
       </svg>
     }
   }
