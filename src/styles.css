@@ -950,6 +950,7 @@ html.light .error {
 .hood-title,
 .hood-facts dt {
   color: var(--foreground);
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -957,6 +958,10 @@ html.light .error {
   max-width: 48rem;
   font-size: 0.875rem;
   line-height: 1.75rem;
+}
+
+.hood-copy p {
+  margin: 0;
 }
 
 .hood-copy p + p {
@@ -976,7 +981,7 @@ html.light .error {
 }
 
 .hood-figure figcaption {
-  margin-bottom: 0.75rem;
+  margin: 0 0 0.75rem;
   color: var(--muted-foreground);
   font-size: 0.75rem;
   font-weight: 500;
@@ -992,7 +997,10 @@ html.light .error {
 }
 
 .hood-box {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
   padding: 0.75rem 1rem;
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
@@ -1022,6 +1030,7 @@ html.light .error {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 0.5rem;
   color: var(--muted-foreground);
   font-size: 0.75rem;
 }
@@ -1090,10 +1099,15 @@ html.light .error {
   .hood-join {
     flex-direction: column;
     width: 4rem;
+    padding: 0;
   }
 
-  .hood-flow .hood-join:last-of-type {
+  .hood-join-short {
     width: 3rem;
+  }
+
+  .hood-join:not(.hood-join-short) .hood-arrow {
+    margin-top: 0.25rem;
   }
 
   .hood-join-wide,
@@ -1106,7 +1120,6 @@ html.light .error {
   }
 
   .hood-arrow {
-    margin-top: 0.25rem;
     font-size: 1.125rem;
     line-height: 1;
   }
