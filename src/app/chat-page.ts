@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../environments/environment';
 import {
@@ -87,10 +87,16 @@ export class ChatPage {
   readonly portrait = computed(() => portraitUrl(this.profile()?.photoUrl ?? ''));
   readonly contactChips = computed(() => contactChips(this.profile()));
   readonly resumeChips = computed(() => resumeChips(this.profile()));
+  /** Soft edge while older messages sit above the transcript. */
+  readonly fadeTop = signal(false);
+  /** Soft edge while more messages sit below the transcript. */
+  readonly fadeBottom = signal(false);
+  private readonly transcript = viewChild<ElementRef<HTMLElement>>('transcript');
 
   constructor() {
     applyTheme(this.theme(), localStorage);
     void this.loadProfile();
+    this.watchTranscriptEdges();
   }
 
   toggleTheme(): void {
@@ -158,6 +164,11 @@ export class ChatPage {
 
   onPhotoError(): void {
     this.photoFailed.set(true);
+  }
+
+  /** Keep the fade hints in step with the scrollbar. */
+  onTranscriptScroll(): void {
+    this.updateScrollFades();
   }
 
   onDraft(event: Event): void {
@@ -271,6 +282,44 @@ export class ChatPage {
     }
   }
 
+  private watchTranscriptEdges(): void {
+    effect((onCleanup) => {
+      const node = this.transcript()?.nativeElement;
+      if (!node) {
+        return;
+      }
+      const observer = new ResizeObserver(() => this.updateScrollFades());
+      observer.observe(node);
+      onCleanup(() => observer.disconnect());
+      this.updateScrollFades();
+    });
+
+    effect(() => {
+      this.turns();
+      this.error();
+      const node = this.transcript()?.nativeElement;
+      if (!node) {
+        return;
+      }
+      queueMicrotask(() => {
+        node.scrollTop = node.scrollHeight;
+        this.updateScrollFades();
+      });
+    });
+  }
+
+  private updateScrollFades(): void {
+    const node = this.transcript()?.nativeElement;
+    if (!node) {
+      this.fadeTop.set(false);
+      this.fadeBottom.set(false);
+      return;
+    }
+    const fades = transcriptEdgeFades(node.scrollTop, node.scrollHeight, node.clientHeight);
+    this.fadeTop.set(fades.top);
+    this.fadeBottom.set(fades.bottom);
+  }
+
   private async loadProfile(): Promise<void> {
     try {
       const profile = await fetchProfile(environment.apiBaseUrl, this.audienceId);
@@ -292,6 +341,25 @@ export class ChatPage {
       );
     }
   }
+}
+
+/**
+ * Fade the transcript edges only while content is scrolled out of view.
+ * A one-pixel slack matches the Next.js chat, so a rounding error does not flash the fade.
+ */
+export function transcriptEdgeFades(
+  scrollTop: number,
+  scrollHeight: number,
+  clientHeight: number,
+): { top: boolean; bottom: boolean } {
+  const maxScroll = scrollHeight - clientHeight;
+  if (maxScroll <= 1) {
+    return { top: false, bottom: false };
+  }
+  return {
+    top: scrollTop > 4,
+    bottom: scrollTop < maxScroll - 4,
+  };
 }
 
 /** Drop an empty failed reply. A partial reply stays so the visitor can still read it. */

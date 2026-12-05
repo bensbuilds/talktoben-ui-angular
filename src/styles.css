@@ -422,6 +422,39 @@ textarea:focus-visible {
   border: 0;
 }
 
+.transcript-fade {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 1rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.transcript-fade.visible {
+  opacity: 1;
+}
+
+.transcript-fade.top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--card), transparent);
+}
+
+.transcript-fade.bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--card), transparent);
+}
+
+.transcript-frame.plain .transcript-fade.top {
+  background: linear-gradient(to bottom, var(--background), transparent);
+}
+
+.transcript-frame.plain .transcript-fade.bottom {
+  background: linear-gradient(to top, var(--background), transparent);
+}
+
 .transcript {
   flex: 1;
   min-height: 0;
@@ -487,6 +520,11 @@ textarea:focus-visible {
   justify-content: center;
   color: var(--brand);
   background: color-mix(in srgb, var(--brand) 15%, transparent);
+}
+
+.bubble-fallback .icon {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 .turn-text {
@@ -895,6 +933,10 @@ html.light .error {
 
   .transcript {
     padding: 1.25rem;
+  }
+
+  .transcript-fade {
+    height: 1.25rem;
   }
 }
 

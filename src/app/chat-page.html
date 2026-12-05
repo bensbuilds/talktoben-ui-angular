@@ -211,7 +211,14 @@
       }
 
       <div class="transcript-frame" data-region="transcript" [class.plain]="embed">
-        <div class="transcript subtle-scroll" aria-live="polite">
+        <div class="transcript-fade top" [class.visible]="fadeTop()" aria-hidden="true"></div>
+        <div class="transcript-fade bottom" [class.visible]="fadeBottom()" aria-hidden="true"></div>
+        <div
+          #transcript
+          class="transcript subtle-scroll"
+          aria-live="polite"
+          (scroll)="onTranscriptScroll()"
+        >
           <ul class="turns">
             @for (turn of turns(); track turn.id) {
               <li
@@ -226,11 +233,15 @@
                     <span class="bubble-fallback" aria-hidden="true">
                       <svg class="icon" viewBox="0 0 24 24">
                         @if (turn.role === 'user') {
-                          <circle cx="12" cy="8" r="3.2" />
-                          <path d="M5 19c1.4-3 3.8-4.5 7-4.5S17.6 16 19 19" />
+                          <circle cx="12" cy="8" r="5" />
+                          <path d="M20 21a8 8 0 0 0-16 0" />
                         } @else {
-                          <rect x="6" y="8" width="12" height="9" rx="2" />
-                          <path d="M9 8V6h6v2M9 12h.01M15 12h.01" />
+                          <path d="M12 8V4H8" />
+                          <rect x="4" y="8" width="16" height="12" rx="2" />
+                          <path d="M2 14h2" />
+                          <path d="M20 14h2" />
+                          <path d="M15 13v2" />
+                          <path d="M9 13v2" />
                         }
                       </svg>
                     </span>

@@ -1,4 +1,4 @@
-import { rewindForRetry, withoutFailedAssistant } from './chat-page';
+import { rewindForRetry, transcriptEdgeFades, withoutFailedAssistant } from './chat-page';
 
 const opening = {
   id: 'opening',
@@ -30,6 +30,24 @@ describe('withoutFailedAssistant', () => {
       content: 'So far',
       pending: false,
     });
+  });
+});
+
+describe('transcriptEdgeFades', () => {
+  it('hides both edges when the transcript fits', () => {
+    expect(transcriptEdgeFades(0, 200, 200)).toEqual({ top: false, bottom: false });
+  });
+
+  it('fades the bottom while the visitor is still at the top', () => {
+    expect(transcriptEdgeFades(0, 400, 200)).toEqual({ top: false, bottom: true });
+  });
+
+  it('fades the top once the visitor scrolls past the first messages', () => {
+    expect(transcriptEdgeFades(40, 400, 200)).toEqual({ top: true, bottom: true });
+  });
+
+  it('hides the bottom fade at the end of the transcript', () => {
+    expect(transcriptEdgeFades(200, 400, 200)).toEqual({ top: true, bottom: false });
   });
 });
 
