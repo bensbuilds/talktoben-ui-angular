@@ -260,7 +260,7 @@
                       }}</span>
                     </p>
                   } @else {
-                    <div class="reply">
+                    <div class="reply" [class.is-typing]="showCaret(turn)">
                       @for (block of replyBlocks(shownContent(turn)); track $index) {
                         @if (block.kind === 'paragraph') {
                           <!-- prettier-ignore -->
@@ -304,9 +304,6 @@
                             }
                           </ul>
                         }
-                      }
-                      @if (showCaret(turn)) {
-                        <span class="type-caret" aria-hidden="true"></span>
                       }
                     </div>
                     @if (projectCards(shownContent(turn)); as cards) {

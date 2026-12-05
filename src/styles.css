@@ -549,7 +549,11 @@ html.dark .bubble.user {
   min-width: 1.5em;
 }
 
-.type-caret {
+/* On the last line of the reply. A caret after the paragraph would start a new line. */
+.reply.is-typing > p:last-child::after,
+.reply.is-typing > ol:last-child > li:last-child::after,
+.reply.is-typing > ul:last-child > li:last-child::after {
+  content: "";
   display: inline-block;
   width: 0.08em;
   height: 1em;
@@ -572,7 +576,9 @@ html.dark .bubble.user {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .type-caret {
+  .reply.is-typing > p:last-child::after,
+  .reply.is-typing > ol:last-child > li:last-child::after,
+  .reply.is-typing > ul:last-child > li:last-child::after {
     animation: none;
   }
 }
