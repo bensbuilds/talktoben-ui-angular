@@ -1277,23 +1277,20 @@ html.light .error {
   z-index: 80;
   display: flex;
   flex-direction: column;
+  max-height: 100dvh;
+  overflow: hidden;
   color: var(--foreground);
   background: var(--card);
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
 }
 
-.devtools-header,
-.devtools-body section + section {
-  border-top: 1px solid var(--border);
-}
-
 .devtools-header {
   display: flex;
+  flex: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-top: 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1311,12 +1308,18 @@ html.light .error {
 }
 
 .devtools-header p,
-.devtools-hint,
-.devtools-label,
-.devtools-form label {
+.devtools-hint {
   margin: 0.25rem 0 0;
   color: var(--muted-foreground);
   font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.devtools-label,
+.devtools-form label {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
   line-height: 1.25rem;
 }
 
@@ -1325,8 +1328,9 @@ html.light .error {
   flex: 1;
   flex-direction: column;
   gap: 1.5rem;
+  min-height: 0;
   padding: 1rem;
-  overflow: auto;
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
 
@@ -1343,7 +1347,8 @@ html.light .error {
 .devtools-result {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  align-items: flex-start;
+  gap: 0.75rem;
   margin-top: 0.75rem;
 }
 
@@ -1355,7 +1360,9 @@ html.light .error {
 
 .devtools-actions {
   display: flex;
+  flex-flow: row wrap;
   gap: 0.5rem;
+  align-items: center;
   margin-top: 0.25rem;
 }
 
@@ -1398,7 +1405,6 @@ html.light .error {
 .devtools-mono,
 .devtools-form input,
 .devtools-form textarea,
-.devtools-form select,
 .devtools-result pre {
   font-family: 'Geist Mono', ui-monospace, monospace;
 }
@@ -1413,6 +1419,7 @@ html.light .error {
 .devtools-form textarea,
 .devtools-form select,
 .devtools-result pre {
+  align-self: stretch;
   width: 100%;
   color: var(--foreground);
   background: var(--background);
