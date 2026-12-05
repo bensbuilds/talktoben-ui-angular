@@ -70,7 +70,9 @@
                 <path d="m6.34 17.66-1.41 1.41" />
                 <path d="m19.07 4.93-1.41 1.41" />
               } @else {
-                <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z" />
+                <path
+                  d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+                />
               }
             </svg>
           </button>
@@ -243,25 +245,8 @@
                   <div class="reply">
                     @for (block of replyBlocks(turn.content); track $index) {
                       @if (block.kind === 'paragraph') {
-                        <p class="turn-text">
-                          @for (line of block.lines; track $index; let last = $last) {
-                            @for (part of line; track $index) {
-                              @if (part.kind === 'text') {
-                                {{ part.text }}
-                              } @else {
-                                <a
-                                  [href]="part.href"
-                                  [attr.target]="part.external ? '_blank' : null"
-                                  [attr.rel]="part.external ? 'noopener noreferrer' : null"
-                                  >{{ part.label }}</a
-                                >
-                              }
-                            }
-                            @if (!last) {
-                              <br />
-                            }
-                          }
-                        </p>
+                        <!-- prettier-ignore -->
+                        <p class="turn-text">@for (line of block.lines; track $index; let last = $last) {@for (part of line; track $index) {@if (part.kind === 'text') {<ng-container>{{ part.text }}</ng-container>}@else{<a [href]="part.href" [attr.target]="part.external ? '_blank' : null" [attr.rel]="part.external ? 'noopener noreferrer' : null">{{ part.label }}</a>}@if (!last){<br />}}}</p>
                       } @else if (block.ordered) {
                         <ol>
                           @for (item of block.items; track $index) {

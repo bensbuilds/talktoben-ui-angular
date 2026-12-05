@@ -205,6 +205,10 @@ textarea:focus-visible {
   border-radius: 0.9rem;
 }
 
+.theme-button {
+  color: var(--foreground);
+}
+
 .menu-button {
   width: 1.875rem;
   height: 1.875rem;
