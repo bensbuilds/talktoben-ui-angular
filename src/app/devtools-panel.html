@@ -1,0 +1,184 @@
+@if (open()) {
+  <aside class="devtools" aria-label="Developer tools">
+    <header class="devtools-header">
+      <div>
+        <h2>Developer tools</h2>
+        <p>Hidden on the page. Ctrl+Alt+D toggles it. This tab keeps it open across a reload.</p>
+      </div>
+      <button
+        #closeButton
+        id="devtools-close"
+        type="button"
+        class="devtools-button icon"
+        aria-label="Close developer tools"
+        (click)="close()"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </header>
+    <div class="devtools-body">
+      <section aria-labelledby="devtools-stack">
+        <h3 id="devtools-stack">Stack</h3>
+        <div class="devtools-stack">
+          <div>
+            <p class="devtools-label">Frontend</p>
+            <p class="devtools-value">{{ snapshot().frontendLabel }}</p>
+            <p class="devtools-hint">
+              One frontend. The switch below changes which API this page calls.
+            </p>
+          </div>
+          <div>
+            <p class="devtools-label">Backend</p>
+            <div class="devtools-actions">
+              <button
+                type="button"
+                class="devtools-button"
+                [class.primary]="snapshot().apiBackend === 'go'"
+                [class.outline]="snapshot().apiBackend !== 'go'"
+                [attr.aria-pressed]="snapshot().apiBackend === 'go'"
+                (click)="selectBackend('go')"
+              >
+                Go
+              </button>
+              <button
+                type="button"
+                class="devtools-button"
+                [class.primary]="snapshot().apiBackend === 'python'"
+                [class.outline]="snapshot().apiBackend !== 'python'"
+                [attr.aria-pressed]="snapshot().apiBackend === 'python'"
+                [disabled]="!snapshot().pythonConfigured"
+                (click)="selectBackend('python')"
+              >
+                Python
+              </button>
+            </div>
+            <p class="devtools-hint">{{ pythonNote(snapshot()) }}</p>
+          </div>
+          <p class="devtools-mono">
+            {{ snapshot().host || 'unknown host' }} · {{ snapshot().apiBase }}
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="devtools-audience">
+        <h3 id="devtools-audience">Audience</h3>
+        <form class="devtools-form" (submit)="applyAudience($event)">
+          <label for="devtools-audience-id">Audience id</label>
+          <input
+            id="devtools-audience-id"
+            [value]="audienceDraft()"
+            (input)="audienceDraft.set($any($event.target).value); audienceError.set(null)"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="64"
+            placeholder="example"
+          />
+          <p class="devtools-hint">
+            @if (snapshot().audienceId) {
+              On this page: {{ snapshot().audienceId }}
+            } @else {
+              No audience overlay on this page.
+            }
+          </p>
+          @if (audienceError()) {
+            <p class="error" role="alert">{{ audienceError() }}</p>
+          }
+          <div class="devtools-actions">
+            <button type="submit" class="devtools-button primary">Apply</button>
+            <button type="button" class="devtools-button outline" (click)="clearAudience()">
+              Clear
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="devtools-api">
+        <h3 id="devtools-api">API</h3>
+        <div class="devtools-form">
+          <label for="devtools-probe">Call</label>
+          <select
+            id="devtools-probe"
+            [value]="probeId()"
+            (change)="selectProbe($any($event.target).value)"
+          >
+            @for (probe of probes; track probe.id) {
+              <option [value]="probe.id">{{ probe.label }}</option>
+            }
+          </select>
+          <p class="devtools-hint">{{ probeDetail() }}</p>
+
+          @if (probeId() === 'chat') {
+            <label for="devtools-chat-message">Message</label>
+            <textarea
+              id="devtools-chat-message"
+              rows="3"
+              maxlength="4000"
+              [value]="chatMessage()"
+              (input)="chatMessage.set($any($event.target).value)"
+            ></textarea>
+          }
+
+          @if (probeId() === 'ask-ben') {
+            <label for="devtools-ask-question">Question</label>
+            <textarea
+              id="devtools-ask-question"
+              rows="2"
+              maxlength="4000"
+              [value]="askQuestion()"
+              (input)="askQuestion.set($any($event.target).value)"
+            ></textarea>
+            <label for="devtools-ask-reply">Reply</label>
+            <textarea
+              id="devtools-ask-reply"
+              rows="2"
+              maxlength="4000"
+              [value]="askReply()"
+              (input)="askReply.set($any($event.target).value)"
+            ></textarea>
+          }
+
+          <button
+            type="button"
+            class="devtools-button primary"
+            [disabled]="!canRun()"
+            (click)="runProbe()"
+          >
+            {{ pending() ? 'Running…' : 'Run' }}
+          </button>
+
+          @if (run(); as current) {
+            <div role="region" aria-label="API response" class="devtools-result">
+              <p class="devtools-hint">{{ summary(current.result) }}</p>
+              <pre>{{ current.result.body }}</pre>
+              <button type="button" class="devtools-button outline" (click)="copyCurl()">
+                Copy curl
+              </button>
+              @if (notice()) {
+                <p class="devtools-hint">{{ notice() }}</p>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="devtools-source">
+        <h3 id="devtools-source">Source</h3>
+        <p class="devtools-source">
+          <a [href]="uiRepo" target="_blank" rel="noopener noreferrer">talktoben-ui-angular</a>
+          ·
+          <a
+            [href]="apiRepo(snapshot().apiBackend).href"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ apiRepo(snapshot().apiBackend).name }}</a
+          >
+          ·
+          <a [href]="openapiRepo" target="_blank" rel="noopener noreferrer">talktoben-openapi</a>
+        </p>
+      </section>
+    </div>
+  </aside>
+}

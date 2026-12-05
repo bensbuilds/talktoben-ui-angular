@@ -25,6 +25,7 @@ import {
   submitAskBen,
   type ChatMessage,
 } from './chat-stream';
+import { apiBaseFor, resolveApiBackend } from './api-backend';
 import { fetchProfile, normalizeAudienceId, type Profile, type ProfileProject } from './profile';
 import {
   formatBubbleTime,
@@ -74,6 +75,12 @@ export class ChatPage {
   /** `/embed` is the chat-only route. The full page adds the header and sections. */
   readonly embed = this.route.snapshot.data['embed'] === true;
   private readonly audienceId = normalizeAudienceId(this.route.snapshot.queryParamMap.get('for'));
+  /** `?lang=python` calls the Python API. Anything else stays on Go. */
+  readonly apiBackend = resolveApiBackend(window.location.search, environment.pythonApiBaseUrl);
+  private readonly apiBaseUrl = apiBaseFor(this.apiBackend, {
+    go: environment.apiBaseUrl,
+    python: environment.pythonApiBaseUrl,
+  });
   readonly theme = signal<Theme>(readStoredTheme(localStorage));
   readonly themeLabel = computed(() => themeToggleLabel(this.theme()));
   readonly menuOpen = signal(false);
@@ -315,7 +322,7 @@ export class ChatPage {
 
     try {
       await streamChat(
-        environment.apiBaseUrl,
+        this.apiBaseUrl,
         historyFor(this.turns(), assistantId),
         (token) => {
           this.turns.update((turns) =>
@@ -340,7 +347,7 @@ export class ChatPage {
   private async forwardAskBen(turnId: string, question: string, reply: string): Promise<void> {
     this.askBenByTurn.update((current) => ({ ...current, [turnId]: 'sending' }));
     try {
-      await submitAskBen(environment.apiBaseUrl, { question: question.trim(), reply });
+      await submitAskBen(this.apiBaseUrl, { question: question.trim(), reply });
       this.askBenByTurn.update((current) => ({ ...current, [turnId]: 'sent' }));
     } catch {
       this.askBenByTurn.update((current) => ({ ...current, [turnId]: 'error' }));
@@ -441,7 +448,7 @@ export class ChatPage {
 
   private async loadProfile(): Promise<void> {
     try {
-      const profile = await fetchProfile(environment.apiBaseUrl, this.audienceId);
+      const profile = await fetchProfile(this.apiBaseUrl, this.audienceId);
       this.photoFailed.set(false);
       this.profile.set(profile);
       this.turns.set([

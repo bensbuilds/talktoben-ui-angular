@@ -1,4 +1,8 @@
-/** Live Go API. The API must allow this app's origin in CORS before a public deploy. */
+/**
+ * Live APIs. `?lang=python` calls the Python origin.
+ * Both APIs must allow https://angular.talktoben.ai in CORS.
+ */
 export const environment = {
   apiBaseUrl: 'https://api.talktoben.ai',
+  pythonApiBaseUrl: 'https://api.python.talktoben.ai',
 };

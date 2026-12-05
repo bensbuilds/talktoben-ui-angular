@@ -1,0 +1,262 @@
+import {
+  curlForProbe,
+  devtoolsProbeId,
+  devtoolsProbeRequest,
+  devtoolsQueryOpens,
+  devtoolsSnapshot,
+  hrefForAudience,
+  hrefForBackend,
+  hrefWithUpdates,
+  isAbortError,
+  isDevtoolsShortcut,
+  probeSummary,
+  readDevtoolsOpen,
+  runDevtoolsProbe,
+  writeDevtoolsOpen,
+  type DevtoolsProbeRequest,
+} from './devtools';
+
+const origins = {
+  go: 'https://api.example.test',
+  python: 'https://api.python.example.test/',
+};
+
+const page = 'https://angular.talktoben.ai/embed?for=keep#chat';
+
+describe('devtools shortcut and query', () => {
+  it('accepts Ctrl+Alt+D only', () => {
+    expect(
+      isDevtoolsShortcut({
+        code: 'KeyD',
+        ctrlKey: true,
+        altKey: true,
+        metaKey: false,
+        shiftKey: false,
+        repeat: false,
+      }),
+    ).toBe(true);
+    expect(
+      isDevtoolsShortcut({
+        code: 'KeyD',
+        ctrlKey: true,
+        altKey: true,
+        metaKey: false,
+        shiftKey: true,
+        repeat: false,
+      }),
+    ).toBe(false);
+  });
+
+  it('opens only for devtools=1', () => {
+    expect(devtoolsQueryOpens('?devtools=1&for=a')).toBe(true);
+    expect(devtoolsQueryOpens('?devtools=true')).toBe(false);
+  });
+});
+
+describe('devtools session flag', () => {
+  it('reads and writes the open flag', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+    };
+    expect(readDevtoolsOpen(storage)).toBe(false);
+    writeDevtoolsOpen(storage, true);
+    expect(readDevtoolsOpen(storage)).toBe(true);
+    writeDevtoolsOpen(storage, false);
+    expect(readDevtoolsOpen(storage)).toBe(false);
+  });
+
+  it('treats a blocked store as closed', () => {
+    const storage = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+      removeItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    expect(readDevtoolsOpen(storage)).toBe(false);
+    writeDevtoolsOpen(storage, true);
+    writeDevtoolsOpen(null, true);
+  });
+});
+
+describe('devtools navigation', () => {
+  it('updates and deletes query keys without leaving the host path', () => {
+    expect(hrefWithUpdates(page, { lang: 'python' })).toBe('/embed?for=keep&lang=python#chat');
+    expect(hrefWithUpdates(page, { for: null })).toBe('/embed#chat');
+  });
+
+  it('drops lang for Go and sets it for Python', () => {
+    expect(
+      hrefForBackend('https://angular.talktoben.ai/embed?for=keep&lang=python#chat', 'go'),
+    ).toBe('/embed?for=keep#chat');
+    expect(hrefForBackend(page, 'python')).toBe('/embed?for=keep&lang=python#chat');
+  });
+
+  it('rejects an audience slug that is not valid', () => {
+    expect(hrefForAudience(page, 'Seesaw')).toBe('/embed?for=seesaw#chat');
+    expect(hrefForAudience(page, '123')).toBeNull();
+    expect(hrefForAudience(page, '  ')).toBe('/embed#chat');
+  });
+});
+
+describe('devtoolsSnapshot', () => {
+  it('points Python at the configured origin', () => {
+    const snapshot = devtoolsSnapshot('Angular.TalkToBen.ai', '?lang=python&for=Seesaw', origins);
+    expect(snapshot).toMatchObject({
+      host: 'angular.talktoben.ai',
+      apiBackend: 'python',
+      apiBase: 'https://api.python.example.test',
+      audienceId: 'seesaw',
+      pythonConfigured: true,
+      frontendLabel: 'Angular · TypeScript',
+    });
+  });
+
+  it('stays on Go when Python is not configured', () => {
+    const snapshot = devtoolsSnapshot('angular.talktoben.ai', '?lang=python', {
+      go: origins.go,
+      python: '',
+    });
+    expect(snapshot.apiBackend).toBe('go');
+    expect(snapshot.pythonConfigured).toBe(false);
+    expect(snapshot.apiBase).toBe(origins.go);
+  });
+});
+
+describe('devtools probes', () => {
+  const baseInput = {
+    apiBase: 'https://api.example.test/',
+    audienceId: 'seesaw',
+    chatMessage: 'Hi',
+    askQuestion: 'Gap?',
+    askReply: 'Not in the notes.',
+  };
+
+  it('builds each call and skips blank text', () => {
+    expect(devtoolsProbeId('chat')).toBe('chat');
+    expect(devtoolsProbeId('nope')).toBeNull();
+    expect(devtoolsProbeRequest({ ...baseInput, id: 'health', apiBase: 'ftp://no' })).toBeNull();
+    expect(devtoolsProbeRequest({ ...baseInput, id: 'health' })?.url).toBe(
+      'https://api.example.test/health',
+    );
+    expect(devtoolsProbeRequest({ ...baseInput, id: 'profile' })?.url).toBe(
+      'https://api.example.test/api/profile?for=seesaw',
+    );
+    expect(devtoolsProbeRequest({ ...baseInput, id: 'chat', chatMessage: ' ' })).toBeNull();
+    expect(devtoolsProbeRequest({ ...baseInput, id: 'ask-ben', askReply: '' })).toBeNull();
+    const chat = devtoolsProbeRequest({ ...baseInput, id: 'chat' });
+    expect(JSON.parse(chat?.body ?? '')).toEqual({
+      messages: [{ role: 'user', content: 'Hi' }],
+      audience: 'seesaw',
+    });
+  });
+
+  it('quotes a PowerShell curl command', () => {
+    const request: DevtoolsProbeRequest = {
+      id: 'ask-ben',
+      method: 'POST',
+      url: 'https://api.example.test/api/ask-ben',
+      headers: { 'Content-Type': 'application/json' },
+      body: `{"reply":"it's"}`,
+    };
+    expect(curlForProbe(request)).toBe(
+      `curl.exe -sS -X POST "https://api.example.test/api/ask-ben" -H "Content-Type: application/json" -d '{"reply":"it''s"}'`,
+    );
+  });
+
+  it('summarizes status and timing', () => {
+    expect(
+      probeSummary({
+        ok: false,
+        status: 0,
+        elapsedMs: 12,
+        method: 'GET',
+        url: 'https://api.example.test/health',
+        contentType: '',
+        body: 'down',
+        truncated: false,
+      }),
+    ).toBe('GET failed · 12 ms');
+  });
+});
+
+describe('runDevtoolsProbe', () => {
+  const request: DevtoolsProbeRequest = {
+    id: 'health',
+    method: 'GET',
+    url: 'https://api.example.test/health',
+    headers: { Accept: 'application/json' },
+  };
+
+  it('pretty-prints JSON and records elapsed time', async () => {
+    let clock = 10;
+    const result = await runDevtoolsProbe(
+      request,
+      async () =>
+        new Response('{"ok":true}', {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      { now: () => (clock += 5) },
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      status: 200,
+      elapsedMs: 5,
+      body: '{\n  "ok": true\n}',
+      truncated: false,
+    });
+  });
+
+  it('caps a long body and reports a network failure', async () => {
+    const long = await runDevtoolsProbe(request, async () => new Response('abcdef'), {
+      maxChars: 3,
+    });
+    expect(long.truncated).toBe(true);
+    expect(long.body).toBe('abc\n… truncated');
+
+    const failed = await runDevtoolsProbe(request, async () => {
+      throw new Error('offline');
+    });
+    expect(failed).toMatchObject({ ok: false, status: 0, body: 'offline' });
+
+    const empty = await runDevtoolsProbe(request, async () => new Response('  '));
+    expect(empty.body).toBe('(empty body)');
+
+    const text = await runDevtoolsProbe(request, async () => new Response('not-json'));
+    expect(text.body).toBe('not-json');
+  });
+
+  it('rethrows an abort and a failed body read', async () => {
+    await expect(
+      runDevtoolsProbe(request, async () => {
+        throw new DOMException('stopped', 'AbortError');
+      }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+
+    const unreadable = await runDevtoolsProbe(request, async () => {
+      return {
+        ok: false,
+        status: 500,
+        headers: { get: () => 'text/plain' },
+        text: async () => {
+          throw new Error('cut off');
+        },
+      } as unknown as Response;
+    });
+    expect(unreadable.body).toBe('cut off');
+    expect(isAbortError(new DOMException('stopped', 'AbortError'))).toBe(true);
+    expect(isAbortError(new Error('other'))).toBe(false);
+  });
+});

@@ -531,14 +531,18 @@
       <div class="hood-inner">
         <div class="hood-lead">
           <h2 id="under-the-hood-heading">Under the Hood</h2>
-          <p>Live backend: <strong>Go</strong></p>
+          <p>
+            Live backend:
+            <strong>{{ apiBackend === 'python' ? 'Python (FastAPI)' : 'Go' }}</strong>
+          </p>
         </div>
         <div class="hood-copy">
           <p>
-            TalkToBen is a full-stack AI chat built with Angular, TypeScript, and Go (with a Python
-            FastAPI twin behind the same OpenAPI contract). It streams answers about Ben's
-            experience from a private curated knowledge store — not a live conversation with Ben
-            himself.
+            TalkToBen is a full-stack AI chat built with Angular, TypeScript, and
+            {{ apiBackend === 'python' ? 'Python (FastAPI)' : 'Go' }} (with a
+            {{ apiBackend === 'python' ? 'Go twin' : 'Python FastAPI twin' }} behind the same
+            OpenAPI contract). It streams answers about Ben's experience from a private curated
+            knowledge store — not a live conversation with Ben himself.
           </p>
           <p>
             This page is a static site and the API runs on Amazon ECS Express Mode. The browser
@@ -564,7 +568,7 @@
               <span class="hood-arrow">→</span>
             </div>
             <div class="hood-box">
-              <p class="hood-title">Go API</p>
+              <p class="hood-title">{{ apiBackend === 'python' ? 'Python API' : 'Go API' }}</p>
               <p class="hood-detail">OpenAPI · orchestration · keys stay server-side</p>
             </div>
             <div class="hood-join hood-join-short" aria-hidden="true">
@@ -598,9 +602,16 @@
           <div>
             <dt>API</dt>
             <dd>
-              A Go service on ECS Express Mode exposes <code>GET /api/profile</code>,
-              <code>POST /api/chat</code>, and <code>POST /api/ask-ben</code> from a shared OpenAPI
-              spec (Python FastAPI twin for parity). Credentials never reach the browser.
+              @if (apiBackend === 'python') {
+                A Python FastAPI service on ECS Express Mode exposes <code>GET /api/profile</code>,
+                <code>POST /api/chat</code>, and <code>POST /api/ask-ben</code> from a shared
+                OpenAPI spec (Go twin for parity). This page calls that FastAPI backend. Credentials
+                never reach the browser.
+              } @else {
+                A Go service on ECS Express Mode exposes <code>GET /api/profile</code>,
+                <code>POST /api/chat</code>, and <code>POST /api/ask-ben</code> from a shared
+                OpenAPI spec (Python FastAPI twin for parity). Credentials never reach the browser.
+              }
             </dd>
           </div>
           <div>
@@ -631,11 +642,15 @@
                 >talktoben-ui-angular</a
               >,
               <a
-                href="https://github.com/bensbuilds/talktoben-api-go"
+                [href]="
+                  apiBackend === 'python'
+                    ? 'https://github.com/bensbuilds/talktoben-api-python'
+                    : 'https://github.com/bensbuilds/talktoben-api-go'
+                "
                 target="_blank"
                 rel="noopener noreferrer"
-                >talktoben-api-go</a
-              >, and
+                >{{ apiBackend === 'python' ? 'talktoben-api-python' : 'talktoben-api-go' }}</a>,
+              and
               <a
                 href="https://github.com/bensbuilds/talktoben-openapi"
                 target="_blank"
@@ -647,13 +662,18 @@
                 target="_blank"
                 rel="noopener noreferrer"
                 >talktoben.ai</a
-              >. The Python FastAPI twin lives in
+              >. The
+              {{ apiBackend === 'python' ? 'Go twin' : 'Python FastAPI twin' }}
+              lives in
               <a
-                href="https://github.com/bensbuilds/talktoben-api-python"
+                [href]="
+                  apiBackend === 'python'
+                    ? 'https://github.com/bensbuilds/talktoben-api-go'
+                    : 'https://github.com/bensbuilds/talktoben-api-python'
+                "
                 target="_blank"
                 rel="noopener noreferrer"
-                >talktoben-api-python</a
-              >.
+                >{{ apiBackend === 'python' ? 'talktoben-api-go' : 'talktoben-api-python' }}</a>.
             </dd>
           </div>
         </dl>
