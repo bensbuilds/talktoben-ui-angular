@@ -535,6 +535,11 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.pending-dots {
+  display: inline-block;
+  min-width: 1.5em;
+}
+
 .type-caret {
   display: inline-block;
   width: 0.08em;
@@ -903,26 +908,158 @@ html.light .error {
   color: #991b1b;
 }
 
-#under-the-hood {
-  max-width: 80rem;
-  margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+.hood {
+  scroll-margin-top: 4rem;
   border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
-#under-the-hood h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.5rem;
+.hood-inner {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
 }
 
-#under-the-hood p {
-  max-width: 46rem;
+.hood-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.hood-lead h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.hood-lead p,
+.hood-copy,
+.hood-detail,
+.hood-facts dd {
   color: var(--muted-foreground);
 }
 
-#under-the-hood code {
+.hood-lead p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hood-lead strong,
+.hood-title,
+.hood-facts dt {
   color: var(--foreground);
+  font-weight: 500;
+}
+
+.hood-copy {
+  max-width: 48rem;
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+}
+
+.hood-copy p + p {
+  margin-top: 0.75rem;
+}
+
+.hood-copy code,
+.hood-facts code {
+  color: color-mix(in srgb, var(--foreground) 80%, transparent);
   font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.hood-figure {
+  max-width: 56rem;
+  margin: 2rem 0 0;
+}
+
+.hood-figure figcaption {
+  margin-bottom: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hood-flow,
+.hood-knowledge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hood-box {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.hood-title,
+.hood-detail,
+.hood-facts dt,
+.hood-facts dd {
+  margin: 0;
+}
+
+.hood-detail,
+.hood-facts dd {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.hood-facts dd {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.hood-join {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.hood-join-wide,
+.hood-arrow {
+  display: none;
+}
+
+.hood-knowledge {
+  margin-top: 0.75rem;
+}
+
+.hood-facts {
+  display: grid;
+  max-width: 56rem;
+  margin: 2rem 0 0;
+  gap: 1.25rem;
+}
+
+.hood-facts > div {
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.hood-facts dt {
+  font-size: 0.875rem;
+}
+
+.hood-facts a {
+  color: var(--brand);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.hood-facts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .subtle-scroll {
@@ -931,6 +1068,67 @@ html.light .error {
 }
 
 @media (min-width: 640px) {
+  .hood-inner {
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .hood-lead h2 {
+    font-size: 1.875rem;
+  }
+
+  .hood-copy {
+    font-size: 1rem;
+  }
+
+  .hood-flow {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .hood-join {
+    flex-direction: column;
+    width: 4rem;
+  }
+
+  .hood-flow .hood-join:last-of-type {
+    width: 3rem;
+  }
+
+  .hood-join-wide,
+  .hood-arrow {
+    display: block;
+  }
+
+  .hood-join-narrow {
+    display: none;
+  }
+
+  .hood-arrow {
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .hood-knowledge {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    margin-top: 0.75rem;
+  }
+
+  .hood-knowledge .hood-box {
+    grid-column: 3;
+  }
+
+  .hood-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hood-source {
+    grid-column: 1 / -1;
+  }
+
   .header-bar,
   .chat-column {
     padding-right: 1.5rem;
@@ -969,6 +1167,11 @@ html.light .error {
 }
 
 @media (min-width: 1024px) {
+  .hood-inner {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+
   .section-menu {
     display: none;
   }

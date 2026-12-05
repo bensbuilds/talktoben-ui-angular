@@ -26,7 +26,7 @@
           <span>TalkToBen <span class="brand-ai">AI</span></span>
         </a>
         <div class="header-actions">
-          <div class="section-menu">
+          <div class="section-menu" #sectionMenu>
             <button
               type="button"
               class="menu-button"
@@ -96,7 +96,7 @@
       }
 
       @if (!embed) {
-        <div class="starters-mobile">
+        <div class="starters-mobile" #starterMenu>
           <button
             type="button"
             class="starter-toggle"
@@ -174,7 +174,7 @@
               </button>
             </li>
           }
-          <li class="more-questions">
+          <li class="more-questions" #moreMenu>
             <button
               type="button"
               class="starter-card"
@@ -253,93 +253,101 @@
                   <time [attr.datetime]="turn.at.toISOString()">{{ bubbleTime(turn.at) }}</time>
                 </p>
                 @if (turn.role === 'assistant') {
-                  <div class="reply">
-                    @for (block of replyBlocks(shownContent(turn)); track $index) {
-                      @if (block.kind === 'paragraph') {
-                        <!-- prettier-ignore -->
-                        <p class="turn-text">@for (line of block.lines; track $index; let last = $last) {@for (part of line; track $index) {@if (part.kind === 'text') {<ng-container>{{ part.text }}</ng-container>}@else{<a [href]="part.href" [attr.target]="part.external ? '_blank' : null" [attr.rel]="part.external ? 'noopener noreferrer' : null">{{ part.label }}</a>}@if (!last){<br />}}}</p>
-                      } @else if (block.ordered) {
-                        <ol>
-                          @for (item of block.items; track $index) {
-                            <li>
-                              @for (part of item; track $index) {
-                                @if (part.kind === 'text') {
-                                  {{ part.text }}
-                                } @else {
-                                  <a
-                                    [href]="part.href"
-                                    [attr.target]="part.external ? '_blank' : null"
-                                    [attr.rel]="part.external ? 'noopener noreferrer' : null"
-                                    >{{ part.label }}</a
-                                  >
+                  @if (turn.pending && shownContent(turn) === '') {
+                    <p class="turn-text">
+                      <span class="pending-dots" aria-label="Waiting for reply">{{
+                        pendingMark()
+                      }}</span>
+                    </p>
+                  } @else {
+                    <div class="reply">
+                      @for (block of replyBlocks(shownContent(turn)); track $index) {
+                        @if (block.kind === 'paragraph') {
+                          <!-- prettier-ignore -->
+                          <p class="turn-text">@for (line of block.lines; track $index; let last = $last) {@for (part of line; track $index) {@if (part.kind === 'text') {<ng-container>{{ part.text }}</ng-container>}@else{<a [href]="part.href" [attr.target]="part.external ? '_blank' : null" [attr.rel]="part.external ? 'noopener noreferrer' : null">{{ part.label }}</a>}@if (!last){<br />}}}</p>
+                        } @else if (block.ordered) {
+                          <ol>
+                            @for (item of block.items; track $index) {
+                              <li>
+                                @for (part of item; track $index) {
+                                  @if (part.kind === 'text') {
+                                    {{ part.text }}
+                                  } @else {
+                                    <a
+                                      [href]="part.href"
+                                      [attr.target]="part.external ? '_blank' : null"
+                                      [attr.rel]="part.external ? 'noopener noreferrer' : null"
+                                      >{{ part.label }}</a
+                                    >
+                                  }
                                 }
-                              }
-                            </li>
-                          }
-                        </ol>
-                      } @else {
-                        <ul>
-                          @for (item of block.items; track $index) {
-                            <li>
-                              @for (part of item; track $index) {
-                                @if (part.kind === 'text') {
-                                  {{ part.text }}
-                                } @else {
-                                  <a
-                                    [href]="part.href"
-                                    [attr.target]="part.external ? '_blank' : null"
-                                    [attr.rel]="part.external ? 'noopener noreferrer' : null"
-                                    >{{ part.label }}</a
-                                  >
+                              </li>
+                            }
+                          </ol>
+                        } @else {
+                          <ul>
+                            @for (item of block.items; track $index) {
+                              <li>
+                                @for (part of item; track $index) {
+                                  @if (part.kind === 'text') {
+                                    {{ part.text }}
+                                  } @else {
+                                    <a
+                                      [href]="part.href"
+                                      [attr.target]="part.external ? '_blank' : null"
+                                      [attr.rel]="part.external ? 'noopener noreferrer' : null"
+                                      >{{ part.label }}</a
+                                    >
+                                  }
                                 }
-                              }
+                              </li>
+                            }
+                          </ul>
+                        }
+                      }
+                      @if (showCaret(turn)) {
+                        <span class="type-caret" aria-hidden="true"></span>
+                      }
+                    </div>
+                    @if (projectCards(shownContent(turn)); as cards) {
+                      @if (cards.length > 0) {
+                        <ul class="project-cards">
+                          @for (project of cards; track project.id) {
+                            <li>
+                              <a
+                                class="project-card"
+                                [href]="project.url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                [attr.aria-label]="project.name + '. ' + project.summary"
+                              >
+                                <strong>{{ project.name }}</strong>
+                                <span>{{ project.summary }}</span>
+                              </a>
                             </li>
                           }
                         </ul>
                       }
                     }
-                    @if (showCaret(turn)) {
-                      <span class="type-caret" aria-hidden="true"></span>
-                    }
-                  </div>
-                  @if (projectCards(shownContent(turn)); as cards) {
-                    @if (cards.length > 0) {
-                      <ul class="project-cards">
-                        @for (project of cards; track project.id) {
-                          <li>
-                            <a
-                              class="project-card"
-                              [href]="project.url"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              [attr.aria-label]="project.name + '. ' + project.summary"
-                            >
-                              <strong>{{ project.name }}</strong>
-                              <span>{{ project.summary }}</span>
-                            </a>
-                          </li>
+                    @if (showAskBen(turn)) {
+                      <div class="ask-ben">
+                        @if (askBenStatus(turn.id) === 'sent') {
+                          <p>Sent to the real Ben — thanks for the question.</p>
+                        } @else {
+                          <button
+                            type="button"
+                            [disabled]="askBenStatus(turn.id) === 'sending'"
+                            (click)="sendToBen(turn.id)"
+                          >
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                              <rect x="3" y="5" width="18" height="14" rx="2" />
+                              <path d="m3 7 9 6 9-6" />
+                            </svg>
+                            {{ askBenLabel(turn.id) }}
+                          </button>
                         }
-                      </ul>
+                      </div>
                     }
-                  }
-                  @if (showAskBen(turn)) {
-                    <div class="ask-ben">
-                      @if (askBenStatus(turn.id) === 'sent') {
-                        <p>Sent to the real Ben — thanks for the question.</p>
-                      } @else {
-                        <button
-                          type="button"
-                          [disabled]="askBenStatus(turn.id) === 'sending'"
-                          (click)="sendToBen(turn.id)"
-                        >
-                          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="3" y="5" width="18" height="14" rx="2" />
-                            <path d="m3 7 9 6 9-6" />
-                          </svg>
-                          {{ askBenLabel(turn.id) }}
-                        </button>
-                      }
-                    </div>
                   }
                 } @else {
                   <p class="turn-text">{{ turn.content }}</p>
@@ -516,20 +524,140 @@
   @if (!embed) {
     <section
       id="under-the-hood"
+      class="hood"
       data-region="under-the-hood"
       aria-labelledby="under-the-hood-heading"
     >
-      <h2 id="under-the-hood-heading">Under the Hood</h2>
-      <p>
-        This page is an Angular client for TalkToBen. It loads the public profile from the TalkToBen
-        API and posts each turn to <code>POST /api/chat</code>. Replies stream back as server-sent
-        events, and the transcript stays in the browser.
-      </p>
-      <p>
-        The live site at <a href="https://talktoben.ai">talktoben.ai</a> is the Next.js client. It
-        calls the same HTTP API. This Angular app is a second frontend for that contract.
-      </p>
-      <p>Answers come from Ben's approved notes. This is not a live conversation with Ben.</p>
+      <div class="hood-inner">
+        <div class="hood-lead">
+          <h2 id="under-the-hood-heading">Under the Hood</h2>
+          <p>Live backend: <strong>Go</strong></p>
+        </div>
+        <div class="hood-copy">
+          <p>
+            TalkToBen is a full-stack AI chat built with Angular, TypeScript, and Go (with a Python
+            FastAPI twin behind the same OpenAPI contract). It streams answers about Ben's
+            experience from a private curated knowledge store — not a live conversation with Ben
+            himself.
+          </p>
+          <p>
+            This page is a static site and the API runs on Amazon ECS Express Mode. The browser
+            keeps the session transcript and posts each turn straight to the API; replies stream
+            back over Server-Sent Events (SSE). Approved Markdown and profile JSON load from S3 into
+            the API's memory and reload when the content sync publishes a new revision, so edits go
+            live without a redeploy. Each turn builds the system prompt from those notes (prompt
+            grounding, not RAG). A chat-only <code>/embed</code> route lets other sites (like
+            whoisben.dev) host the same assistant in an iframe.
+          </p>
+        </div>
+        <figure class="hood-figure" aria-label="TalkToBen architecture">
+          <figcaption>Architecture</figcaption>
+          <div class="hood-flow">
+            <div class="hood-box">
+              <p class="hood-title">Angular</p>
+              <p class="hood-detail">Full page · /embed · mobile section menu</p>
+            </div>
+            <div class="hood-join" aria-hidden="true">
+              <span class="hood-join-wide">HTTP</span>
+              <span class="hood-join-wide">SSE</span>
+              <span class="hood-join-narrow">↓ HTTP / SSE</span>
+              <span class="hood-arrow">→</span>
+            </div>
+            <div class="hood-box">
+              <p class="hood-title">Go API</p>
+              <p class="hood-detail">OpenAPI · orchestration · keys stay server-side</p>
+            </div>
+            <div class="hood-join" aria-hidden="true">
+              <span class="hood-join-narrow">↓</span>
+              <span class="hood-arrow">→</span>
+            </div>
+            <div class="hood-box">
+              <p class="hood-title">OpenAI</p>
+              <p class="hood-detail">Response generation in streamed chunks</p>
+            </div>
+          </div>
+          <div class="hood-knowledge">
+            <div class="hood-box">
+              <p class="hood-title">Private knowledge (S3)</p>
+              <p class="hood-detail">
+                Profile JSON + Markdown (+ optional audience overlays). Synced from a private repo;
+                loaded by the API into the system prompt — not RAG.
+              </p>
+            </div>
+          </div>
+        </figure>
+        <dl class="hood-facts">
+          <div>
+            <dt>Frontend</dt>
+            <dd>
+              Angular and TypeScript. The page loads the public profile, then the browser owns chat,
+              streaming, and the mobile section menu. <code>/embed</code> is the same chat without
+              site chrome.
+            </dd>
+          </div>
+          <div>
+            <dt>API</dt>
+            <dd>
+              A Go service on ECS Express Mode exposes <code>GET /api/profile</code>,
+              <code>POST /api/chat</code>, and <code>POST /api/ask-ben</code> from a shared OpenAPI
+              spec (Python FastAPI twin for parity). Credentials never reach the browser.
+            </dd>
+          </div>
+          <div>
+            <dt>Streaming</dt>
+            <dd>
+              The browser talks to the API directly over SSE. The full transcript stays in the
+              browser. The API appends the latest question from each turn to a JSONL log and does
+              not keep a transcript database.
+            </dd>
+          </div>
+          <div>
+            <dt>Knowledge</dt>
+            <dd>
+              Private Markdown and profile JSON sync to S3 on merge, and the APIs pick up new
+              revisions within about a minute. Optional <code>?for=</code> audience overlays re-rank
+              approved facts only. If a topic is not covered, the assistant says so instead of
+              inventing details, and the visitor can send that question to the real Ben.
+            </dd>
+          </div>
+          <div class="hood-source">
+            <dt>Source</dt>
+            <dd>
+              Public code for this host:
+              <a
+                href="https://github.com/bensbuilds/talktoben-ui-angular"
+                target="_blank"
+                rel="noopener noreferrer"
+                >talktoben-ui-angular</a
+              >,
+              <a
+                href="https://github.com/bensbuilds/talktoben-api-go"
+                target="_blank"
+                rel="noopener noreferrer"
+                >talktoben-api-go</a
+              >, and
+              <a
+                href="https://github.com/bensbuilds/talktoben-openapi"
+                target="_blank"
+                rel="noopener noreferrer"
+                >talktoben-openapi</a
+              >. The Next.js client lives in
+              <a
+                href="https://github.com/bensbuilds/talktoben.ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                >talktoben.ai</a
+              >. The Python FastAPI twin lives in
+              <a
+                href="https://github.com/bensbuilds/talktoben-api-python"
+                target="_blank"
+                rel="noopener noreferrer"
+                >talktoben-api-python</a
+              >.
+            </dd>
+          </div>
+        </dl>
+      </div>
     </section>
   }
 </div>

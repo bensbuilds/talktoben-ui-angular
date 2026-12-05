@@ -1,5 +1,15 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../environments/environment';
 import {
@@ -59,6 +69,7 @@ interface ProfileChip {
 })
 export class ChatPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** `/embed` is the chat-only route. The full page adds the header and sections. */
   readonly embed = this.route.snapshot.data['embed'] === true;
@@ -94,6 +105,10 @@ export class ChatPage {
   readonly fadeBottom = signal(false);
   private readonly transcript = viewChild<ElementRef<HTMLElement>>('transcript');
   private readonly reducedMotion = prefersReducedMotion();
+  private readonly pendingFrame = signal(0);
+  private readonly sectionMenu = viewChild<ElementRef<HTMLElement>>('sectionMenu');
+  private readonly starterMenu = viewChild<ElementRef<HTMLElement>>('starterMenu');
+  private readonly moreMenu = viewChild<ElementRef<HTMLElement>>('moreMenu');
   /** Characters revealed so far for each assistant turn. */
   private readonly revealed = signal<Record<string, number>>({});
 
@@ -102,6 +117,36 @@ export class ChatPage {
     void this.loadProfile();
     this.watchTranscriptEdges();
     this.watchTyping();
+    const dots = window.setInterval(() => {
+      this.pendingFrame.update((frame) => (frame + 1) % 3);
+    }, 400);
+    this.destroyRef.onDestroy(() => window.clearInterval(dots));
+  }
+
+  pendingMark(): string {
+    return '.'.repeat(this.pendingFrame() + 1);
+  }
+
+  /** Escape and a click outside close the same menus as the Next.js page. */
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') {
+      return;
+    }
+    this.menuOpen.set(false);
+    this.startersOpen.set(false);
+    this.moreOpen.set(false);
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onDocumentPointerDown(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof Node)) {
+      return;
+    }
+    this.closeMenuOutside(this.sectionMenu(), target, () => this.menuOpen.set(false));
+    this.closeMenuOutside(this.starterMenu(), target, () => this.startersOpen.set(false));
+    this.closeMenuOutside(this.moreMenu(), target, () => this.moreOpen.set(false));
   }
 
   toggleTheme(): void {
@@ -363,6 +408,16 @@ export class ChatPage {
         }
       });
     });
+  }
+
+  private closeMenuOutside(
+    menu: ElementRef<HTMLElement> | undefined,
+    target: Node,
+    close: () => void,
+  ): void {
+    if (!menu?.nativeElement.contains(target)) {
+      close();
+    }
   }
 
   private stillTyping(turn: Turn): boolean {
