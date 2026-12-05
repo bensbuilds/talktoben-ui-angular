@@ -92,7 +92,9 @@ describe('devtools session flag', () => {
 
 describe('devtools navigation', () => {
   it('updates and deletes query keys without leaving the host path', () => {
-    expect(hrefWithUpdates(page, { lang: 'python' })).toBe('/embed?for=keep&lang=python#chat');
+    expect(hrefWithUpdates(page, { backend: 'python' })).toBe(
+      '/embed?for=keep&backend=python#chat',
+    );
     expect(hrefWithUpdates(page, { for: null })).toBe('/embed#chat');
   });
 
@@ -100,7 +102,7 @@ describe('devtools navigation', () => {
     expect(
       hrefForBackend('https://angular.talktoben.ai/embed?for=keep&lang=python#chat', 'go'),
     ).toBe('/embed?for=keep#chat');
-    expect(hrefForBackend(page, 'python')).toBe('/embed?for=keep&lang=python#chat');
+    expect(hrefForBackend(page, 'python')).toBe('/embed?for=keep&backend=python#chat');
   });
 
   it('rejects an audience slug that is not valid', () => {
@@ -112,7 +114,11 @@ describe('devtools navigation', () => {
 
 describe('devtoolsSnapshot', () => {
   it('points Python at the configured origin', () => {
-    const snapshot = devtoolsSnapshot('Angular.TalkToBen.ai', '?lang=python&for=Seesaw', origins);
+    const snapshot = devtoolsSnapshot(
+      'Angular.TalkToBen.ai',
+      '?backend=python&for=Seesaw',
+      origins,
+    );
     expect(snapshot).toMatchObject({
       host: 'angular.talktoben.ai',
       apiBackend: 'python',

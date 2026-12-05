@@ -8,16 +8,17 @@ export interface ApiOrigins {
 }
 
 /**
- * Parse `?lang=go|python`. Invalid or missing values stay on the Go API.
- * This page has one host, so the query selects the API instead of redirecting
- * to python.talktoben.ai (that host is the Next.js client).
+ * Parse `?backend=go|python`. `?lang=` is the older name and applies only when
+ * `backend` is absent. Invalid or missing values stay on the Go API.
+ * This page has one host, so the query selects the API.
  */
 export function apiBackendFromSearch(search: string): ApiBackend | null {
-  const raw = new URLSearchParams(search.startsWith('?') ? search : `?${search}`).get('lang');
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const raw = params.has('backend') ? params.get('backend') : params.get('lang');
   return raw === 'go' || raw === 'python' ? raw : null;
 }
 
-/** Go, unless `?lang=python` and this build has a Python origin. */
+/** Go, unless `?backend=python` and this build has a Python origin. */
 export function resolveApiBackend(search: string, pythonBase: string): ApiBackend {
   const requested = apiBackendFromSearch(search);
   if (requested === 'python' && pythonBase.trim() !== '') {

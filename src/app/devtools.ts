@@ -179,10 +179,10 @@ export function hrefWithUpdates(href: string, updates: Record<string, string | n
 
 /**
  * Path that selects `backend` on this host.
- * Go is the default, so that choice drops `lang`. Python keeps `?lang=python`.
+ * Go is the default, so that choice drops the parameter. The older `lang` key is removed.
  */
 export function hrefForBackend(href: string, backend: ApiBackend): string {
-  return hrefWithUpdates(href, { lang: backend === 'go' ? null : backend });
+  return hrefWithUpdates(href, { backend: backend === 'go' ? null : backend, lang: null });
 }
 
 /**
