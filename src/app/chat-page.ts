@@ -1,0 +1,399 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { environment } from '../environments/environment';
+import {
+  looksLikeUnknownAnswer,
+  parseAssistantReply,
+  projectsMentionedInReply,
+  type ReplyBlock,
+} from './assistant-reply';
+import {
+  embedOpeningMessage,
+  publicChatError,
+  streamChat,
+  submitAskBen,
+  type ChatMessage,
+} from './chat-stream';
+import { fetchProfile, normalizeAudienceId, type Profile, type ProfileProject } from './profile';
+import {
+  formatBubbleTime,
+  formatPhone,
+  hostLabel,
+  moreStarters,
+  pathTail,
+  phoneHref,
+  portraitUrl,
+  resumeFiles,
+} from './profile-view';
+import { applyTheme, readStoredTheme, themeToggleLabel, type Theme } from './theme';
+
+/** One bubble in the transcript. The opening greeting is not sent to the API. */
+interface Turn {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  localOnly: boolean;
+  pending: boolean;
+  at: Date;
+}
+
+/** Ask Ben button state for one assistant turn. */
+type AskBenStatus = 'idle' | 'sending' | 'sent' | 'error';
+
+/** A sidebar chip. Disabled chips render as text with “(soon)”. */
+interface ProfileChip {
+  label: string;
+  title: string;
+  href: string;
+  enabled: boolean;
+  tone: 'email' | 'linkedin' | 'github' | 'phone' | 'website' | 'pdf' | 'word';
+  downloadName?: string;
+}
+
+@Component({
+  selector: 'app-chat-page',
+  imports: [NgTemplateOutlet],
+  templateUrl: './chat-page.html',
+})
+export class ChatPage {
+  private readonly route = inject(ActivatedRoute);
+
+  /** `/embed` is the chat-only route. The full page adds the header and sections. */
+  readonly embed = this.route.snapshot.data['embed'] === true;
+  private readonly audienceId = normalizeAudienceId(this.route.snapshot.queryParamMap.get('for'));
+  readonly theme = signal<Theme>(readStoredTheme(localStorage));
+  readonly themeLabel = computed(() => themeToggleLabel(this.theme()));
+  readonly menuOpen = signal(false);
+  readonly startersOpen = signal(false);
+  readonly moreOpen = signal(false);
+  readonly resumeOpen = signal(false);
+  readonly draft = signal('');
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly profile = signal<Profile | null>(null);
+  readonly loadError = signal<string | null>(null);
+  readonly photoFailed = signal(false);
+  readonly turns = signal<Turn[]>([]);
+  private readonly askBenByTurn = signal<Record<string, AskBenStatus>>({});
+  readonly canSend = computed(() => this.draft().trim() !== '' && !this.busy());
+  readonly assistantName = computed(() => `${this.profile()?.displayName ?? 'Ben'} (AI)`);
+  readonly featuredStarters = computed(() => (this.profile()?.starters ?? []).slice(0, 3));
+  readonly moreQuestions = moreStarters;
+  readonly mobileQuestions = computed(() => {
+    const starters = this.profile()?.starters ?? [];
+    return [...starters, ...moreStarters.filter((question) => !starters.includes(question))];
+  });
+  readonly portrait = computed(() => portraitUrl(this.profile()?.photoUrl ?? ''));
+  readonly contactChips = computed(() => contactChips(this.profile()));
+  readonly resumeChips = computed(() => resumeChips(this.profile()));
+
+  constructor() {
+    applyTheme(this.theme(), localStorage);
+    void this.loadProfile();
+  }
+
+  toggleTheme(): void {
+    const next: Theme = this.theme() === 'dark' ? 'light' : 'dark';
+    this.theme.set(next);
+    applyTheme(next, localStorage);
+  }
+
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  toggleStarters(): void {
+    this.startersOpen.update((open) => !open);
+  }
+
+  toggleMore(): void {
+    this.moreOpen.update((open) => !open);
+  }
+
+  toggleResume(): void {
+    this.resumeOpen.update((open) => !open);
+  }
+
+  bubbleTime(when: Date): string {
+    return formatBubbleTime(when);
+  }
+
+  replyBlocks(content: string): ReplyBlock[] {
+    return parseAssistantReply(content);
+  }
+
+  projectCards(content: string): ProfileProject[] {
+    return projectsMentionedInReply(content, this.profile()?.projects ?? []);
+  }
+
+  showAskBen(turn: Turn): boolean {
+    return (
+      turn.role === 'assistant' &&
+      !turn.pending &&
+      !turn.localOnly &&
+      turn.content.trim() !== '' &&
+      looksLikeUnknownAnswer(turn.content)
+    );
+  }
+
+  askBenStatus(turnId: string): AskBenStatus {
+    return this.askBenByTurn()[turnId] ?? 'idle';
+  }
+
+  askBenLabel(turnId: string): string {
+    const status = this.askBenStatus(turnId);
+    if (status === 'sending') {
+      return 'Sending…';
+    }
+    if (status === 'error') {
+      return 'Retry send to Ben';
+    }
+    return 'Send this question to the real Ben';
+  }
+
+  onPhotoError(): void {
+    this.photoFailed.set(true);
+  }
+
+  onDraft(event: Event): void {
+    const target = event.target;
+    if (!(target instanceof HTMLTextAreaElement)) {
+      return;
+    }
+    this.draft.set(target.value);
+  }
+
+  onSubmit(event: Event): void {
+    event.preventDefault();
+    void this.send(this.draft());
+  }
+
+  /** Enter sends. Shift+Enter keeps the newline, because a textarea does not submit. */
+  onComposerKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    void this.send(this.draft());
+  }
+
+  retry(): void {
+    const rewound = rewindForRetry(this.turns());
+    if (!rewound) {
+      return;
+    }
+    this.turns.set(rewound.remaining);
+    void this.send(rewound.content);
+  }
+
+  sendToBen(turnId: string): void {
+    const turns = this.turns();
+    const index = turns.findIndex((turn) => turn.id === turnId);
+    const reply = turns[index];
+    const question = [...turns.slice(0, index)]
+      .reverse()
+      .find((turn) => turn.role === 'user' && !turn.localOnly);
+    if (!reply || !question || question.content.trim() === '') {
+      return;
+    }
+    void this.forwardAskBen(turnId, question.content, reply.content);
+  }
+
+  async send(raw: string): Promise<void> {
+    const content = raw.trim();
+    if (!content || this.busy()) {
+      return;
+    }
+
+    const assistantId = crypto.randomUUID();
+    const sentAt = new Date();
+    this.draft.set('');
+    this.error.set(null);
+    this.busy.set(true);
+    this.startersOpen.set(false);
+    this.moreOpen.set(false);
+    this.turns.update((turns) => [
+      ...turns,
+      {
+        id: crypto.randomUUID(),
+        role: 'user',
+        content,
+        localOnly: false,
+        pending: false,
+        at: sentAt,
+      },
+      {
+        id: assistantId,
+        role: 'assistant',
+        content: '',
+        localOnly: false,
+        pending: true,
+        at: sentAt,
+      },
+    ]);
+
+    try {
+      await streamChat(
+        environment.apiBaseUrl,
+        historyFor(this.turns(), assistantId),
+        (token) => {
+          this.turns.update((turns) =>
+            turns.map((turn) =>
+              turn.id === assistantId ? { ...turn, content: turn.content + token } : turn,
+            ),
+          );
+        },
+        { audienceId: this.audienceId },
+      );
+      this.turns.update((turns) =>
+        turns.map((turn) => (turn.id === assistantId ? { ...turn, pending: false } : turn)),
+      );
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : publicChatError());
+      this.turns.update((turns) => withoutFailedAssistant(turns, assistantId));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async forwardAskBen(turnId: string, question: string, reply: string): Promise<void> {
+    this.askBenByTurn.update((current) => ({ ...current, [turnId]: 'sending' }));
+    try {
+      await submitAskBen(environment.apiBaseUrl, { question: question.trim(), reply });
+      this.askBenByTurn.update((current) => ({ ...current, [turnId]: 'sent' }));
+    } catch {
+      this.askBenByTurn.update((current) => ({ ...current, [turnId]: 'error' }));
+    }
+  }
+
+  private async loadProfile(): Promise<void> {
+    try {
+      const profile = await fetchProfile(environment.apiBaseUrl, this.audienceId);
+      this.photoFailed.set(false);
+      this.profile.set(profile);
+      this.turns.set([
+        {
+          id: 'opening',
+          role: 'assistant',
+          content: this.embed ? embedOpeningMessage : profile.openingMessage,
+          localOnly: true,
+          pending: false,
+          at: new Date(),
+        },
+      ]);
+    } catch (error) {
+      this.loadError.set(
+        error instanceof Error ? error.message : 'The profile could not be loaded.',
+      );
+    }
+  }
+}
+
+/** Drop an empty failed reply. A partial reply stays so the visitor can still read it. */
+export function withoutFailedAssistant(turns: readonly Turn[], assistantId: string): Turn[] {
+  const assistant = turns.find((turn) => turn.id === assistantId);
+  if (assistant && assistant.content.trim() !== '') {
+    return turns.map((turn) => (turn.id === assistantId ? { ...turn, pending: false } : turn));
+  }
+  return turns.filter((turn) => turn.id !== assistantId);
+}
+
+/** Remove the latest visitor turn so Retry can send it again. */
+export function rewindForRetry(
+  turns: readonly Turn[],
+): { remaining: Turn[]; content: string } | null {
+  let lastUserIndex = -1;
+  for (let index = turns.length - 1; index >= 0; index -= 1) {
+    const turn = turns[index];
+    if (turn && turn.role === 'user' && !turn.localOnly) {
+      lastUserIndex = index;
+      break;
+    }
+  }
+  if (lastUserIndex === -1) {
+    return null;
+  }
+  const content = turns[lastUserIndex]?.content ?? '';
+  if (content.trim() === '') {
+    return null;
+  }
+  return { remaining: turns.slice(0, lastUserIndex), content };
+}
+
+function historyFor(turns: readonly Turn[], assistantId: string): ChatMessage[] {
+  return turns
+    .filter((turn) => !turn.localOnly && turn.id !== assistantId && turn.content.trim() !== '')
+    .map((turn) => ({ role: turn.role, content: turn.content }));
+}
+
+function contactChips(profile: Profile | null): ProfileChip[] {
+  if (!profile) {
+    return [];
+  }
+  const { email, linkedin, github, phone } = profile.links;
+  return [
+    {
+      label: email || 'Email',
+      title: email || 'Email',
+      href: email ? `mailto:${email}` : '',
+      enabled: email.trim() !== '',
+      tone: 'email',
+    },
+    {
+      label: linkedin ? pathTail(linkedin) : 'LinkedIn',
+      title: linkedin || 'LinkedIn',
+      href: linkedin,
+      enabled: linkedin.trim() !== '',
+      tone: 'linkedin',
+    },
+    {
+      label: github ? pathTail(github) : 'GitHub',
+      title: github || 'GitHub',
+      href: github,
+      enabled: github.trim() !== '',
+      tone: 'github',
+    },
+    {
+      label: phone ? formatPhone(phone) : 'Phone',
+      title: phone ? formatPhone(phone) : 'Phone',
+      href: phone ? phoneHref(phone) : '',
+      enabled: phone.trim() !== '',
+      tone: 'phone',
+    },
+  ];
+}
+
+function resumeChips(profile: Profile | null): ProfileChip[] {
+  const website = profile?.links.website ?? '';
+  const websiteName = website ? hostLabel(website) : 'whoisben.dev';
+  return [
+    {
+      label: websiteName,
+      title: `${websiteName} — web résumé`,
+      href: website,
+      enabled: website.trim() !== '',
+      tone: 'website',
+    },
+    {
+      label: 'PDF résumé',
+      title: 'Download résumé (PDF)',
+      href: resumeFiles.pdf,
+      enabled: true,
+      tone: 'pdf',
+      downloadName: 'Benjamin_Gregg_Resume.pdf',
+    },
+    {
+      label: 'Word résumé',
+      title: 'Download résumé (Word)',
+      href: resumeFiles.word,
+      enabled: true,
+      tone: 'word',
+      downloadName: 'Benjamin_Gregg_Resume.docx',
+    },
+  ];
+}

@@ -1,0 +1,151 @@
+import {
+  embedOpeningMessage,
+  publicChatError,
+  parseSseBlock,
+  readTokenText,
+  readChatStream,
+  streamChat,
+  submitAskBen,
+} from './chat-stream';
+
+describe('embedOpeningMessage', () => {
+  it('includes the sentence the shared suite looks for', () => {
+    expect(embedOpeningMessage).toContain(
+      "Ask me anything about experience, stack, projects, or what's next.",
+    );
+  });
+});
+
+describe('publicChatError', () => {
+  it('explains a rate limit', () => {
+    expect(publicChatError(429)).toContain('Too many requests');
+  });
+
+  it('explains a server failure', () => {
+    expect(publicChatError(503)).toContain('our side');
+  });
+
+  it('uses a generic message otherwise', () => {
+    expect(publicChatError()).toContain('unexpected');
+    expect(publicChatError(400)).toContain('unexpected');
+  });
+});
+
+describe('parseSseBlock', () => {
+  it('reads an event name and data', () => {
+    expect(parseSseBlock('event: token\ndata: {"text":"Hi"}')).toEqual({
+      event: 'token',
+      data: '{"text":"Hi"}',
+    });
+  });
+
+  it('ignores a block with no data line', () => {
+    expect(parseSseBlock('event: token')).toBeNull();
+  });
+});
+
+describe('readTokenText', () => {
+  it('returns the text field', () => {
+    expect(readTokenText('{"text":"Fixture "}')).toBe('Fixture ');
+  });
+
+  it('returns an empty string for other payloads', () => {
+    expect(readTokenText('{}')).toBe('');
+    expect(readTokenText('not-json')).toBe('');
+  });
+});
+
+describe('readChatStream', () => {
+  it('emits token text and finishes on done', async () => {
+    const body = [
+      'event: token',
+      'data: {"text":"Fixture "}',
+      '',
+      'event: token',
+      'data: {"text":"reply."}',
+      '',
+      'event: done',
+      'data: {}',
+      '',
+      '',
+    ].join('\n');
+    const tokens: string[] = [];
+    await readChatStream(new Response(body, { status: 200 }), (text) => tokens.push(text));
+    expect(tokens.join('')).toBe('Fixture reply.');
+  });
+
+  it('rejects a failed response', async () => {
+    await expect(readChatStream(new Response('', { status: 500 }), () => {})).rejects.toThrow(
+      /our side/i,
+    );
+  });
+
+  it('rejects when the stream ends without done', async () => {
+    const body = 'event: token\ndata: {"text":"Hi"}\n\n';
+    await expect(readChatStream(new Response(body, { status: 200 }), () => {})).rejects.toThrow(
+      /unexpected/i,
+    );
+  });
+});
+
+describe('streamChat', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the audience id with the transcript', async () => {
+    let requested = { url: '', body: '' };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        requested = { url, body: String(init?.body ?? '') };
+        return new Response('event: done\ndata: {}\n\n', {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream' },
+        });
+      }),
+    );
+    await streamChat('http://127.0.0.1:8099', [{ role: 'user', content: 'Hi' }], () => {}, {
+      audienceId: 'fixture-co',
+    });
+    expect(requested.url).toBe('http://127.0.0.1:8099/api/chat');
+    expect(JSON.parse(requested.body)).toEqual({
+      messages: [{ role: 'user', content: 'Hi' }],
+      audience: 'fixture-co',
+    });
+  });
+});
+
+describe('submitAskBen', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('posts the question and the reply', async () => {
+    let requested = '';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        requested = url;
+        return new Response(JSON.stringify({ id: 'q1', message: 'Sent' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+    await expect(
+      submitAskBen('http://127.0.0.1:8099', { question: 'Where?', reply: 'Not in my notes.' }),
+    ).resolves.toEqual({ id: 'q1', message: 'Sent' });
+    expect(requested).toBe('http://127.0.0.1:8099/api/ask-ben');
+  });
+
+  it('uses a visitor-safe message when the API rejects the send', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 503 })),
+    );
+    await expect(
+      submitAskBen('http://127.0.0.1:8099', { question: 'Where?', reply: 'Not in my notes.' }),
+    ).rejects.toThrow(/our side/i);
+  });
+});

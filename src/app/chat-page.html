@@ -1,0 +1,552 @@
+<a class="skip-link" href="#chat-input">Skip to message</a>
+
+<div class="page" [class.embed]="embed">
+  @if (!embed) {
+    <header class="site-header" data-region="header">
+      <div class="header-bar">
+        <a class="brand" href="/" data-region="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16.5" cy="14.2" r="12.2" fill="currentColor" />
+            <path
+              fill="currentColor"
+              d="M9.2 22.8c-.2 1.9-1.5 4.4-3.6 6.2 2.4-.35 4.55-1.55 5.9-3.35.55-.7.95-1.45 1.15-2.2-.95.05-1.95-.15-3.45-.65z"
+            />
+            <text
+              x="16.2"
+              y="19.2"
+              text-anchor="middle"
+              font-family="system-ui, sans-serif"
+              font-size="15"
+              font-weight="600"
+              fill="#ffffff"
+            >
+              b
+            </text>
+          </svg>
+          <span>TalkToBen <span class="brand-ai">AI</span></span>
+        </a>
+        <div class="header-actions">
+          <div class="section-menu">
+            <button
+              type="button"
+              class="menu-button"
+              data-region="menu"
+              [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+              [attr.aria-expanded]="menuOpen()"
+              [attr.aria-controls]="menuOpen() ? 'section-menu' : null"
+              (click)="toggleMenu()"
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                @if (menuOpen()) {
+                  <path d="M6 6l12 12M18 6L6 18" />
+                } @else {
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                }
+              </svg>
+            </button>
+            @if (menuOpen()) {
+              <nav id="section-menu" class="section-menu-panel" aria-label="Page sections">
+                <a href="#about" (click)="closeMenu()">About Me</a>
+                <a href="#under-the-hood" (click)="closeMenu()">Under the Hood</a>
+              </nav>
+            }
+          </div>
+          <button
+            type="button"
+            class="theme-button"
+            data-region="theme"
+            [attr.aria-label]="themeLabel()"
+            (click)="toggleTheme()"
+          >
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              @if (theme() === 'dark') {
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                />
+              } @else {
+                <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z" />
+              }
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+  }
+
+  <div class="workspace">
+    <section class="chat-column" data-region="chat" aria-labelledby="chat-heading">
+      <h1 id="chat-heading" class="sr-only">Talk to Ben</h1>
+
+      @if (loadError(); as message) {
+        <p class="load-error">{{ message }}</p>
+      }
+
+      @if (profile()?.audience; as audience) {
+        <p class="audience-note">
+          Tailored for <strong>{{ audience.company }}</strong> — {{ audience.label }}
+        </p>
+      }
+
+      @if (!embed) {
+        <div class="starters-mobile">
+          <button
+            type="button"
+            class="starter-toggle"
+            data-region="suggested"
+            [disabled]="busy()"
+            [attr.aria-expanded]="startersOpen()"
+            [attr.aria-controls]="startersOpen() ? 'starter-list' : null"
+            (click)="toggleStarters()"
+          >
+            <span class="starter-icon tone-3" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+              </svg>
+            </span>
+            <span class="starter-label">Suggested questions</span>
+            <svg
+              class="chevron"
+              [class.open]="startersOpen()"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          @if (startersOpen()) {
+            <ul id="starter-list" class="starter-menu">
+              @for (question of mobileQuestions(); track question) {
+                <li>
+                  <button type="button" (click)="send(question)">{{ question }}</button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <ul class="starters-desktop" data-region="starters">
+          @for (starter of featuredStarters(); track starter; let index = $index) {
+            <li>
+              <button
+                type="button"
+                class="starter-card"
+                [attr.data-region]="'starter-' + index"
+                [disabled]="busy()"
+                (click)="send(starter)"
+              >
+                <span [class]="'starter-icon tone-' + index" aria-hidden="true">
+                  @switch (index) {
+                    @case (0) {
+                      <svg class="icon" viewBox="0 0 24 24">
+                        <rect x="3" y="7" width="18" height="13" rx="2" />
+                        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    }
+                    @case (1) {
+                      <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />
+                      </svg>
+                    }
+                    @default {
+                      <svg class="icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    }
+                  }
+                </span>
+                <span class="starter-label">{{ starter }}</span>
+              </button>
+            </li>
+          }
+          <li class="more-questions">
+            <button
+              type="button"
+              class="starter-card"
+              data-region="starter-more"
+              [disabled]="busy()"
+              [attr.aria-expanded]="moreOpen()"
+              (click)="toggleMore()"
+            >
+              <span class="starter-icon tone-3" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                </svg>
+              </span>
+              <span class="starter-label">More…</span>
+              <svg class="chevron" [class.open]="moreOpen()" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            @if (moreOpen()) {
+              <ul class="starter-menu">
+                @for (question of moreQuestions; track question) {
+                  <li>
+                    <button type="button" (click)="send(question)">{{ question }}</button>
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        </ul>
+      }
+
+      <div class="transcript-frame" data-region="transcript" [class.plain]="embed">
+        <div class="transcript subtle-scroll" aria-live="polite">
+          <ul class="turns">
+            @for (turn of turns(); track turn.id) {
+              <li
+                class="bubble"
+                [class.user]="turn.role === 'user'"
+                [attr.data-region]="turn.id === 'opening' ? 'opening' : null"
+              >
+                <p class="bubble-meta">
+                  @if (turn.role === 'assistant' && portrait() && !photoFailed()) {
+                    <img class="bubble-avatar" [src]="portrait()" alt="" (error)="onPhotoError()" />
+                  } @else {
+                    <span class="bubble-fallback" aria-hidden="true">
+                      <svg class="icon" viewBox="0 0 24 24">
+                        @if (turn.role === 'user') {
+                          <circle cx="12" cy="8" r="3.2" />
+                          <path d="M5 19c1.4-3 3.8-4.5 7-4.5S17.6 16 19 19" />
+                        } @else {
+                          <rect x="6" y="8" width="12" height="9" rx="2" />
+                          <path d="M9 8V6h6v2M9 12h.01M15 12h.01" />
+                        }
+                      </svg>
+                    </span>
+                  }
+                  <span class="bubble-name">{{
+                    turn.role === 'user' ? 'You' : assistantName()
+                  }}</span>
+                  <span aria-hidden="true">·</span>
+                  <time [attr.datetime]="turn.at.toISOString()">{{ bubbleTime(turn.at) }}</time>
+                </p>
+                @if (turn.role === 'assistant') {
+                  <div class="reply">
+                    @for (block of replyBlocks(turn.content); track $index) {
+                      @if (block.kind === 'paragraph') {
+                        <p class="turn-text">
+                          @for (line of block.lines; track $index; let last = $last) {
+                            @for (part of line; track $index) {
+                              @if (part.kind === 'text') {
+                                {{ part.text }}
+                              } @else {
+                                <a
+                                  [href]="part.href"
+                                  [attr.target]="part.external ? '_blank' : null"
+                                  [attr.rel]="part.external ? 'noopener noreferrer' : null"
+                                  >{{ part.label }}</a
+                                >
+                              }
+                            }
+                            @if (!last) {
+                              <br />
+                            }
+                          }
+                        </p>
+                      } @else if (block.ordered) {
+                        <ol>
+                          @for (item of block.items; track $index) {
+                            <li>
+                              @for (part of item; track $index) {
+                                @if (part.kind === 'text') {
+                                  {{ part.text }}
+                                } @else {
+                                  <a
+                                    [href]="part.href"
+                                    [attr.target]="part.external ? '_blank' : null"
+                                    [attr.rel]="part.external ? 'noopener noreferrer' : null"
+                                    >{{ part.label }}</a
+                                  >
+                                }
+                              }
+                            </li>
+                          }
+                        </ol>
+                      } @else {
+                        <ul>
+                          @for (item of block.items; track $index) {
+                            <li>
+                              @for (part of item; track $index) {
+                                @if (part.kind === 'text') {
+                                  {{ part.text }}
+                                } @else {
+                                  <a
+                                    [href]="part.href"
+                                    [attr.target]="part.external ? '_blank' : null"
+                                    [attr.rel]="part.external ? 'noopener noreferrer' : null"
+                                    >{{ part.label }}</a
+                                  >
+                                }
+                              }
+                            </li>
+                          }
+                        </ul>
+                      }
+                    }
+                  </div>
+                  @if (projectCards(turn.content); as cards) {
+                    @if (cards.length > 0) {
+                      <ul class="project-cards">
+                        @for (project of cards; track project.id) {
+                          <li>
+                            <a
+                              class="project-card"
+                              [href]="project.url"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              [attr.aria-label]="project.name + '. ' + project.summary"
+                            >
+                              <strong>{{ project.name }}</strong>
+                              <span>{{ project.summary }}</span>
+                            </a>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  }
+                  @if (showAskBen(turn)) {
+                    <div class="ask-ben">
+                      @if (askBenStatus(turn.id) === 'sent') {
+                        <p>Sent to the real Ben — thanks for the question.</p>
+                      } @else {
+                        <button
+                          type="button"
+                          [disabled]="askBenStatus(turn.id) === 'sending'"
+                          (click)="sendToBen(turn.id)"
+                        >
+                          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2" />
+                            <path d="m3 7 9 6 9-6" />
+                          </svg>
+                          {{ askBenLabel(turn.id) }}
+                        </button>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <p class="turn-text">{{ turn.content }}</p>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      @if (error(); as message) {
+        <div class="chat-alert" role="alert">
+          <p>{{ message }}</p>
+          <button type="button" [disabled]="busy()" (click)="retry()">Retry</button>
+        </div>
+      }
+
+      <form class="composer" data-region="composer" (submit)="onSubmit($event)">
+        <label class="sr-only" for="chat-input">Message</label>
+        <textarea
+          id="chat-input"
+          data-region="message"
+          rows="1"
+          maxlength="4000"
+          placeholder="Ask me anything..."
+          [disabled]="busy()"
+          [value]="draft()"
+          (input)="onDraft($event)"
+          (keydown)="onComposerKeydown($event)"
+        ></textarea>
+        <button
+          type="submit"
+          class="send"
+          data-region="send"
+          [disabled]="!canSend()"
+          [attr.aria-label]="busy() ? 'Sending' : 'Send message'"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 19V5M6 11l6-6 6 6" />
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    @if (!embed) {
+      <aside id="about" data-region="about">
+        <h2 class="about-label">About Me</h2>
+        @if (profile(); as profile) {
+          <div class="portrait-frame" data-region="portrait">
+            @if (portrait() && !photoFailed()) {
+              <img
+                [src]="portrait()"
+                [alt]="'Portrait of ' + profile.name"
+                (error)="onPhotoError()"
+              />
+            } @else {
+              <span class="portrait-fallback" aria-hidden="true">{{
+                profile.displayName.slice(0, 1)
+              }}</span>
+            }
+          </div>
+          <h2 class="display-name" data-region="profile-name">{{ profile.displayName }}</h2>
+          <p class="headline" data-region="headline">{{ profile.headline }}</p>
+          <p class="location" data-region="location">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+              <circle cx="12" cy="10" r="2.2" />
+            </svg>
+            {{ profile.location }}
+          </p>
+          <div class="chips">
+            @for (chip of contactChips(); track chip.tone) {
+              @if (chip.enabled) {
+                <a
+                  class="chip"
+                  [attr.data-region]="'chip-' + chip.tone"
+                  [href]="chip.href"
+                  [attr.title]="chip.title"
+                  [attr.target]="chip.href.startsWith('http') ? '_blank' : null"
+                  [attr.rel]="chip.href.startsWith('http') ? 'noopener noreferrer' : null"
+                >
+                  <span [class]="'chip-icon tone-' + chip.tone" aria-hidden="true">
+                    <ng-container
+                      [ngTemplateOutlet]="chipIcon"
+                      [ngTemplateOutletContext]="{ tone: chip.tone }"
+                    />
+                  </span>
+                  <span class="chip-label">{{ chip.label }}</span>
+                </a>
+              } @else {
+                <span
+                  class="chip soon"
+                  [attr.data-region]="'chip-' + chip.tone"
+                  [attr.title]="chip.title"
+                >
+                  <span [class]="'chip-icon tone-' + chip.tone" aria-hidden="true">
+                    <ng-container
+                      [ngTemplateOutlet]="chipIcon"
+                      [ngTemplateOutletContext]="{ tone: chip.tone }"
+                    />
+                  </span>
+                  <span class="chip-label">{{ chip.label }} (soon)</span>
+                </span>
+              }
+            }
+
+            <button
+              type="button"
+              class="chip"
+              data-region="chip-resume"
+              [attr.aria-expanded]="resumeOpen()"
+              (click)="toggleResume()"
+            >
+              <span class="chip-icon tone-pdf" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 3v5h5" />
+                </svg>
+              </span>
+              <span class="chip-label">Résumé</span>
+              <svg
+                class="chevron"
+                [class.open]="resumeOpen()"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            @if (resumeOpen()) {
+              @for (chip of resumeChips(); track chip.tone) {
+                @if (chip.enabled) {
+                  <a
+                    class="chip"
+                    [href]="chip.href"
+                    [attr.title]="chip.title"
+                    [attr.download]="chip.downloadName"
+                    [attr.target]="
+                      chip.href.startsWith('http') && !chip.downloadName ? '_blank' : null
+                    "
+                    [attr.rel]="
+                      chip.href.startsWith('http') && !chip.downloadName
+                        ? 'noopener noreferrer'
+                        : null
+                    "
+                  >
+                    <span [class]="'chip-icon tone-' + chip.tone" aria-hidden="true">
+                      <ng-container
+                        [ngTemplateOutlet]="chipIcon"
+                        [ngTemplateOutletContext]="{ tone: chip.tone }"
+                      />
+                    </span>
+                    <span class="chip-label">{{ chip.label }}</span>
+                  </a>
+                }
+              }
+            }
+          </div>
+        } @else if (!loadError()) {
+          <p class="muted">Loading profile…</p>
+        }
+      </aside>
+    }
+  </div>
+
+  @if (!embed) {
+    <section
+      id="under-the-hood"
+      data-region="under-the-hood"
+      aria-labelledby="under-the-hood-heading"
+    >
+      <h2 id="under-the-hood-heading">Under the Hood</h2>
+      <p>
+        This page is an Angular client for TalkToBen. It loads the public profile from the TalkToBen
+        API and posts each turn to <code>POST /api/chat</code>. Replies stream back as server-sent
+        events, and the transcript stays in the browser.
+      </p>
+      <p>
+        The live site at <a href="https://talktoben.ai">talktoben.ai</a> is the Next.js client. It
+        calls the same HTTP API. This Angular app is a second frontend for that contract.
+      </p>
+      <p>Answers come from Ben's approved notes. This is not a live conversation with Ben.</p>
+    </section>
+  }
+</div>
+
+<ng-template #chipIcon let-tone="tone">
+  @switch (tone) {
+    @case ('email') {
+      <svg class="icon" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 7 9-7" />
+      </svg>
+    }
+    @case ('linkedin') {
+      <svg class="icon linkedin" viewBox="0 0 24 24">
+        <path
+          d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45C23.2 24 24 23.23 24 22.27V1.73C24 .77 23.2 0 22.23 0z"
+        />
+      </svg>
+    }
+    @case ('github') {
+      <svg class="icon" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6" /></svg>
+    }
+    @case ('phone') {
+      <svg class="icon" viewBox="0 0 24 24">
+        <path
+          d="M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"
+        />
+      </svg>
+    }
+    @case ('website') {
+      <svg class="icon" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18" />
+      </svg>
+    }
+    @default {
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5" />
+      </svg>
+    }
+  }
+</ng-template>

@@ -1,0 +1,52 @@
+# TalkToBen Angular
+
+Angular client for the TalkToBen HTTP API. It loads `GET /api/profile` and streams `POST /api/chat` in the browser. The live site at [talktoben.ai](https://talktoben.ai) is the Next.js client of the same API.
+
+`/` is the full page. `/embed` is the chat-only route.
+
+## Run locally
+
+The dev server talks to the Go API on port 8080:
+
+```bash
+pnpm start
+```
+
+Open http://127.0.0.1:4200/. The API must allow that origin in CORS.
+
+`pnpm start:e2e` points the same server at the fixture API on http://127.0.0.1:8099. Use that when running the shared browser suite.
+
+## Shared browser tests
+
+The suite lives in `talktoben.ai`. Start this app with `pnpm start:e2e`, then from that repo:
+
+```powershell
+$env:PLAYWRIGHT_BASE_URL="http://127.0.0.1:4200"
+pnpm test:e2e
+```
+
+Playwright starts the fixture. This app must already be running and calling it.
+
+## Checks
+
+```bash
+pnpm test
+pnpm build
+```
+
+Unit tests cover the SSE parser, profile check, and theme choice. The browser suite covers the visitor flows.
+
+## Deploy
+
+Pushes to `main` publish a static build to S3 and invalidate CloudFront. The intended hostname is `https://angular.talktoben.ai`. The workflow does not create the bucket, certificate, DNS record, or distribution. It runs once these GitHub repository variables exist:
+
+| Variable | Purpose |
+| --- | --- |
+| `AWS_ROLE_ARN` | Role GitHub Actions assumes with OIDC |
+| `AWS_REGION` | Region of the bucket |
+| `S3_BUCKET` | Private bucket behind CloudFront |
+| `CLOUDFRONT_DISTRIBUTION_ID` | Distribution to invalidate |
+
+The sync does not delete objects that were removed from git. The production build calls `https://api.talktoben.ai`, so that API must allow `https://angular.talktoben.ai`.
+
+`/embed` has no file of its own. Attach `deploy/spa-routing.js` as a CloudFront viewer-request function. It serves real files and rewrites every other path to `/index.html`.
