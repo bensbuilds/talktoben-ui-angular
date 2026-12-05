@@ -932,6 +932,7 @@ html.light .error {
   font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: -0.025em;
+  line-height: 2rem;
 }
 
 .hood-lead p,
@@ -944,6 +945,7 @@ html.light .error {
 .hood-lead p {
   margin: 0;
   font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 .hood-lead strong,
@@ -952,6 +954,7 @@ html.light .error {
   color: var(--foreground);
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.25rem;
 }
 
 .hood-copy {
@@ -1084,6 +1087,7 @@ html.light .error {
 
   .hood-lead h2 {
     font-size: 1.875rem;
+    line-height: 2.25rem;
   }
 
   .hood-copy {
