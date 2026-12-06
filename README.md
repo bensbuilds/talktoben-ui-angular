@@ -18,14 +18,14 @@ Open http://127.0.0.1:4200/. The API must allow that origin in CORS. `?backend=p
 
 ## Shared browser tests
 
-The suite lives in `talktoben.ai`. Start this app with `pnpm start:e2e`, then from that repo:
+The suite lives in `talktoben.ai`. It covers visitor flows and appearance parity: region boxes, portrait alignment, the More menu type and scrollbar, the message-field outline, the tab icon, and the typing caret. Start this app with `pnpm start:e2e`, then from that repo:
 
 ```powershell
 $env:PLAYWRIGHT_BASE_URL="http://127.0.0.1:4200"
 pnpm test:e2e
 ```
 
-Playwright starts the fixture. This app must already be running and calling it.
+Playwright starts the fixture and Next.js on port 3100, then compares the two pages. This app must already be running and calling the fixture. From the Next.js repo, `ANGULAR_APP_DIR` points at this checkout and the suite starts `pnpm start:e2e` itself. That repo's cross-frontend CI job checks out this repo's `main` and runs the suite.
 
 ## Checks
 

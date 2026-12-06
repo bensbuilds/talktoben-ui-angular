@@ -40,3 +40,50 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  cross-frontend:
+    name: Cross-frontend browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out Angular
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out Next.js
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: bensbuilds/talktoben.ai
+          ref: main
+          path: next-ui
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 12.16.1
+
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Angular dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Next.js dependencies
+        working-directory: next-ui
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        working-directory: next-ui
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Compare Angular with Next.js
+        working-directory: next-ui
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:4200
+          ANGULAR_APP_DIR: ${{ github.workspace }}
+        run: pnpm test:e2e

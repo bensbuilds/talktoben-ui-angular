@@ -127,7 +127,7 @@
           </button>
           @if (startersOpen()) {
             <div class="starter-menu">
-              <ul id="starter-list" class="starter-menu-list subtle-scroll">
+              <ul id="starter-list" class="starter-menu-list subtle-scroll" data-region="more-menu">
                 @for (question of mobileQuestions(); track question) {
                   <li>
                     <button type="button" (click)="send(question)">{{ question }}</button>
@@ -201,7 +201,7 @@
             </button>
             @if (moreOpen()) {
               <div class="starter-menu">
-                <ul class="starter-menu-list subtle-scroll">
+                <ul class="starter-menu-list subtle-scroll" data-region="more-menu">
                   @for (question of moreQuestions; track question) {
                     <li>
                       <button type="button" (click)="send(question)">{{ question }}</button>

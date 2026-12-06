@@ -105,7 +105,7 @@ export class ChatPage {
   });
   readonly portrait = computed(() => portraitUrl(this.profile()?.photoUrl ?? ''));
   readonly contactChips = computed(() => contactChips(this.profile()));
-  readonly resumeChips = computed(() => resumeChips(this.profile()));
+  readonly resumeChips = computed(() => resumeChips());
   /** Soft edge while older messages sit above the transcript. */
   readonly fadeTop = signal(false);
   /** Soft edge while more messages sit below the transcript. */
@@ -529,7 +529,8 @@ function contactChips(profile: Profile | null): ProfileChip[] {
   if (!profile) {
     return [];
   }
-  const { email, linkedin, github, phone } = profile.links;
+  const { email, linkedin, github, phone, website } = profile.links;
+  const websiteName = website ? hostLabel(website) : 'whoisben.dev';
   return [
     {
       label: email || 'Email',
@@ -537,6 +538,20 @@ function contactChips(profile: Profile | null): ProfileChip[] {
       href: email ? `mailto:${email}` : '',
       enabled: email.trim() !== '',
       tone: 'email',
+    },
+    {
+      label: phone ? formatPhone(phone) : 'Phone',
+      title: phone ? formatPhone(phone) : 'Phone',
+      href: phone ? phoneHref(phone) : '',
+      enabled: phone.trim() !== '',
+      tone: 'phone',
+    },
+    {
+      label: websiteName,
+      title: `${websiteName} — web résumé`,
+      href: website,
+      enabled: website.trim() !== '',
+      tone: 'website',
     },
     {
       label: linkedin ? pathTail(linkedin) : 'LinkedIn',
@@ -552,27 +567,11 @@ function contactChips(profile: Profile | null): ProfileChip[] {
       enabled: github.trim() !== '',
       tone: 'github',
     },
-    {
-      label: phone ? formatPhone(phone) : 'Phone',
-      title: phone ? formatPhone(phone) : 'Phone',
-      href: phone ? phoneHref(phone) : '',
-      enabled: phone.trim() !== '',
-      tone: 'phone',
-    },
   ];
 }
 
-function resumeChips(profile: Profile | null): ProfileChip[] {
-  const website = profile?.links.website ?? '';
-  const websiteName = website ? hostLabel(website) : 'whoisben.dev';
+function resumeChips(): ProfileChip[] {
   return [
-    {
-      label: websiteName,
-      title: `${websiteName} — web résumé`,
-      href: website,
-      enabled: website.trim() !== '',
-      tone: 'website',
-    },
     {
       label: 'PDF résumé',
       title: 'Download résumé (PDF)',
