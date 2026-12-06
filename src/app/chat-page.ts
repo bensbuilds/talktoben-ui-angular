@@ -31,7 +31,14 @@ import {
 } from './chat-stream';
 import { apiBaseFor, resolveApiBackend } from './api-backend';
 import { withExperienceParams, type ExperienceParams } from './experience-url';
-import { fetchProfile, normalizeAudienceId, type Profile, type ProfileProject } from './profile';
+import {
+  fetchProfile,
+  normalizeAudienceId,
+  openingMessageFallback,
+  unavailableProfile,
+  type Profile,
+  type ProfileProject,
+} from './profile';
 import {
   formatBubbleTime,
   formatPhone,
@@ -709,24 +716,32 @@ export class ChatPage {
 
   private async loadProfile(): Promise<void> {
     try {
-      const profile = await fetchProfile(this.apiBaseUrl, this.audienceId);
-      this.photoFailed.set(false);
-      this.profile.set(profile);
-      this.turns.set([
-        {
-          id: 'opening',
-          role: 'assistant',
-          content: openingMessageFor(profile, this.embed),
-          localOnly: true,
-          pending: false,
-          at: new Date(),
-        },
-      ]);
+      const profile = await fetchProfile(this.apiBaseUrl, this.audienceId, {
+        production: environment.production,
+      });
+      this.applyLoadedProfile(profile);
     } catch (error) {
-      this.loadError.set(
-        error instanceof Error ? error.message : 'The profile could not be loaded.',
-      );
+      const message =
+        error instanceof Error ? error.message : 'The profile could not be loaded.';
+      this.loadError.set(message);
+      this.applyLoadedProfile(unavailableProfile(message));
     }
+  }
+
+  /** Shared path for a live profile or the offline fallback. */
+  private applyLoadedProfile(profile: Profile): void {
+    this.photoFailed.set(false);
+    this.profile.set(profile);
+    this.turns.set([
+      {
+        id: 'opening',
+        role: 'assistant',
+        content: openingMessageFor(profile, this.embed),
+        localOnly: true,
+        pending: false,
+        at: new Date(),
+      },
+    ]);
   }
 }
 
@@ -743,7 +758,7 @@ export function openingMessageFor(
   if (embed && (!profile.audience || opening === '')) {
     return embedOpeningMessage;
   }
-  return opening;
+  return opening || openingMessageFallback;
 }
 
 /** Assistant text for the next request, without the tappable follow-up list. */

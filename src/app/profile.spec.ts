@@ -1,4 +1,12 @@
-import { fetchProfile, normalizeAudienceId } from './profile';
+import {
+  fetchProfile,
+  normalizeAudienceId,
+  openingMessageFallback,
+  profileFallback,
+  profileLoadErrorMessage,
+  startersFallback,
+  unavailableProfile,
+} from './profile';
 
 const profile = {
   name: 'Benjamin',
@@ -87,5 +95,55 @@ describe('normalizeAudienceId', () => {
   it('rejects anything that is not a slug', () => {
     expect(normalizeAudienceId('has space')).toBe('');
     expect(normalizeAudienceId(null)).toBe('');
+  });
+});
+
+describe('static fallbacks', () => {
+  it('exposes fallback copy and prompts', () => {
+    expect(openingMessageFallback.length).toBeGreaterThan(0);
+    expect(startersFallback.length).toBeGreaterThan(0);
+  });
+
+  it('keeps private contact details out of the offline profile', () => {
+    expect(profileFallback.links.email).toBe('');
+    expect(profileFallback.links.phone).toBe('');
+    expect(profileFallback.placeholder).toBe(true);
+  });
+});
+
+describe('unavailableProfile', () => {
+  it('uses the message as the summary', () => {
+    const profile = unavailableProfile('API down');
+    expect(profile.summary).toBe('API down');
+    expect(profile.name).toBe(profileFallback.name);
+  });
+
+  it('keeps the fallback summary for an empty message', () => {
+    expect(unavailableProfile('').summary).toBe(profileFallback.summary);
+  });
+});
+
+describe('profileLoadErrorMessage', () => {
+  it('keeps detail in development and sanitizes in production', () => {
+    expect(profileLoadErrorMessage('detail', false)).toBe('detail');
+    expect(profileLoadErrorMessage('detail', true)).toMatch(/could not be loaded/);
+  });
+});
+
+describe('fetchProfile errors', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sanitizes network failures in production', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }),
+    );
+    await expect(
+      fetchProfile('http://127.0.0.1:8099', undefined, { production: true }),
+    ).rejects.toThrow(/could not be loaded/);
   });
 });
