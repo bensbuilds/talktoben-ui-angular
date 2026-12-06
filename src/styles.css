@@ -694,7 +694,8 @@ textarea::placeholder {
 }
 
 aside {
-  padding: 2.25rem 1rem;
+  /* 2rem matches the Next.js column. The extra 0.25rem is that column's inner bottom padding. */
+  padding: 2rem 1rem 2.25rem;
   border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
@@ -1325,7 +1326,7 @@ html.light .error {
     grid-column: 1;
     grid-row: 1;
     align-self: start;
-    padding: 0 0 0.75rem;
+    padding: 0 0 1rem;
     overflow-y: auto;
     border-top: 0;
   }
