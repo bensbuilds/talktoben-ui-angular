@@ -1,4 +1,5 @@
 import {
+  ChatRequestError,
   embedOpeningMessage,
   publicChatError,
   parseSseBlock,
@@ -26,6 +27,34 @@ describe('publicChatError', () => {
   it('uses a generic message otherwise', () => {
     expect(publicChatError()).toContain('unexpected');
     expect(publicChatError(400)).toContain('unexpected');
+  });
+
+  it('keeps the first-failure copy on the first miss', () => {
+    expect(publicChatError(429, 1)).toBe(
+      'Too many requests right now. Please wait a moment and retry.',
+    );
+    expect(publicChatError(500, 1)).toBe('Something went wrong on our side. Please retry.');
+    expect(publicChatError(400, 1)).toBe('An unexpected error occurred. Please retry.');
+  });
+
+  it('switches copy after the same question fails again', () => {
+    expect(publicChatError(429, 2)).toBe('Still too many requests. Wait a minute, then retry.');
+    expect(publicChatError(500, 2)).toBe(
+      "We're still having trouble on our side. Retry in a minute, or ask something else.",
+    );
+    expect(publicChatError(undefined, 2)).toBe(
+      "This question still isn't going through. Retry, ask something else, or refresh the page.",
+    );
+  });
+});
+
+describe('ChatRequestError', () => {
+  it('carries message, name and status', () => {
+    const error = new ChatRequestError('boom', 418);
+    expect(error).toBeInstanceOf(Error);
+    expect(error.name).toBe('ChatRequestError');
+    expect(error.message).toBe('boom');
+    expect(error.status).toBe(418);
   });
 });
 

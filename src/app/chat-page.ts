@@ -19,6 +19,7 @@ import {
   type ReplyBlock,
 } from './assistant-reply';
 import {
+  ChatRequestError,
   embedOpeningMessage,
   publicChatError,
   streamChat,
@@ -90,6 +91,8 @@ export class ChatPage {
   readonly draft = signal('');
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+  /** Consecutive failures of one question. Cleared when a send succeeds. */
+  private failedQuestion: { content: string; count: number } | null = null;
   readonly profile = signal<Profile | null>(null);
   readonly loadError = signal<string | null>(null);
   readonly photoFailed = signal(false);
@@ -345,8 +348,13 @@ export class ChatPage {
       this.turns.update((turns) =>
         turns.map((turn) => (turn.id === assistantId ? { ...turn, pending: false } : turn)),
       );
+      this.failedQuestion = null;
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : publicChatError());
+      const status = error instanceof ChatRequestError ? error.status : undefined;
+      const previousFailure = this.failedQuestion;
+      const failureCount = previousFailure?.content === content ? previousFailure.count + 1 : 1;
+      this.failedQuestion = { content, count: failureCount };
+      this.error.set(publicChatError(status, failureCount));
       this.turns.update((turns) => withoutFailedAssistant(turns, assistantId));
     } finally {
       this.busy.set(false);
