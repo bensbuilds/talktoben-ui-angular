@@ -59,7 +59,7 @@ interface ProfileChip {
   title: string;
   href: string;
   enabled: boolean;
-  tone: 'email' | 'linkedin' | 'github' | 'phone' | 'website' | 'pdf' | 'word';
+  tone: 'email' | 'linkedin' | 'github' | 'phone' | 'website' | 'pdf' | 'docx';
   downloadName?: string;
 }
 
@@ -86,7 +86,6 @@ export class ChatPage {
   readonly menuOpen = signal(false);
   readonly startersOpen = signal(false);
   readonly moreOpen = signal(false);
-  readonly resumeOpen = signal(false);
   readonly draft = signal('');
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -176,10 +175,6 @@ export class ChatPage {
 
   toggleMore(): void {
     this.moreOpen.update((open) => !open);
-  }
-
-  toggleResume(): void {
-    this.resumeOpen.update((open) => !open);
   }
 
   bubbleTime(when: Date): string {
@@ -525,7 +520,8 @@ function historyFor(turns: readonly Turn[], assistantId: string): ChatMessage[] 
     .map((turn) => ({ role: turn.role, content: turn.content }));
 }
 
-function contactChips(profile: Profile | null): ProfileChip[] {
+/** Contact rows in the same order as the Next.js sidebar. */
+export function contactChips(profile: Profile | null): ProfileChip[] {
   if (!profile) {
     return [];
   }
@@ -570,10 +566,11 @@ function contactChips(profile: Profile | null): ProfileChip[] {
   ];
 }
 
-function resumeChips(): ProfileChip[] {
+/** PDF and Word downloads shown in the résumé bar. */
+export function resumeChips(): ProfileChip[] {
   return [
     {
-      label: 'PDF résumé',
+      label: 'PDF',
       title: 'Download résumé (PDF)',
       href: resumeFiles.pdf,
       enabled: true,
@@ -581,11 +578,11 @@ function resumeChips(): ProfileChip[] {
       downloadName: 'Benjamin_Gregg_Resume.pdf',
     },
     {
-      label: 'Word résumé',
+      label: 'Word',
       title: 'Download résumé (Word)',
       href: resumeFiles.word,
       enabled: true,
-      tone: 'word',
+      tone: 'docx',
       downloadName: 'Benjamin_Gregg_Resume.docx',
     },
   ];
