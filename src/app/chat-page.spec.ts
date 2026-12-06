@@ -1,4 +1,33 @@
-import { rewindForRetry, transcriptEdgeFades, withoutFailedAssistant } from './chat-page';
+import type { Profile } from './profile';
+import {
+  contactChips,
+  resumeChips,
+  rewindForRetry,
+  transcriptEdgeFades,
+  withoutFailedAssistant,
+} from './chat-page';
+
+const profile: Profile = {
+  name: 'Benjamin Gregg',
+  displayName: 'Ben',
+  headline: 'Senior Software Engineer',
+  location: 'Columbus, Ohio',
+  summary: '',
+  photoUrl: '',
+  disclosure: '',
+  placeholder: false,
+  focusAreas: [],
+  skills: [],
+  starters: [],
+  openingMessage: 'Hello',
+  links: {
+    email: 'ben@example.invalid',
+    linkedin: 'https://www.linkedin.com/in/benjamin-gregg',
+    github: 'https://github.com/bensbuilds',
+    phone: '6148049208',
+    website: 'https://whoisben.dev',
+  },
+};
 
 const opening = {
   id: 'opening',
@@ -48,6 +77,31 @@ describe('transcriptEdgeFades', () => {
 
   it('hides the bottom fade at the end of the transcript', () => {
     expect(transcriptEdgeFades(200, 400, 200)).toEqual({ top: true, bottom: false });
+  });
+});
+
+describe('contactChips', () => {
+  it('lists phone and the portfolio site with the other contact links', () => {
+    expect(contactChips(profile).map((chip) => chip.tone)).toEqual([
+      'email',
+      'phone',
+      'website',
+      'linkedin',
+      'github',
+    ]);
+    expect(contactChips(profile).find((chip) => chip.tone === 'website')?.label).toBe(
+      'whoisben.dev',
+    );
+  });
+
+  it('returns nothing before the profile loads', () => {
+    expect(contactChips(null)).toEqual([]);
+  });
+});
+
+describe('resumeChips', () => {
+  it('keeps the file downloads for the résumé menu', () => {
+    expect(resumeChips().map((chip) => chip.tone)).toEqual(['pdf', 'docx']);
   });
 });
 

@@ -10,9 +10,7 @@ import {
 
 describe('embedOpeningMessage', () => {
   it('includes the sentence the shared suite looks for', () => {
-    expect(embedOpeningMessage).toContain(
-      "Ask me anything about experience, stack, projects, or what's next.",
-    );
+    expect(embedOpeningMessage).toContain("You've reached Ben's digital counterpart.");
   });
 });
 

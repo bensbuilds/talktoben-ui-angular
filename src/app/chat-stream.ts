@@ -8,8 +8,11 @@ export interface ChatMessage {
  * Greeting for `/embed`. The full page uses the profile opening message instead.
  * Kept aligned with the Next.js client so both frontends answer the same suite.
  */
-export const embedOpeningMessage =
-  "Hey — I'm Ben's AI stand-in (not the real Ben, but I try to sound like him). Ask me anything about experience, stack, projects, or what's next. Happy you're here.";
+export const embedOpeningMessage = [
+  "Hey there! You've reached Ben's digital counterpart. Same engineering background, fewer coffee breaks.",
+  "I'm here to chat about his experience, technical skills, projects, and whatever else you're curious about.",
+  'Make yourself at home!',
+].join('\n\n');
 
 /** Visitor-facing copy. Status details stay out of the transcript. */
 export function publicChatError(status?: number): string {
