@@ -6,6 +6,22 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get('theme');
+          var t =
+            q === 'light' || q === 'dark'
+              ? q
+              : localStorage.getItem('talktoben-theme') === 'light'
+                ? 'light'
+                : 'dark';
+          var r = document.documentElement;
+          r.classList.toggle('dark', t === 'dark');
+          r.classList.toggle('light', t === 'light');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>
