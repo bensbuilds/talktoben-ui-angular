@@ -14,15 +14,39 @@ export const embedOpeningMessage = [
   'Make yourself at home!',
 ].join('\n\n');
 
-/** Visitor-facing copy. Status details stay out of the transcript. */
-export function publicChatError(status?: number): string {
+/** Error with visitor-safe message; `status` is the HTTP status when known. */
+export class ChatRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = 'ChatRequestError';
+  }
+}
+
+/**
+ * Visitor-facing copy for a failed chat turn. Never includes raw API text.
+ *
+ * `failures` counts consecutive failures of the same question, including this
+ * one. The first failure asks for a retry. Later failures say it is still
+ * failing. A rate limit keeps asking the visitor to wait.
+ */
+export function publicChatError(status?: number, failures = 1): string {
+  const repeated = failures >= 2;
   if (status === 429) {
-    return 'Too many requests right now. Please wait a moment and retry.';
+    return repeated
+      ? 'Still too many requests. Wait a minute, then retry.'
+      : 'Too many requests right now. Please wait a moment and retry.';
   }
   if (status !== undefined && status >= 500) {
-    return 'Something went wrong on our side. Please retry.';
+    return repeated
+      ? "We're still having trouble on our side. Retry in a minute, or ask something else."
+      : 'Something went wrong on our side. Please retry.';
   }
-  return 'An unexpected error occurred. Please retry.';
+  return repeated
+    ? "This question still isn't going through. Retry, ask something else, or refresh the page."
+    : 'An unexpected error occurred. Please retry.';
 }
 
 /** Parse one SSE block. A block without a data line is ignored. */
@@ -66,10 +90,10 @@ export async function readChatStream(
   onToken: (text: string) => void,
 ): Promise<void> {
   if (!response.ok) {
-    throw new Error(publicChatError(response.status));
+    throw new ChatRequestError(publicChatError(response.status), response.status);
   }
   if (!response.body) {
-    throw new Error(publicChatError());
+    throw new ChatRequestError(publicChatError(), response.status);
   }
 
   const reader = response.body.getReader();
@@ -98,7 +122,7 @@ export async function readChatStream(
         continue;
       }
       if (event.event === 'error') {
-        throw new Error(publicChatError());
+        throw new ChatRequestError(publicChatError());
       }
       if (event.event === 'done') {
         finished = true;
@@ -108,7 +132,7 @@ export async function readChatStream(
   }
 
   if (!finished) {
-    throw new Error(publicChatError());
+    throw new ChatRequestError(publicChatError());
   }
 }
 
@@ -153,7 +177,7 @@ export async function submitAskBen(
     }),
   });
   if (!response.ok) {
-    throw new Error(publicChatError(response.status));
+    throw new ChatRequestError(publicChatError(response.status), response.status);
   }
   const body: unknown = await response.json();
   if (isRecord(body) && typeof body['id'] === 'string' && typeof body['message'] === 'string') {
