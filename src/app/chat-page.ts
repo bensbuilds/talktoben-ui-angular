@@ -37,6 +37,7 @@ import {
   portraitUrl,
   resumeFiles,
 } from './profile-view';
+import { splitReplyPrompts } from './reply-prompts';
 import { applyTheme, readStoredTheme, themeToggleLabel, type Theme } from './theme';
 import { prefersReducedMotion, typingStep } from './typing-pace';
 
@@ -181,13 +182,25 @@ export class ChatPage {
     return formatBubbleTime(when);
   }
 
-  /** Assistant text the visitor can see. Reduced motion shows the whole reply. */
+  /**
+   * Assistant prose the visitor can see. Worth asking bullets are buttons, so
+   * they stay out of the typed body. Reduced motion shows the whole body.
+   */
   shownContent(turn: Turn): string {
+    const body = this.replyBody(turn);
     if (turn.role !== 'assistant' || this.reducedMotion) {
-      return turn.content;
+      return body;
     }
     const count = this.revealed()[turn.id] ?? 0;
-    return turn.content.slice(0, Math.min(count, turn.content.length));
+    return body.slice(0, Math.min(count, body.length));
+  }
+
+  /** Follow-up questions after the reply finishes typing. */
+  replyPrompts(turn: Turn): string[] {
+    if (turn.role !== 'assistant' || turn.pending || this.stillTyping(turn)) {
+      return [];
+    }
+    return splitReplyPrompts(turn.content).prompts;
   }
 
   replyBlocks(content: string): ReplyBlock[] {
@@ -204,13 +217,14 @@ export class ChatPage {
   }
 
   showAskBen(turn: Turn): boolean {
+    const body = this.replyBody(turn).trim();
     return (
       turn.role === 'assistant' &&
       !turn.pending &&
       !this.stillTyping(turn) &&
       !turn.localOnly &&
-      turn.content.trim() !== '' &&
-      looksLikeUnknownAnswer(turn.content)
+      body !== '' &&
+      looksLikeUnknownAnswer(body)
     );
   }
 
@@ -279,7 +293,7 @@ export class ChatPage {
     if (!reply || !question || question.content.trim() === '') {
       return;
     }
-    void this.forwardAskBen(turnId, question.content, reply.content);
+    void this.forwardAskBen(turnId, question.content, assistantTranscriptText(reply.content));
   }
 
   async send(raw: string): Promise<void> {
@@ -387,7 +401,8 @@ export class ChatPage {
         if (turn.role !== 'assistant') {
           continue;
         }
-        const step = typingStep(turn.content, revealed[turn.id] ?? 0);
+        const body = this.replyBody(turn);
+        const step = typingStep(body, revealed[turn.id] ?? 0);
         if (!step) {
           continue;
         }
@@ -395,7 +410,10 @@ export class ChatPage {
           window.setTimeout(() => {
             this.revealed.update((current) => {
               const live = this.turns().find((item) => item.id === turn.id);
-              const next = typingStep(live?.content ?? '', current[turn.id] ?? 0);
+              if (!live) {
+                return current;
+              }
+              const next = typingStep(this.replyBody(live), current[turn.id] ?? 0);
               if (!next) {
                 return current;
               }
@@ -412,6 +430,14 @@ export class ChatPage {
     });
   }
 
+  /** Prose without the Worth asking list. Hides a partial heading while streaming. */
+  private replyBody(turn: Turn): string {
+    if (turn.role !== 'assistant') {
+      return turn.content;
+    }
+    return splitReplyPrompts(turn.content, { streaming: turn.pending }).body;
+  }
+
   private closeMenuOutside(
     menu: ElementRef<HTMLElement> | undefined,
     target: Node,
@@ -426,7 +452,7 @@ export class ChatPage {
     if (turn.role !== 'assistant' || this.reducedMotion) {
       return false;
     }
-    return (this.revealed()[turn.id] ?? 0) < turn.content.length;
+    return (this.revealed()[turn.id] ?? 0) < this.replyBody(turn).length;
   }
 
   private updateScrollFades(): void {
@@ -450,7 +476,7 @@ export class ChatPage {
         {
           id: 'opening',
           role: 'assistant',
-          content: this.embed ? embedOpeningMessage : profile.openingMessage,
+          content: openingMessageFor(profile, this.embed),
           localOnly: true,
           pending: false,
           at: new Date(),
@@ -462,6 +488,28 @@ export class ChatPage {
       );
     }
   }
+}
+
+/**
+ * Greeting for the first bubble. An audience overlay keeps its opening on
+ * `/embed` so Worth asking buttons still appear; the short embed greeting is
+ * only for the default profile.
+ */
+export function openingMessageFor(
+  profile: Pick<Profile, 'openingMessage' | 'audience'>,
+  embed: boolean,
+): string {
+  const opening = profile.openingMessage.trim();
+  if (embed && (!profile.audience || opening === '')) {
+    return embedOpeningMessage;
+  }
+  return opening;
+}
+
+/** Assistant text for the next request, without the tappable follow-up list. */
+export function assistantTranscriptText(content: string): string {
+  const body = splitReplyPrompts(content).body.trim();
+  return body === '' ? content.trim() : body;
 }
 
 /**
@@ -517,7 +565,11 @@ export function rewindForRetry(
 function historyFor(turns: readonly Turn[], assistantId: string): ChatMessage[] {
   return turns
     .filter((turn) => !turn.localOnly && turn.id !== assistantId && turn.content.trim() !== '')
-    .map((turn) => ({ role: turn.role, content: turn.content }));
+    .map((turn) =>
+      turn.role === 'assistant'
+        ? { role: turn.role, content: assistantTranscriptText(turn.content) }
+        : { role: turn.role, content: turn.content },
+    );
 }
 
 /** Contact rows in the same order as the Next.js sidebar. */

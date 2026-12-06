@@ -89,12 +89,6 @@
         <p class="load-error">{{ message }}</p>
       }
 
-      @if (profile()?.audience; as audience) {
-        <p class="audience-note">
-          Tailored for <strong>{{ audience.company }}</strong> — {{ audience.label }}
-        </p>
-      }
-
       @if (!embed) {
         <div class="starters-mobile" #starterMenu>
           <button
@@ -325,6 +319,25 @@
                                 <strong>{{ project.name }}</strong>
                                 <span>{{ project.summary }}</span>
                               </a>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    }
+                    @if (replyPrompts(turn); as prompts) {
+                      @if (prompts.length > 0) {
+                        <ul class="reply-prompts">
+                          @for (prompt of prompts; track prompt) {
+                            <li>
+                              <button
+                                type="button"
+                                class="reply-prompt"
+                                [attr.aria-label]="prompt"
+                                [disabled]="busy()"
+                                (click)="send(prompt)"
+                              >
+                                {{ prompt }}
+                              </button>
                             </li>
                           }
                         </ul>

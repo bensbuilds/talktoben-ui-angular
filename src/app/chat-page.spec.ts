@@ -1,6 +1,9 @@
 import type { Profile } from './profile';
+import { embedOpeningMessage } from './chat-stream';
 import {
+  assistantTranscriptText,
   contactChips,
+  openingMessageFor,
   resumeChips,
   rewindForRetry,
   transcriptEdgeFades,
@@ -117,5 +120,47 @@ describe('rewindForRetry', () => {
 
   it('does nothing when the visitor has not asked yet', () => {
     expect(rewindForRetry([opening])).toBeNull();
+  });
+});
+
+describe('openingMessageFor', () => {
+  it('keeps the audience opening on the embed route', () => {
+    expect(
+      openingMessageFor(
+        {
+          openingMessage: 'Hey, Affirm team.\n\nWorth asking:\n• How does this map?',
+          audience: {
+            id: 'affirm-pba-growth',
+            label: 'Backend role',
+            company: 'Affirm',
+          },
+        },
+        true,
+      ),
+    ).toContain('Hey, Affirm team');
+  });
+
+  it('uses the short embed greeting when there is no audience overlay', () => {
+    expect(openingMessageFor({ openingMessage: 'Hello from the page.' }, true)).toBe(
+      embedOpeningMessage,
+    );
+  });
+
+  it('uses the profile opening on the full page', () => {
+    expect(openingMessageFor({ openingMessage: 'Hello from the page.' }, false)).toBe(
+      'Hello from the page.',
+    );
+  });
+});
+
+describe('assistantTranscriptText', () => {
+  it('drops Worth asking bullets before the next API request', () => {
+    expect(
+      assistantTranscriptText('I shipped the bank API.\n\nWorth asking:\n• What was the scale?'),
+    ).toBe('I shipped the bank API.');
+  });
+
+  it('keeps a reply that has no follow-up list', () => {
+    expect(assistantTranscriptText('Just the answer.')).toBe('Just the answer.');
   });
 });
