@@ -1,8 +1,11 @@
+import { vi } from 'vitest';
 import {
+  linkifyUserText,
   looksLikeUnknownAnswer,
   parseAssistantReply,
   prepareAssistantMarkdown,
   projectsMentionedInReply,
+  scrollToUnderTheHood,
 } from './assistant-reply';
 
 const fixtureReply = 'Fixture reply.\n\n- TypeScript\n- Go\n\nSee https://cards.example.invalid.';
@@ -47,6 +50,69 @@ describe('prepareAssistantMarkdown', () => {
     expect(prepareAssistantMarkdown('Use `https://whoisben.dev` today.')).toContain(
       '`https://whoisben.dev`',
     );
+  });
+});
+
+describe('parseAssistantReply markdown richness', () => {
+  it('renders fenced and inline code', () => {
+    const blocks = parseAssistantReply('Use `npm test`.\n\n```\nconst n = 1;\n```');
+    expect(blocks[0]).toEqual({
+      kind: 'paragraph',
+      lines: [
+        [
+          { kind: 'text', text: 'Use ' },
+          { kind: 'code', text: 'npm test' },
+          { kind: 'text', text: '.' },
+        ],
+      ],
+    });
+    expect(blocks[1]).toEqual({ kind: 'code', text: 'const n = 1;' });
+  });
+
+  it('unwraps emphasis markers like Next unwrapDisallowed', () => {
+    const blocks = parseAssistantReply('Say **hello** and _world_.');
+    expect(blocks[0]).toEqual({
+      kind: 'paragraph',
+      lines: [[{ kind: 'text', text: 'Say hello and world.' }]],
+    });
+  });
+});
+
+describe('linkifyUserText', () => {
+  it('linkifies URLs and Under the Hood', () => {
+    expect(linkifyUserText('See https://whoisben.dev and Under the Hood.')).toEqual([
+      { kind: 'text', text: 'See ' },
+      {
+        kind: 'link',
+        href: 'https://whoisben.dev',
+        label: 'whoisben.dev',
+        external: true,
+      },
+      { kind: 'text', text: ' and ' },
+      {
+        kind: 'link',
+        href: '#under-the-hood',
+        label: 'Under the Hood',
+        external: false,
+      },
+      { kind: 'text', text: '.' },
+    ]);
+  });
+});
+
+describe('scrollToUnderTheHood', () => {
+  it('scrolls the section and updates the hash', () => {
+    const scrollIntoView = vi.fn();
+    const replaceState = vi.fn();
+    const target = { scrollIntoView } as unknown as HTMLElement;
+    expect(
+      scrollToUnderTheHood(
+        { querySelector: () => target },
+        { replaceState },
+      ),
+    ).toBe(true);
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(replaceState).toHaveBeenCalledWith(null, '', '#under-the-hood');
   });
 });
 

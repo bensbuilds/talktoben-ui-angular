@@ -595,7 +595,8 @@ html.dark .bubble.user {
 /* On the last line of the reply. A caret after the paragraph would start a new line. */
 .reply.is-typing > p:last-child::after,
 .reply.is-typing > ol:last-child > li:last-child::after,
-.reply.is-typing > ul:last-child > li:last-child::after {
+.reply.is-typing > ul:last-child > li:last-child::after,
+.reply.is-typing > pre:last-child::after {
   content: '';
   display: inline-block;
   width: 0.08em;
@@ -621,7 +622,8 @@ html.dark .bubble.user {
 @media (prefers-reduced-motion: reduce) {
   .reply.is-typing > p:last-child::after,
   .reply.is-typing > ol:last-child > li:last-child::after,
-  .reply.is-typing > ul:last-child > li:last-child::after {
+  .reply.is-typing > ul:last-child > li:last-child::after,
+  .reply.is-typing > pre:last-child::after {
     animation: none;
   }
 }
@@ -641,9 +643,40 @@ html.dark .bubble.user {
 }
 
 .reply a,
+.turn-text a,
 .project-card strong {
   color: var(--brand);
   font-weight: 500;
+}
+
+.reply a:hover,
+.turn-text a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.reply code,
+.turn-text code {
+  padding: 0.125rem 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--muted);
+  border-radius: 0.25rem;
+}
+
+.reply pre {
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  background: var(--muted);
+  border-radius: 0.75rem;
+}
+
+.reply pre code {
+  padding: 0;
+  font-size: inherit;
+  background: transparent;
+  border-radius: 0;
 }
 
 .project-cards {
