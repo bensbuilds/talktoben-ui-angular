@@ -511,7 +511,7 @@
                       [attr.title]="chip.title"
                       [attr.download]="chip.downloadName"
                       [attr.aria-label]="chip.tone === 'pdf' ? 'PDF résumé' : 'Word résumé'"
-                      [style.color]="chip.tone === 'pdf' ? 'var(--icon-pdf)' : 'var(--icon-word)'"
+                      [class]="'tone-' + chip.tone"
                     >
                       @if (chip.tone === 'pdf') {
                         <svg class="icon file" viewBox="0 0 24 24" aria-hidden="true">
