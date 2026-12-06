@@ -96,6 +96,7 @@
             class="starter-toggle"
             data-region="suggested"
             [disabled]="busy()"
+            aria-haspopup="listbox"
             [attr.aria-expanded]="startersOpen()"
             [attr.aria-controls]="startersOpen() ? 'starter-list' : null"
             (click)="toggleStarters()"
@@ -121,10 +122,18 @@
           </button>
           @if (startersOpen()) {
             <div class="starter-menu">
-              <ul id="starter-list" class="starter-menu-list subtle-scroll" data-region="more-menu">
+              <ul
+                id="starter-list"
+                class="starter-menu-list subtle-scroll"
+                role="listbox"
+                aria-label="Suggested questions"
+                data-region="more-menu"
+              >
                 @for (question of mobileQuestions(); track question) {
                   <li>
-                    <button type="button" (click)="send(question)">{{ question }}</button>
+                    <button type="button" role="option" aria-selected="false" (click)="send(question)">
+                      {{ question }}
+                    </button>
                   </li>
                 }
               </ul>
@@ -176,6 +185,8 @@
               class="starter-card"
               data-region="starter-more"
               [disabled]="busy()"
+              aria-haspopup="listbox"
+              aria-label="More questions"
               [attr.aria-expanded]="moreOpen()"
               (click)="toggleMore()"
             >
@@ -195,10 +206,22 @@
             </button>
             @if (moreOpen()) {
               <div class="starter-menu">
-                <ul class="starter-menu-list subtle-scroll" data-region="more-menu">
+                <ul
+                  class="starter-menu-list subtle-scroll"
+                  role="listbox"
+                  aria-label="More questions"
+                  data-region="more-menu"
+                >
                   @for (question of moreQuestions; track question) {
                     <li>
-                      <button type="button" (click)="send(question)">{{ question }}</button>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected="false"
+                        (click)="send(question)"
+                      >
+                        {{ question }}
+                      </button>
                     </li>
                   }
                 </ul>
@@ -384,6 +407,13 @@
 
       @if (error(); as message) {
         <div class="chat-alert" role="alert">
+          <svg class="chat-alert-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+            />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
           <p>{{ message }}</p>
           <button type="button" [disabled]="busy()" (click)="retry()">Retry</button>
         </div>
@@ -535,7 +565,14 @@
             </div>
           </div>
         } @else if (!loadError()) {
-          <p class="muted">Loading profile…</p>
+          <div class="profile-skeleton" aria-hidden="true">
+            <div class="skeleton portrait"></div>
+            <div class="skeleton line short"></div>
+            <div class="skeleton line"></div>
+            <div class="skeleton line"></div>
+            <div class="skeleton chip"></div>
+            <div class="skeleton chip"></div>
+          </div>
         }
       </aside>
     }
