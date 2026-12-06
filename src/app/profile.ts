@@ -47,6 +47,62 @@ export interface ProfileLinks {
   website: string;
 }
 
+/** Shown when the API cannot be reached. Keep this aligned with the Next.js client. */
+export const disclosureFallback =
+  'You are talking with an AI representation of Benjamin, not with Benjamin directly.';
+
+/** Offline starter prompts shown when the API profile is unavailable. */
+export const startersFallback = [
+  'Tell me about your experience.',
+  "What's your tech stack?",
+  "What's next for your career?",
+];
+
+/** Offline opening chat message used when the API profile is unavailable. */
+export const openingMessageFallback = [
+  "Hey there! You've reached Ben's digital counterpart. Same engineering background, fewer coffee breaks.",
+  "I'm here to chat about his experience, technical skills, projects, and whatever else you're curious about. Pick a question above to get started, or go off-script.",
+  "Prefer the original Ben? You'll find his contact info and résumé on this page.",
+  'Make yourself at home!',
+].join('\n\n');
+
+/** Offline profile with no private contact details. */
+export const profileFallback: Profile = {
+  name: 'Benjamin',
+  displayName: 'Ben',
+  headline: 'Senior Software Engineer',
+  location: 'Columbus, Ohio',
+  summary:
+    'Over 10 years of engineering experience in bank data integrations, service modernization, scalability, and cost optimization. Contributed to scaling a consumer product from thousands to millions of customers.',
+  photoUrl: '/images/portraits/portrait.jpg',
+  disclosure: disclosureFallback,
+  placeholder: true,
+  focusAreas: [],
+  skills: [],
+  starters: startersFallback,
+  openingMessage: openingMessageFallback,
+  links: {
+    // Contact details come from the API at runtime — keep offline fallback free of private contact.
+    email: '',
+    linkedin: 'https://www.linkedin.com/in/benjamin-gregg/',
+    github: 'https://github.com/bensbuilds',
+    phone: '',
+    website: 'https://whoisben.dev',
+  },
+};
+
+/** Fallback profile whose summary carries an error message (if provided). */
+export function unavailableProfile(message: string): Profile {
+  return { ...profileFallback, summary: message || profileFallback.summary };
+}
+
+/** Visitor-facing profile load failure. Development keeps the API detail. */
+export function profileLoadErrorMessage(detail: string, production: boolean): string {
+  return production
+    ? 'The profile could not be loaded right now. Please try again shortly.'
+    : detail;
+}
+
 /** Lowercase audience slug, or "" when the value is not a slug. */
 export function normalizeAudienceId(value: string | null | undefined): string {
   const id = (value ?? '').trim().toLowerCase();
@@ -56,8 +112,16 @@ export function normalizeAudienceId(value: string | null | undefined): string {
   return id;
 }
 
-/** Load the public profile. Throws when the response is not a profile. */
-export async function fetchProfile(apiBaseUrl: string, audienceId?: string): Promise<Profile> {
+/**
+ * Load the public profile. Throws when the response is not a profile.
+ * Pass `production: true` to sanitize visitor-facing error messages.
+ */
+export async function fetchProfile(
+  apiBaseUrl: string,
+  audienceId?: string,
+  options?: { production?: boolean },
+): Promise<Profile> {
+  const production = options?.production === true;
   const audience = normalizeAudienceId(audienceId);
   const url =
     audience === ''
@@ -67,10 +131,17 @@ export async function fetchProfile(apiBaseUrl: string, audienceId?: string): Pro
   try {
     response = await fetch(url, { cache: 'no-store' });
   } catch {
-    throw new Error(`The TalkToBen API at ${apiBaseUrl} did not respond.`);
+    throw new Error(
+      profileLoadErrorMessage(`The TalkToBen API at ${apiBaseUrl} did not respond.`, production),
+    );
   }
   if (!response.ok) {
-    throw new Error(`The TalkToBen API at ${apiBaseUrl} returned HTTP ${response.status}.`);
+    throw new Error(
+      profileLoadErrorMessage(
+        `The TalkToBen API at ${apiBaseUrl} returned HTTP ${response.status}.`,
+        production,
+      ),
+    );
   }
   const body: unknown = await response.json();
   if (isRecord(body) && body['audience'] === null) {
