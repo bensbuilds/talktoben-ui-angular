@@ -856,7 +856,6 @@ button.chip:hover {
   align-items: stretch;
   width: 100%;
   min-width: 0;
-  overflow: hidden;
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1rem;
