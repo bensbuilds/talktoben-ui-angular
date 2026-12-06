@@ -39,6 +39,14 @@ import {
   resumeFiles,
 } from './profile-view';
 import { splitReplyPrompts } from './reply-prompts';
+import {
+  initialSequentialReveal,
+  projectCardLabel,
+  sequentialShown,
+  sequentialStep,
+  splitProjectCardLabel,
+  type SequentialRevealState,
+} from './sequential-reveal';
 import { applyTheme, readStoredTheme, themeToggleLabel, type Theme } from './theme';
 import { prefersReducedMotion, typingStep } from './typing-pace';
 
@@ -63,6 +71,24 @@ interface ProfileChip {
   enabled: boolean;
   tone: 'email' | 'linkedin' | 'github' | 'phone' | 'website' | 'pdf' | 'docx';
   downloadName?: string;
+}
+
+/** One project card mid-reveal after the reply body. */
+interface RevealedProjectCard {
+  project: ProfileProject;
+  name: string;
+  summary: string;
+  finished: boolean;
+  caretOnName: boolean;
+  caretOnSummary: boolean;
+}
+
+/** One Worth asking button mid-reveal after project cards. */
+interface RevealedPrompt {
+  prompt: string;
+  label: string;
+  finished: boolean;
+  typing: boolean;
 }
 
 @Component({
@@ -121,16 +147,26 @@ export class ChatPage {
   private readonly moreMenu = viewChild<ElementRef<HTMLElement>>('moreMenu');
   /** Characters revealed so far for each assistant turn. */
   private readonly revealed = signal<Record<string, number>>({});
+  /** Project-card typewriter progress after the reply body finishes. */
+  private readonly cardReveal = signal<Record<string, SequentialRevealState>>({});
+  /** Follow-up prompt typewriter progress after project cards settle. */
+  private readonly promptReveal = signal<Record<string, SequentialRevealState>>({});
+  /** In-flight chat request. Aborted on a newer send or when the page tears down. */
+  private abort: AbortController | null = null;
 
   constructor() {
     applyTheme(this.theme(), localStorage);
     void this.loadProfile();
     this.watchTranscriptEdges();
     this.watchTyping();
+    this.watchFollowUps();
     const dots = window.setInterval(() => {
       this.pendingFrame.update((frame) => (frame + 1) % 3);
     }, 400);
-    this.destroyRef.onDestroy(() => window.clearInterval(dots));
+    this.destroyRef.onDestroy(() => {
+      window.clearInterval(dots);
+      this.abort?.abort();
+    });
   }
 
   pendingMark(): string {
@@ -198,20 +234,70 @@ export class ChatPage {
     return body.slice(0, Math.min(count, body.length));
   }
 
-  /** Follow-up questions after the reply finishes typing. */
-  replyPrompts(turn: Turn): string[] {
-    if (turn.role !== 'assistant' || turn.pending || this.stillTyping(turn)) {
+  /**
+   * Follow-up questions after the reply and any project cards finish.
+   * Each question types in one at a time, matching the Next.js client.
+   */
+  revealedPrompts(turn: Turn): RevealedPrompt[] {
+    if (!this.replySettled(turn) || !this.cardsSettled(turn)) {
       return [];
     }
-    return splitReplyPrompts(turn.content).prompts;
+    const prompts = splitReplyPrompts(turn.content).prompts;
+    if (prompts.length === 0) {
+      return [];
+    }
+    const state = this.promptReveal()[turn.id] ?? initialSequentialReveal();
+    const view = sequentialShown(prompts, state, this.reducedMotion);
+    return prompts.flatMap((prompt, index) => {
+      const label = view.shown[index] ?? '';
+      if (!label) {
+        return [];
+      }
+      const finished = this.reducedMotion || index < state.finished;
+      const typing = !finished && view.activeTyping;
+      return [{ prompt, label, finished, typing }];
+    });
   }
 
   replyBlocks(content: string): ReplyBlock[] {
     return parseAssistantReply(content);
   }
 
-  projectCards(content: string): ProfileProject[] {
-    return projectsMentionedInReply(content, this.profile()?.projects ?? []);
+  /**
+   * Site cards mentioned in the reply body. Each card rises and types after the
+   * reply finishes, before Worth asking buttons appear.
+   */
+  revealedProjectCards(turn: Turn): RevealedProjectCard[] {
+    if (!this.replySettled(turn)) {
+      return [];
+    }
+    const projects = projectsMentionedInReply(this.replyBody(turn), this.profile()?.projects ?? []);
+    if (projects.length === 0) {
+      return [];
+    }
+    const labels = projects.map((project) => projectCardLabel(project));
+    const state = this.cardReveal()[turn.id] ?? initialSequentialReveal();
+    const view = sequentialShown(labels, state, this.reducedMotion);
+    return projects.flatMap((project, index) => {
+      const visible = view.shown[index] ?? '';
+      const { name, summary } = splitProjectCardLabel(visible);
+      if (!name) {
+        return [];
+      }
+      const finished = this.reducedMotion || index < state.finished;
+      const typing = !finished && view.activeTyping;
+      const caretOnSummary = typing && visible.includes('\n');
+      return [
+        {
+          project,
+          name,
+          summary,
+          finished,
+          caretOnName: typing && !caretOnSummary,
+          caretOnSummary,
+        },
+      ];
+    });
   }
 
   /** Blinking caret while the reply is still arriving or still being typed. */
@@ -223,8 +309,8 @@ export class ChatPage {
     const body = this.replyBody(turn).trim();
     return (
       turn.role === 'assistant' &&
-      !turn.pending &&
-      !this.stillTyping(turn) &&
+      this.replySettled(turn) &&
+      this.cardsSettled(turn) &&
       !turn.localOnly &&
       body !== '' &&
       looksLikeUnknownAnswer(body)
@@ -286,6 +372,13 @@ export class ChatPage {
     void this.send(rewound.content);
   }
 
+  /** Block navigation until the site card has finished typing in. */
+  onProjectCardClick(event: Event, finished: boolean): void {
+    if (!finished) {
+      event.preventDefault();
+    }
+  }
+
   sendToBen(turnId: string): void {
     const turns = this.turns();
     const index = turns.findIndex((turn) => turn.id === turnId);
@@ -305,6 +398,11 @@ export class ChatPage {
       return;
     }
 
+    this.abort?.abort();
+    const controller = new AbortController();
+    this.abort = controller;
+
+    const userId = crypto.randomUUID();
     const assistantId = crypto.randomUUID();
     const sentAt = new Date();
     this.draft.set('');
@@ -313,9 +411,9 @@ export class ChatPage {
     this.startersOpen.set(false);
     this.moreOpen.set(false);
     this.turns.update((turns) => [
-      ...turns,
+      ...withoutTrailingUserTurn(turns),
       {
-        id: crypto.randomUUID(),
+        id: userId,
         role: 'user',
         content,
         localOnly: false,
@@ -343,13 +441,20 @@ export class ChatPage {
             ),
           );
         },
-        { audienceId: this.audienceId },
+        { audienceId: this.audienceId, signal: controller.signal },
       );
       this.turns.update((turns) =>
         turns.map((turn) => (turn.id === assistantId ? { ...turn, pending: false } : turn)),
       );
       this.failedQuestion = null;
     } catch (error) {
+      if (controller.signal.aborted) {
+        // Replaced by a newer send, or the page tore down.
+        this.turns.update((turns) =>
+          turns.filter((turn) => turn.id !== assistantId && turn.id !== userId),
+        );
+        return;
+      }
       const status = error instanceof ChatRequestError ? error.status : undefined;
       const previousFailure = this.failedQuestion;
       const failureCount = previousFailure?.content === content ? previousFailure.count + 1 : 1;
@@ -357,6 +462,9 @@ export class ChatPage {
       this.error.set(publicChatError(status, failureCount));
       this.turns.update((turns) => withoutFailedAssistant(turns, assistantId));
     } finally {
+      if (this.abort === controller) {
+        this.abort = null;
+      }
       this.busy.set(false);
     }
   }
@@ -387,6 +495,8 @@ export class ChatPage {
       this.turns();
       this.error();
       this.revealed();
+      this.cardReveal();
+      this.promptReveal();
       const node = this.transcript()?.nativeElement;
       if (!node) {
         return;
@@ -438,12 +548,91 @@ export class ChatPage {
     });
   }
 
+  /** Type project cards, then Worth asking buttons, after the reply body settles. */
+  private watchFollowUps(): void {
+    effect((onCleanup) => {
+      if (this.reducedMotion) {
+        return;
+      }
+      const timers: number[] = [];
+      for (const turn of this.turns()) {
+        if (turn.role !== 'assistant' || !this.replySettled(turn)) {
+          continue;
+        }
+        const projects = projectsMentionedInReply(
+          this.replyBody(turn),
+          this.profile()?.projects ?? [],
+        );
+        const cardLabels = projects.map((project) => projectCardLabel(project));
+        const cardState = this.cardReveal()[turn.id] ?? initialSequentialReveal();
+        const cardsDone = sequentialShown(cardLabels, cardState, false).settled;
+
+        if (!cardsDone) {
+          const step = sequentialStep(cardLabels, cardState);
+          if (step) {
+            timers.push(
+              window.setTimeout(() => {
+                this.cardReveal.update((current) => ({
+                  ...current,
+                  [turn.id]: step.next,
+                }));
+              }, step.delay),
+            );
+          }
+          continue;
+        }
+
+        const prompts = splitReplyPrompts(turn.content).prompts;
+        const promptState = this.promptReveal()[turn.id] ?? initialSequentialReveal();
+        if (sequentialShown(prompts, promptState, false).settled) {
+          continue;
+        }
+        const step = sequentialStep(prompts, promptState);
+        if (step) {
+          timers.push(
+            window.setTimeout(() => {
+              this.promptReveal.update((current) => ({
+                ...current,
+                [turn.id]: step.next,
+              }));
+            }, step.delay),
+          );
+        }
+      }
+      onCleanup(() => {
+        for (const id of timers) {
+          window.clearTimeout(id);
+        }
+      });
+    });
+  }
+
   /** Prose without the Worth asking list. Hides a partial heading while streaming. */
   private replyBody(turn: Turn): string {
     if (turn.role !== 'assistant') {
       return turn.content;
     }
     return splitReplyPrompts(turn.content, { streaming: turn.pending }).body;
+  }
+
+  private replySettled(turn: Turn): boolean {
+    return turn.role === 'assistant' && !turn.pending && !this.stillTyping(turn);
+  }
+
+  private cardsSettled(turn: Turn): boolean {
+    if (!this.replySettled(turn)) {
+      return false;
+    }
+    const projects = projectsMentionedInReply(this.replyBody(turn), this.profile()?.projects ?? []);
+    if (projects.length === 0 || this.reducedMotion) {
+      return true;
+    }
+    const state = this.cardReveal()[turn.id] ?? initialSequentialReveal();
+    return sequentialShown(
+      projects.map((project) => projectCardLabel(project)),
+      state,
+      false,
+    ).settled;
   }
 
   private closeMenuOutside(
@@ -546,6 +735,15 @@ export function withoutFailedAssistant(turns: readonly Turn[], assistantId: stri
     return turns.map((turn) => (turn.id === assistantId ? { ...turn, pending: false } : turn));
   }
   return turns.filter((turn) => turn.id !== assistantId);
+}
+
+/**
+ * Drop a trailing failed user turn (no completed assistant reply) so roles
+ * stay alternating when the visitor asks something new after an error.
+ */
+export function withoutTrailingUserTurn(turns: readonly Turn[]): Turn[] {
+  const ready = turns.filter((turn) => !turn.pending);
+  return ready.at(-1)?.role === 'user' ? ready.slice(0, -1) : ready;
 }
 
 /** Remove the latest visitor turn so Retry can send it again. */

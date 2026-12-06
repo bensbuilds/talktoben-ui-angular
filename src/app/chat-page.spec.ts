@@ -8,6 +8,7 @@ import {
   rewindForRetry,
   transcriptEdgeFades,
   withoutFailedAssistant,
+  withoutTrailingUserTurn,
 } from './chat-page';
 
 const profile: Profile = {
@@ -162,5 +163,28 @@ describe('assistantTranscriptText', () => {
 
   it('keeps a reply that has no follow-up list', () => {
     expect(assistantTranscriptText('Just the answer.')).toBe('Just the answer.');
+  });
+});
+
+describe('withoutTrailingUserTurn', () => {
+  it('drops a trailing visitor turn left after a failed reply', () => {
+    const turns = [
+      opening,
+      { ...opening, id: 'user', role: 'user' as const, content: 'Hi', localOnly: false },
+    ];
+    expect(withoutTrailingUserTurn(turns).map((turn) => turn.id)).toEqual(['opening']);
+  });
+
+  it('keeps a completed exchange', () => {
+    const turns = [
+      opening,
+      { ...opening, id: 'user', role: 'user' as const, content: 'Hi', localOnly: false },
+      { ...opening, id: 'assistant', content: 'Hello', localOnly: false },
+    ];
+    expect(withoutTrailingUserTurn(turns).map((turn) => turn.id)).toEqual([
+      'opening',
+      'user',
+      'assistant',
+    ]);
   });
 });
