@@ -13,9 +13,12 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../environments/environment';
 import {
+  linkifyUserText,
   looksLikeUnknownAnswer,
   parseAssistantReply,
   projectsMentionedInReply,
+  scrollToUnderTheHood,
+  type InlinePart,
   type ReplyBlock,
 } from './assistant-reply';
 import {
@@ -27,6 +30,7 @@ import {
   type ChatMessage,
 } from './chat-stream';
 import { apiBaseFor, resolveApiBackend } from './api-backend';
+import { withExperienceParams, type ExperienceParams } from './experience-url';
 import {
   fetchProfile,
   normalizeAudienceId,
@@ -54,7 +58,15 @@ import {
   splitProjectCardLabel,
   type SequentialRevealState,
 } from './sequential-reveal';
-import { applyTheme, readStoredTheme, themeToggleLabel, type Theme } from './theme';
+import {
+  applyThemeClass,
+  clearThemeSearchParam,
+  isThemeMessage,
+  persistTheme,
+  resolveActiveTheme,
+  themeToggleLabel,
+  type Theme,
+} from './theme';
 import { prefersReducedMotion, typingStep } from './typing-pace';
 
 /** One bubble in the transcript. The opening greeting is not sent to the API. */
@@ -116,7 +128,7 @@ export class ChatPage {
     go: environment.apiBaseUrl,
     python: environment.pythonApiBaseUrl,
   });
-  readonly theme = signal<Theme>(readStoredTheme(localStorage));
+  readonly theme = signal<Theme>(resolveActiveTheme(window.location.search, localStorage));
   readonly themeLabel = computed(() => themeToggleLabel(this.theme()));
   readonly menuOpen = signal(false);
   readonly startersOpen = signal(false);
@@ -140,7 +152,14 @@ export class ChatPage {
     return [...starters, ...moreStarters.filter((question) => !starters.includes(question))];
   });
   readonly portrait = computed(() => portraitUrl(this.profile()?.photoUrl ?? ''));
-  readonly contactChips = computed(() => contactChips(this.profile()));
+  readonly contactChips = computed(() =>
+    contactChips(this.profile(), {
+      theme: this.theme(),
+      audienceId: this.profile()?.audience?.id || this.audienceId,
+      backend: this.apiBackend,
+      frontend: 'angular',
+    }),
+  );
   readonly resumeChips = computed(() => resumeChips());
   /** Soft edge while older messages sit above the transcript. */
   readonly fadeTop = signal(false);
@@ -162,7 +181,7 @@ export class ChatPage {
   private abort: AbortController | null = null;
 
   constructor() {
-    applyTheme(this.theme(), localStorage);
+    applyThemeClass(this.theme());
     void this.loadProfile();
     this.watchTranscriptEdges();
     this.watchTyping();
@@ -170,8 +189,17 @@ export class ChatPage {
     const dots = window.setInterval(() => {
       this.pendingFrame.update((frame) => (frame + 1) % 3);
     }, 400);
+    const onThemeMessage = (event: MessageEvent) => {
+      if (!isThemeMessage(event.data)) {
+        return;
+      }
+      applyThemeClass(event.data.theme);
+      this.theme.set(event.data.theme);
+    };
+    window.addEventListener('message', onThemeMessage);
     this.destroyRef.onDestroy(() => {
       window.clearInterval(dots);
+      window.removeEventListener('message', onThemeMessage);
       this.abort?.abort();
     });
   }
@@ -204,8 +232,9 @@ export class ChatPage {
 
   toggleTheme(): void {
     const next: Theme = this.theme() === 'dark' ? 'light' : 'dark';
+    clearThemeSearchParam();
+    persistTheme(next, localStorage);
     this.theme.set(next);
-    applyTheme(next, localStorage);
   }
 
   toggleMenu(): void {
@@ -268,6 +297,20 @@ export class ChatPage {
 
   replyBlocks(content: string): ReplyBlock[] {
     return parseAssistantReply(content);
+  }
+
+  /** User bubble parts with URLs and Under the Hood linked. */
+  userParts(content: string): InlinePart[] {
+    return linkifyUserText(content);
+  }
+
+  /** In-reply / user links to Under the Hood smooth-scroll like Next. */
+  onReplyLinkClick(event: Event, href: string): void {
+    if (href !== '#under-the-hood') {
+      return;
+    }
+    event.preventDefault();
+    scrollToUnderTheHood();
   }
 
   /**
@@ -794,12 +837,16 @@ function historyFor(turns: readonly Turn[], assistantId: string): ChatMessage[] 
 }
 
 /** Contact rows in the same order as the Next.js sidebar. */
-export function contactChips(profile: Profile | null): ProfileChip[] {
+export function contactChips(
+  profile: Profile | null,
+  experience?: ExperienceParams,
+): ProfileChip[] {
   if (!profile) {
     return [];
   }
   const { email, linkedin, github, phone, website } = profile.links;
   const websiteName = website ? hostLabel(website) : 'whoisben.dev';
+  const websiteHref = website && experience ? withExperienceParams(website, experience) : website;
   return [
     {
       label: email || 'Email',
@@ -818,7 +865,7 @@ export function contactChips(profile: Profile | null): ProfileChip[] {
     {
       label: websiteName,
       title: `${websiteName} — web résumé`,
-      href: website,
+      href: websiteHref,
       enabled: website.trim() !== '',
       tone: 'website',
     },

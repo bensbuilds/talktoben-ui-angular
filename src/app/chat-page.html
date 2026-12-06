@@ -96,6 +96,7 @@
             class="starter-toggle"
             data-region="suggested"
             [disabled]="busy()"
+            aria-haspopup="listbox"
             [attr.aria-expanded]="startersOpen()"
             [attr.aria-controls]="startersOpen() ? 'starter-list' : null"
             (click)="toggleStarters()"
@@ -121,10 +122,18 @@
           </button>
           @if (startersOpen()) {
             <div class="starter-menu">
-              <ul id="starter-list" class="starter-menu-list subtle-scroll" data-region="more-menu">
+              <ul
+                id="starter-list"
+                class="starter-menu-list subtle-scroll"
+                role="listbox"
+                aria-label="Suggested questions"
+                data-region="more-menu"
+              >
                 @for (question of mobileQuestions(); track question) {
                   <li>
-                    <button type="button" (click)="send(question)">{{ question }}</button>
+                    <button type="button" role="option" aria-selected="false" (click)="send(question)">
+                      {{ question }}
+                    </button>
                   </li>
                 }
               </ul>
@@ -176,6 +185,8 @@
               class="starter-card"
               data-region="starter-more"
               [disabled]="busy()"
+              aria-haspopup="listbox"
+              aria-label="More questions"
               [attr.aria-expanded]="moreOpen()"
               (click)="toggleMore()"
             >
@@ -195,10 +206,22 @@
             </button>
             @if (moreOpen()) {
               <div class="starter-menu">
-                <ul class="starter-menu-list subtle-scroll" data-region="more-menu">
+                <ul
+                  class="starter-menu-list subtle-scroll"
+                  role="listbox"
+                  aria-label="More questions"
+                  data-region="more-menu"
+                >
                   @for (question of moreQuestions; track question) {
                     <li>
-                      <button type="button" (click)="send(question)">{{ question }}</button>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected="false"
+                        (click)="send(question)"
+                      >
+                        {{ question }}
+                      </button>
                     </li>
                   }
                 </ul>
@@ -261,24 +284,27 @@
                     <div class="reply" [class.is-typing]="showCaret(turn)">
                       @for (block of replyBlocks(shownContent(turn)); track $index) {
                         @if (block.kind === 'paragraph') {
-                          <!-- prettier-ignore -->
-                          <p class="turn-text">@for (line of block.lines; track $index; let last = $last) {@for (part of line; track $index) {@if (part.kind === 'text') {<ng-container>{{ part.text }}</ng-container>}@else{<a [href]="part.href" [attr.target]="part.external ? '_blank' : null" [attr.rel]="part.external ? 'noopener noreferrer' : null">{{ part.label }}</a>}@if (!last){<br />}}}</p>
+                          <p class="turn-text">
+                            @for (line of block.lines; track $index; let last = $last) {
+                              <ng-container
+                                [ngTemplateOutlet]="inlineParts"
+                                [ngTemplateOutletContext]="{ parts: line }"
+                              />
+                              @if (!last) {
+                                <br />
+                              }
+                            }
+                          </p>
+                        } @else if (block.kind === 'code') {
+                          <pre><code>{{ block.text }}</code></pre>
                         } @else if (block.ordered) {
                           <ol>
                             @for (item of block.items; track $index) {
                               <li>
-                                @for (part of item; track $index) {
-                                  @if (part.kind === 'text') {
-                                    {{ part.text }}
-                                  } @else {
-                                    <a
-                                      [href]="part.href"
-                                      [attr.target]="part.external ? '_blank' : null"
-                                      [attr.rel]="part.external ? 'noopener noreferrer' : null"
-                                      >{{ part.label }}</a
-                                    >
-                                  }
-                                }
+                                <ng-container
+                                  [ngTemplateOutlet]="inlineParts"
+                                  [ngTemplateOutletContext]="{ parts: item }"
+                                />
                               </li>
                             }
                           </ol>
@@ -286,18 +312,10 @@
                           <ul>
                             @for (item of block.items; track $index) {
                               <li>
-                                @for (part of item; track $index) {
-                                  @if (part.kind === 'text') {
-                                    {{ part.text }}
-                                  } @else {
-                                    <a
-                                      [href]="part.href"
-                                      [attr.target]="part.external ? '_blank' : null"
-                                      [attr.rel]="part.external ? 'noopener noreferrer' : null"
-                                      >{{ part.label }}</a
-                                    >
-                                  }
-                                }
+                                <ng-container
+                                  [ngTemplateOutlet]="inlineParts"
+                                  [ngTemplateOutletContext]="{ parts: item }"
+                                />
                               </li>
                             }
                           </ul>
@@ -374,7 +392,12 @@
                     }
                   }
                 } @else {
-                  <p class="turn-text">{{ turn.content }}</p>
+                  <p class="turn-text">
+                    <ng-container
+                      [ngTemplateOutlet]="inlineParts"
+                      [ngTemplateOutletContext]="{ parts: userParts(turn.content) }"
+                    />
+                  </p>
                 }
               </li>
             }
@@ -384,6 +407,13 @@
 
       @if (error(); as message) {
         <div class="chat-alert" role="alert">
+          <svg class="chat-alert-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+            />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
           <p>{{ message }}</p>
           <button type="button" [disabled]="busy()" (click)="retry()">Retry</button>
         </div>
@@ -534,8 +564,15 @@
               </span>
             </div>
           </div>
-        } @else {
-          <p class="muted">Loading profile…</p>
+        } @else if (!loadError()) {
+          <div class="profile-skeleton" aria-hidden="true">
+            <div class="skeleton portrait"></div>
+            <div class="skeleton line short"></div>
+            <div class="skeleton line"></div>
+            <div class="skeleton line"></div>
+            <div class="skeleton chip"></div>
+            <div class="skeleton chip"></div>
+          </div>
         }
       </aside>
     }
@@ -561,8 +598,11 @@
             TalkToBen is a full-stack AI chat built with Angular, TypeScript, and
             {{ apiBackend === 'python' ? 'Python (FastAPI)' : 'Go' }} (with a
             {{ apiBackend === 'python' ? 'Go twin' : 'Python FastAPI twin' }} behind the same
-            OpenAPI contract). It streams answers about Ben's experience from a private curated
-            knowledge store — not a live conversation with Ben himself.
+            OpenAPI contract). A Next.js + TypeScript twin serves the same visitor experience at
+            <a href="https://talktoben.ai" target="_blank" rel="noopener noreferrer"
+              >talktoben.ai</a
+            >. It streams answers about Ben's experience from a private curated knowledge store —
+            not a live conversation with Ben himself.
           </p>
           <p>
             This page is a static site and the API runs on Amazon ECS Express Mode. The browser
@@ -614,9 +654,13 @@
           <div>
             <dt>Frontend</dt>
             <dd>
-              Angular and TypeScript. The page loads the public profile, then the browser owns chat,
-              streaming, and the mobile section menu. <code>/embed</code> is the same chat without
-              site chrome.
+              Angular and TypeScript (this host). The page loads the public profile, then the browser
+              owns chat, streaming, and the mobile section menu. <code>/embed</code> is the same chat
+              without site chrome. A Next.js twin at
+              <a href="https://talktoben.ai" target="_blank" rel="noopener noreferrer"
+                >talktoben.ai</a
+              >
+              matches the same visitor chat against the same APIs.
             </dd>
           </div>
           <div>
@@ -701,6 +745,24 @@
     </section>
   }
 </div>
+
+<ng-template #inlineParts let-parts="parts">
+  @for (part of parts; track $index) {
+    @if (part.kind === 'text') {
+      {{ part.text }}
+    } @else if (part.kind === 'code') {
+      <code>{{ part.text }}</code>
+    } @else {
+      <a
+        [href]="part.href"
+        [attr.target]="part.external ? '_blank' : null"
+        [attr.rel]="part.external ? 'noopener noreferrer' : null"
+        (click)="onReplyLinkClick($event, part.href)"
+        >{{ part.label }}</a
+      >
+    }
+  }
+</ng-template>
 
 <ng-template #chipIcon let-tone="tone">
   @switch (tone) {

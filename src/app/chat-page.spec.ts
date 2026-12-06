@@ -98,6 +98,18 @@ describe('contactChips', () => {
     );
   });
 
+  it('forwards the TalkToBen experience onto the whoisben.dev link', () => {
+    const website = contactChips(profile, {
+      theme: 'light',
+      audienceId: 'affirm-pba-growth',
+      backend: 'python',
+      frontend: 'angular',
+    }).find((chip) => chip.tone === 'website');
+    expect(website?.href).toBe(
+      'https://whoisben.dev/?theme=light&for=affirm-pba-growth&backend=python&frontend=angular',
+    );
+  });
+
   it('returns nothing before the profile loads', () => {
     expect(contactChips(null)).toEqual([]);
   });
