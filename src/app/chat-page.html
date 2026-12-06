@@ -561,8 +561,11 @@
             TalkToBen is a full-stack AI chat built with Angular, TypeScript, and
             {{ apiBackend === 'python' ? 'Python (FastAPI)' : 'Go' }} (with a
             {{ apiBackend === 'python' ? 'Go twin' : 'Python FastAPI twin' }} behind the same
-            OpenAPI contract). It streams answers about Ben's experience from a private curated
-            knowledge store — not a live conversation with Ben himself.
+            OpenAPI contract). A Next.js + TypeScript twin serves the same visitor experience at
+            <a href="https://talktoben.ai" target="_blank" rel="noopener noreferrer"
+              >talktoben.ai</a
+            >. It streams answers about Ben's experience from a private curated knowledge store —
+            not a live conversation with Ben himself.
           </p>
           <p>
             This page is a static site and the API runs on Amazon ECS Express Mode. The browser
@@ -614,9 +617,13 @@
           <div>
             <dt>Frontend</dt>
             <dd>
-              Angular and TypeScript. The page loads the public profile, then the browser owns chat,
-              streaming, and the mobile section menu. <code>/embed</code> is the same chat without
-              site chrome.
+              Angular and TypeScript (this host). The page loads the public profile, then the browser
+              owns chat, streaming, and the mobile section menu. <code>/embed</code> is the same chat
+              without site chrome. A Next.js twin at
+              <a href="https://talktoben.ai" target="_blank" rel="noopener noreferrer"
+                >talktoben.ai</a
+              >
+              matches the same visitor chat against the same APIs.
             </dd>
           </div>
           <div>
