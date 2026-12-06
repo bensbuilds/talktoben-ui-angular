@@ -886,6 +886,14 @@ button.chip:hover {
   color: var(--icon-pdf);
 }
 
+.resume-files {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  margin-left: auto;
+  padding-right: 0.375rem;
+}
+
 .resume-file {
   display: flex;
   flex-shrink: 0;
@@ -896,17 +904,29 @@ button.chip:hover {
   gap: 0.25rem;
   padding-right: 0.5rem;
   padding-left: 0.5rem;
+  font-weight: 400;
   white-space: nowrap;
 }
 
-.resume-file a:hover {
-  background: var(--muted);
+.resume-file a:hover,
+.resume-file a:focus-visible {
+  color: var(--foreground);
+}
+
+html.dark .resume-file a:hover,
+html.dark .resume-file a:focus-visible {
+  color: #ffffff;
 }
 
 .resume-file .icon {
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+.resume-file .icon.file {
+  fill: currentColor;
+  stroke: none;
 }
 
 .resume-rule {
