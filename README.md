@@ -16,6 +16,10 @@ Open http://127.0.0.1:4200/. The API must allow that origin in CORS. `?backend=p
 
 `pnpm start:e2e` points the same server at the fixture API on http://127.0.0.1:8099. Use that when running the shared browser suite.
 
+## Parity with talktoben.ai
+
+Keep chat behavior aligned with the Next.js client: Worth asking bullets become tappable buttons (not plain text), audience `?for=` overlays do not show a “Tailored for” banner (the opening already names the company), and `/embed` keeps an audience opening when one is present. Shared browser tests below catch layout and visitor-flow drift; unit tests cover the Worth asking split.
+
 ## Shared browser tests
 
 The suite lives in `talktoben.ai`. It covers visitor flows and appearance parity: region boxes, portrait alignment, the More menu type and scrollbar, the message-field outline, the tab icon, and the typing caret. Start this app with `pnpm start:e2e`, then from that repo:
@@ -38,7 +42,7 @@ Unit tests cover the SSE parser, profile check, and theme choice. The browser su
 
 ## Deploy
 
-Pushes to `main` publish a static build to S3 and invalidate CloudFront. The intended hostname is `https://angular.talktoben.ai`. The workflow does not create the bucket, certificate, DNS record, or distribution. It runs once these GitHub repository variables exist:
+Pushes to `main` publish a static build to S3 and invalidate CloudFront. The live hostname is `https://angular.talktoben.ai`. The workflow does not create the bucket, certificate, DNS record, or distribution. It runs once these GitHub repository variables exist:
 
 | Variable                     | Purpose                               |
 | ---------------------------- | ------------------------------------- |
