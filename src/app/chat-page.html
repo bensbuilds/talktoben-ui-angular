@@ -284,24 +284,27 @@
                     <div class="reply" [class.is-typing]="showCaret(turn)">
                       @for (block of replyBlocks(shownContent(turn)); track $index) {
                         @if (block.kind === 'paragraph') {
-                          <!-- prettier-ignore -->
-                          <p class="turn-text">@for (line of block.lines; track $index; let last = $last) {@for (part of line; track $index) {@if (part.kind === 'text') {<ng-container>{{ part.text }}</ng-container>}@else{<a [href]="part.href" [attr.target]="part.external ? '_blank' : null" [attr.rel]="part.external ? 'noopener noreferrer' : null">{{ part.label }}</a>}@if (!last){<br />}}}</p>
+                          <p class="turn-text">
+                            @for (line of block.lines; track $index; let last = $last) {
+                              <ng-container
+                                [ngTemplateOutlet]="inlineParts"
+                                [ngTemplateOutletContext]="{ parts: line }"
+                              />
+                              @if (!last) {
+                                <br />
+                              }
+                            }
+                          </p>
+                        } @else if (block.kind === 'code') {
+                          <pre><code>{{ block.text }}</code></pre>
                         } @else if (block.ordered) {
                           <ol>
                             @for (item of block.items; track $index) {
                               <li>
-                                @for (part of item; track $index) {
-                                  @if (part.kind === 'text') {
-                                    {{ part.text }}
-                                  } @else {
-                                    <a
-                                      [href]="part.href"
-                                      [attr.target]="part.external ? '_blank' : null"
-                                      [attr.rel]="part.external ? 'noopener noreferrer' : null"
-                                      >{{ part.label }}</a
-                                    >
-                                  }
-                                }
+                                <ng-container
+                                  [ngTemplateOutlet]="inlineParts"
+                                  [ngTemplateOutletContext]="{ parts: item }"
+                                />
                               </li>
                             }
                           </ol>
@@ -309,18 +312,10 @@
                           <ul>
                             @for (item of block.items; track $index) {
                               <li>
-                                @for (part of item; track $index) {
-                                  @if (part.kind === 'text') {
-                                    {{ part.text }}
-                                  } @else {
-                                    <a
-                                      [href]="part.href"
-                                      [attr.target]="part.external ? '_blank' : null"
-                                      [attr.rel]="part.external ? 'noopener noreferrer' : null"
-                                      >{{ part.label }}</a
-                                    >
-                                  }
-                                }
+                                <ng-container
+                                  [ngTemplateOutlet]="inlineParts"
+                                  [ngTemplateOutletContext]="{ parts: item }"
+                                />
                               </li>
                             }
                           </ul>
@@ -397,7 +392,12 @@
                     }
                   }
                 } @else {
-                  <p class="turn-text">{{ turn.content }}</p>
+                  <p class="turn-text">
+                    <ng-container
+                      [ngTemplateOutlet]="inlineParts"
+                      [ngTemplateOutletContext]="{ parts: userParts(turn.content) }"
+                    />
+                  </p>
                 }
               </li>
             }
@@ -745,6 +745,24 @@
     </section>
   }
 </div>
+
+<ng-template #inlineParts let-parts="parts">
+  @for (part of parts; track $index) {
+    @if (part.kind === 'text') {
+      {{ part.text }}
+    } @else if (part.kind === 'code') {
+      <code>{{ part.text }}</code>
+    } @else {
+      <a
+        [href]="part.href"
+        [attr.target]="part.external ? '_blank' : null"
+        [attr.rel]="part.external ? 'noopener noreferrer' : null"
+        (click)="onReplyLinkClick($event, part.href)"
+        >{{ part.label }}</a
+      >
+    }
+  }
+</ng-template>
 
 <ng-template #chipIcon let-tone="tone">
   @switch (tone) {

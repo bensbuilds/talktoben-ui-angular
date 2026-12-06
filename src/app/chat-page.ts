@@ -13,9 +13,12 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../environments/environment';
 import {
+  linkifyUserText,
   looksLikeUnknownAnswer,
   parseAssistantReply,
   projectsMentionedInReply,
+  scrollToUnderTheHood,
+  type InlinePart,
   type ReplyBlock,
 } from './assistant-reply';
 import {
@@ -287,6 +290,20 @@ export class ChatPage {
 
   replyBlocks(content: string): ReplyBlock[] {
     return parseAssistantReply(content);
+  }
+
+  /** User bubble parts with URLs and Under the Hood linked. */
+  userParts(content: string): InlinePart[] {
+    return linkifyUserText(content);
+  }
+
+  /** In-reply / user links to Under the Hood smooth-scroll like Next. */
+  onReplyLinkClick(event: Event, href: string): void {
+    if (href !== '#under-the-hood') {
+      return;
+    }
+    event.preventDefault();
+    scrollToUnderTheHood();
   }
 
   /**
