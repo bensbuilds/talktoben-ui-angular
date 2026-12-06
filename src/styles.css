@@ -655,6 +655,10 @@ html.dark .bubble.user {
   border-color: color-mix(in srgb, var(--brand) 50%, var(--border));
 }
 
+.project-card.is-revealing {
+  pointer-events: none;
+}
+
 .project-card strong,
 .project-card span {
   display: block;
@@ -701,6 +705,46 @@ html.dark .bubble.user {
 .reply-prompt:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+/* Keep a mid-type prompt fully opaque even though the button is disabled. */
+.reply-prompt:disabled:has(.prompt-caret) {
+  cursor: default;
+  opacity: 1;
+}
+
+@keyframes prompt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prompt-rise {
+  animation: prompt-rise 300ms ease-out both;
+}
+
+.prompt-caret::after {
+  content: '';
+  display: inline-block;
+  width: 0.08em;
+  height: 1em;
+  margin-left: 0.125rem;
+  vertical-align: -0.1em;
+  background: var(--foreground);
+  animation: type-caret-blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-rise,
+  .prompt-caret::after {
+    animation: none;
+  }
 }
 
 .composer {

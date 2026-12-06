@@ -304,39 +304,49 @@
                         }
                       }
                     </div>
-                    @if (projectCards(shownContent(turn)); as cards) {
+                    @if (revealedProjectCards(turn); as cards) {
                       @if (cards.length > 0) {
                         <ul class="project-cards">
-                          @for (project of cards; track project.id) {
-                            <li>
+                          @for (item of cards; track item.project.id) {
+                            <li class="prompt-rise">
                               <a
                                 class="project-card"
-                                [href]="project.url"
+                                [href]="item.project.url"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                [attr.aria-label]="project.name + '. ' + project.summary"
+                                [attr.aria-label]="item.project.name + '. ' + item.project.summary"
+                                [attr.aria-disabled]="item.finished ? null : true"
+                                [attr.tabindex]="item.finished ? null : -1"
+                                [class.is-revealing]="!item.finished"
+                                (click)="onProjectCardClick($event, item.finished)"
                               >
-                                <strong>{{ project.name }}</strong>
-                                <span>{{ project.summary }}</span>
+                                <strong [class.prompt-caret]="item.caretOnName">{{
+                                  item.name
+                                }}</strong>
+                                @if (item.summary || item.caretOnSummary) {
+                                  <span [class.prompt-caret]="item.caretOnSummary">{{
+                                    item.summary
+                                  }}</span>
+                                }
                               </a>
                             </li>
                           }
                         </ul>
                       }
                     }
-                    @if (replyPrompts(turn); as prompts) {
+                    @if (revealedPrompts(turn); as prompts) {
                       @if (prompts.length > 0) {
                         <ul class="reply-prompts">
-                          @for (prompt of prompts; track prompt) {
-                            <li>
+                          @for (item of prompts; track item.prompt) {
+                            <li class="prompt-rise">
                               <button
                                 type="button"
                                 class="reply-prompt"
-                                [attr.aria-label]="prompt"
-                                [disabled]="busy()"
-                                (click)="send(prompt)"
+                                [attr.aria-label]="item.prompt"
+                                [disabled]="busy() || !item.finished"
+                                (click)="send(item.prompt)"
                               >
-                                {{ prompt }}
+                                <span [class.prompt-caret]="item.typing">{{ item.label }}</span>
                               </button>
                             </li>
                           }
