@@ -17,15 +17,23 @@ export type ExperienceParams = {
 };
 
 /**
+ * Parse `url` when its host is whoisben.dev (with or without www); otherwise null.
+ */
+export function whoisbenUrl(url: string): URL | null {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    return host === 'whoisben.dev' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * True when `url` is the whoisben.dev résumé site (with or without www).
  */
 export function isWhoisbenWebsite(url: string): boolean {
-  try {
-    const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
-    return host === 'whoisben.dev';
-  } catch {
-    return false;
-  }
+  return whoisbenUrl(url) !== null;
 }
 
 /**
@@ -34,13 +42,11 @@ export function isWhoisbenWebsite(url: string): boolean {
  * Non-whoisben URLs are returned unchanged. Invalid `baseUrl` values are returned as-is.
  */
 export function withExperienceParams(baseUrl: string, experience: ExperienceParams): string {
-  if (!baseUrl.trim() || !isWhoisbenWebsite(baseUrl)) {
+  if (!baseUrl.trim()) {
     return baseUrl;
   }
-  let url: URL;
-  try {
-    url = new URL(baseUrl);
-  } catch {
+  const url = whoisbenUrl(baseUrl);
+  if (!url) {
     return baseUrl;
   }
   url.searchParams.set('theme', experience.theme);

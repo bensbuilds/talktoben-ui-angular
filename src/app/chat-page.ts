@@ -814,8 +814,7 @@ export function contactChips(
   }
   const { email, linkedin, github, phone, website } = profile.links;
   const websiteName = website ? hostLabel(website) : 'whoisben.dev';
-  const websiteHref =
-    website && experience ? withExperienceParams(website, experience) : website;
+  const websiteHref = website && experience ? withExperienceParams(website, experience) : website;
   return [
     {
       label: email || 'Email',
