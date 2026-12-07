@@ -1321,16 +1321,26 @@ html.light .error {
 
 .hood-intro p,
 .hood-figure-lead p,
-.hood-extras p,
-.hood-practices p {
+.hood-extras p {
   margin: 0;
 }
 
 .hood-intro p + p,
 .hood-figure-lead p + p,
-.hood-extras > div,
-.hood-practices p + p {
+.hood-extras > div {
   margin-top: 0.75rem;
+}
+
+/* Match Next practice body: text-sm leading-7 text-muted-foreground */
+.hood-practices p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+}
+
+.hood-practices p + p {
+  margin-top: 0.5rem;
 }
 
 .hood-kicker {
