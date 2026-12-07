@@ -6,9 +6,11 @@ import {
   devtoolsSnapshot,
   hrefForAudience,
   hrefForBackend,
+  hrefForFrontend,
   hrefWithUpdates,
   isAbortError,
   isDevtoolsShortcut,
+  originForUiFrontend,
   probeSummary,
   readDevtoolsOpen,
   runDevtoolsProbe,
@@ -110,6 +112,27 @@ describe('devtools navigation', () => {
     expect(hrefForAudience(page, '123')).toBeNull();
     expect(hrefForAudience(page, '  ')).toBe('/embed#chat');
   });
+
+  it('maps each UI twin to its production or local origin', () => {
+    expect(originForUiFrontend('next', page)).toBe('https://talktoben.ai');
+    expect(originForUiFrontend('angular', 'https://talktoben.ai/?backend=python')).toBe(
+      'https://angular.talktoben.ai',
+    );
+    expect(originForUiFrontend('next', 'http://127.0.0.1:4200/')).toBe('http://127.0.0.1:3000');
+    expect(originForUiFrontend('angular', 'http://localhost:3000/?for=acme')).toBe(
+      'http://localhost:4200',
+    );
+    expect(originForUiFrontend('angular', 'not a url')).toBe('https://angular.talktoben.ai');
+  });
+
+  it('opens the twin UI with the same path and keeps the panel open', () => {
+    expect(hrefForFrontend(page, 'next')).toBe(
+      'https://talktoben.ai/embed?for=keep&devtools=1#chat',
+    );
+    expect(hrefForFrontend('http://localhost:4200/?backend=python&lang=python', 'next')).toBe(
+      'http://localhost:3000/?backend=python&devtools=1',
+    );
+  });
 });
 
 describe('devtoolsSnapshot', () => {
@@ -118,6 +141,7 @@ describe('devtoolsSnapshot', () => {
       'Angular.TalkToBen.ai',
       '?backend=python&for=Seesaw',
       origins,
+      'https://angular.talktoben.ai/?backend=python&for=Seesaw',
     );
     expect(snapshot).toMatchObject({
       host: 'angular.talktoben.ai',
@@ -125,7 +149,9 @@ describe('devtoolsSnapshot', () => {
       apiBase: 'https://api.python.example.test',
       audienceId: 'seesaw',
       pythonConfigured: true,
+      uiFrontend: 'angular',
       frontendLabel: 'Angular · TypeScript',
+      twinFrontendOrigin: 'https://talktoben.ai',
     });
   });
 

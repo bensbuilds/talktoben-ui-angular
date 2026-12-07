@@ -13,6 +13,8 @@ import { environment } from '../environments/environment';
 import {
   DEVTOOLS_PROBES,
   DEVTOOLS_QUERY_PARAM,
+  UI_FRONTEND_DETAILS,
+  UI_FRONTEND_LABELS,
   curlForProbe,
   devtoolsProbeId,
   devtoolsProbeRequest,
@@ -20,6 +22,7 @@ import {
   devtoolsSnapshot,
   hrefForAudience,
   hrefForBackend,
+  hrefForFrontend,
   hrefWithUpdates,
   isAbortError,
   isDevtoolsShortcut,
@@ -30,6 +33,7 @@ import {
   type DevtoolsProbeId,
   type DevtoolsProbeResult,
   type DevtoolsSnapshot,
+  type UiFrontend,
 } from './devtools';
 import type { ApiBackend } from './api-backend';
 
@@ -49,7 +53,7 @@ interface ProbeRun {
 }
 
 /**
- * Hidden developer panel for switching the API language, audience, and trying API calls.
+ * Hidden developer panel for switching the UI twin, API language, audience, and trying API calls.
  * Open with Ctrl+Alt+D, or once via `?devtools=1` (the flag is then removed from the URL).
  */
 @Component({
@@ -86,11 +90,19 @@ export class DevtoolsPanel {
     inject(DestroyRef).onDestroy(() => this.abort?.abort());
   }
 
+  readonly frontendLabels = UI_FRONTEND_LABELS;
+  readonly frontendDetails = UI_FRONTEND_DETAILS;
+
   snapshot(): DevtoolsSnapshot {
-    return devtoolsSnapshot(window.location.hostname, window.location.search, {
-      go: environment.apiBaseUrl,
-      python: environment.pythonApiBaseUrl,
-    });
+    return devtoolsSnapshot(
+      window.location.hostname,
+      window.location.search,
+      {
+        go: environment.apiBaseUrl,
+        python: environment.pythonApiBaseUrl,
+      },
+      window.location.href,
+    );
   }
 
   probeDetail(): string {
@@ -99,6 +111,20 @@ export class DevtoolsPanel {
 
   canRun(): boolean {
     return this.currentRequest() !== null && !this.pending();
+  }
+
+  frontendAriaLabel(frontend: UiFrontend, snapshot: DevtoolsSnapshot): string {
+    const name = UI_FRONTEND_LABELS[frontend];
+    return snapshot.uiFrontend === frontend
+      ? `Stay on ${name} frontend`
+      : `Switch to ${name} frontend`;
+  }
+
+  backendAriaLabel(backend: ApiBackend, snapshot: DevtoolsSnapshot): string {
+    const name = backend === 'go' ? 'Go' : 'Python';
+    return snapshot.apiBackend === backend
+      ? `Stay on ${name} backend`
+      : `Switch to ${name} backend`;
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -115,6 +141,14 @@ export class DevtoolsPanel {
 
   close(): void {
     this.setOpen(false);
+  }
+
+  selectFrontend(frontend: UiFrontend): void {
+    if (frontend === this.snapshot().uiFrontend) {
+      return;
+    }
+    writeDevtoolsOpen(window.sessionStorage, true);
+    window.location.assign(hrefForFrontend(window.location.href, frontend));
   }
 
   selectBackend(backend: ApiBackend): void {
