@@ -602,8 +602,12 @@ html.dark .bubble.user {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.75rem;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Match Next: only visitor bubbles keep typed newlines. Assistant soft-breaks use <br>. */
+.bubble.user .turn-text {
+  white-space: pre-wrap;
 }
 
 .pending-dots {
