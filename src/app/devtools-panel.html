@@ -25,34 +25,71 @@
         <div class="devtools-stack">
           <div>
             <p class="devtools-label">Frontend</p>
-            <p class="devtools-value">{{ snapshot().frontendLabel }}</p>
+            <div class="devtools-options">
+              <button
+                type="button"
+                class="devtools-option"
+                [class.active]="snapshot().uiFrontend === 'next'"
+                [attr.aria-label]="frontendAriaLabel('next', snapshot())"
+                [attr.aria-pressed]="snapshot().uiFrontend === 'next'"
+                (click)="selectFrontend('next')"
+              >
+                <span class="devtools-option-state">{{
+                  snapshot().uiFrontend === 'next' ? 'Active' : 'Switch'
+                }}</span>
+                <span class="devtools-option-label">{{ frontendLabels.next }}</span>
+                <span class="devtools-option-detail">{{ frontendDetails.next }}</span>
+              </button>
+              <button
+                type="button"
+                class="devtools-option"
+                [class.active]="snapshot().uiFrontend === 'angular'"
+                [attr.aria-label]="frontendAriaLabel('angular', snapshot())"
+                [attr.aria-pressed]="snapshot().uiFrontend === 'angular'"
+                (click)="selectFrontend('angular')"
+              >
+                <span class="devtools-option-state">{{
+                  snapshot().uiFrontend === 'angular' ? 'Active' : 'Switch'
+                }}</span>
+                <span class="devtools-option-label">{{ frontendLabels.angular }}</span>
+                <span class="devtools-option-detail">{{ frontendDetails.angular }}</span>
+              </button>
+            </div>
             <p class="devtools-hint">
-              One frontend. The switch below changes which API this page calls.
+              Opens {{ snapshot().twinFrontendOrigin }}, keeping this path and API choice.
             </p>
           </div>
           <div>
             <p class="devtools-label">Backend</p>
-            <div class="devtools-actions">
+            <div class="devtools-options">
               <button
                 type="button"
-                class="devtools-button"
-                [class.primary]="snapshot().apiBackend === 'go'"
-                [class.outline]="snapshot().apiBackend !== 'go'"
+                class="devtools-option"
+                [class.active]="snapshot().apiBackend === 'go'"
+                [attr.aria-label]="backendAriaLabel('go', snapshot())"
                 [attr.aria-pressed]="snapshot().apiBackend === 'go'"
                 (click)="selectBackend('go')"
               >
-                Go
+                <span class="devtools-option-state">{{
+                  snapshot().apiBackend === 'go' ? 'Active' : 'Switch'
+                }}</span>
+                <span class="devtools-option-label">Go</span>
+                <span class="devtools-option-detail">HTTP API</span>
               </button>
               <button
                 type="button"
-                class="devtools-button"
-                [class.primary]="snapshot().apiBackend === 'python'"
-                [class.outline]="snapshot().apiBackend !== 'python'"
+                class="devtools-option"
+                [class.active]="snapshot().apiBackend === 'python'"
+                [attr.aria-label]="backendAriaLabel('python', snapshot())"
                 [attr.aria-pressed]="snapshot().apiBackend === 'python'"
                 [disabled]="!snapshot().pythonConfigured"
                 (click)="selectBackend('python')"
               >
-                Python
+                <span class="devtools-option-state">{{
+                  snapshot().apiBackend === 'python' ? 'Active' : 'Switch'
+                }}</span>
+                <span class="devtools-option-label">Python</span>
+                <span class="devtools-option-detail">FastAPI</span>
               </button>
             </div>
             <p class="devtools-hint">{{ pythonNote(snapshot()) }}</p>
