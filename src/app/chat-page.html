@@ -746,20 +746,21 @@
   }
 </div>
 
+<!-- [textContent] avoids Angular keeping template indent around {{ }} under pre-wrap. -->
 <ng-template #inlineParts let-parts="parts">
   @for (part of parts; track $index) {
     @if (part.kind === 'text') {
-      {{ part.text }}
+      <span [textContent]="part.text"></span>
     } @else if (part.kind === 'code') {
-      <code>{{ part.text }}</code>
+      <code [textContent]="part.text"></code>
     } @else {
       <a
         [href]="part.href"
         [attr.target]="part.external ? '_blank' : null"
         [attr.rel]="part.external ? 'noopener noreferrer' : null"
         (click)="onReplyLinkClick($event, part.href)"
-        >{{ part.label }}</a
-      >
+        [textContent]="part.label"
+      ></a>
     }
   }
 </ng-template>
