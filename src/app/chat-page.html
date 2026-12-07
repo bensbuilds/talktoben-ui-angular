@@ -131,7 +131,12 @@
               >
                 @for (question of mobileQuestions(); track question) {
                   <li>
-                    <button type="button" role="option" aria-selected="false" (click)="send(question)">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      (click)="send(question)"
+                    >
                       {{ question }}
                     </button>
                   </li>
@@ -408,9 +413,7 @@
       @if (error(); as message) {
         <div class="chat-alert" role="alert">
           <svg class="chat-alert-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
-            />
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
             <path d="M12 9v4" />
             <path d="M12 17h.01" />
           </svg>
@@ -579,170 +582,7 @@
   </div>
 
   @if (!embed) {
-    <section
-      id="under-the-hood"
-      class="hood"
-      data-region="under-the-hood"
-      aria-labelledby="under-the-hood-heading"
-    >
-      <div class="hood-inner">
-        <div class="hood-lead">
-          <h2 id="under-the-hood-heading">Under the Hood</h2>
-          <p>
-            Live backend:
-            <strong>{{ apiBackend === 'python' ? 'Python (FastAPI)' : 'Go' }}</strong>
-          </p>
-        </div>
-        <div class="hood-copy">
-          <p>
-            TalkToBen is a full-stack AI chat built with Angular, TypeScript, and
-            {{ apiBackend === 'python' ? 'Python (FastAPI)' : 'Go' }} (with a
-            {{ apiBackend === 'python' ? 'Go twin' : 'Python FastAPI twin' }} behind the same
-            OpenAPI contract). A Next.js + TypeScript twin serves the same visitor experience at
-            <a href="https://talktoben.ai" target="_blank" rel="noopener noreferrer"
-              >talktoben.ai</a
-            >. It streams answers about Ben's experience from a private curated knowledge store —
-            not a live conversation with Ben himself.
-          </p>
-          <p>
-            This page is a static site and the API runs on Amazon ECS Express Mode. The browser
-            keeps the session transcript and posts each turn straight to the API; replies stream
-            back over Server-Sent Events (SSE). Approved Markdown and profile JSON load from S3 into
-            the API's memory and reload when the content sync publishes a new revision, so edits go
-            live without a redeploy. Each turn builds the system prompt from those notes (prompt
-            grounding, not RAG). A chat-only <code>/embed</code> route lets other sites (like
-            whoisben.dev) host the same assistant in an iframe.
-          </p>
-        </div>
-        <figure class="hood-figure" aria-label="TalkToBen architecture">
-          <figcaption>Architecture</figcaption>
-          <div class="hood-flow">
-            <div class="hood-box">
-              <p class="hood-title">Angular</p>
-              <p class="hood-detail">Full page · /embed · mobile section menu</p>
-            </div>
-            <div class="hood-join" aria-hidden="true">
-              <span class="hood-join-wide">HTTP</span>
-              <span class="hood-join-wide">SSE</span>
-              <span class="hood-join-narrow">↓ HTTP / SSE</span>
-              <span class="hood-arrow">→</span>
-            </div>
-            <div class="hood-box">
-              <p class="hood-title">{{ apiBackend === 'python' ? 'Python API' : 'Go API' }}</p>
-              <p class="hood-detail">OpenAPI · orchestration · keys stay server-side</p>
-            </div>
-            <div class="hood-join hood-join-short" aria-hidden="true">
-              <span class="hood-join-narrow">↓</span>
-              <span class="hood-arrow">→</span>
-            </div>
-            <div class="hood-box">
-              <p class="hood-title">OpenAI</p>
-              <p class="hood-detail">Response generation in streamed chunks</p>
-            </div>
-          </div>
-          <div class="hood-knowledge">
-            <div class="hood-box">
-              <p class="hood-title">Private knowledge (S3)</p>
-              <p class="hood-detail">
-                Profile JSON + Markdown (+ optional audience overlays). Synced from a private repo;
-                loaded by the API into the system prompt — not RAG.
-              </p>
-            </div>
-          </div>
-        </figure>
-        <dl class="hood-facts">
-          <div>
-            <dt>Frontend</dt>
-            <dd>
-              Angular and TypeScript (this host). The page loads the public profile, then the browser
-              owns chat, streaming, and the mobile section menu. <code>/embed</code> is the same chat
-              without site chrome. A Next.js twin at
-              <a href="https://talktoben.ai" target="_blank" rel="noopener noreferrer"
-                >talktoben.ai</a
-              >
-              matches the same visitor chat against the same APIs.
-            </dd>
-          </div>
-          <div>
-            <dt>API</dt>
-            <dd>
-              @if (apiBackend === 'python') {
-                A Python FastAPI service on ECS Express Mode exposes <code>GET /api/profile</code>,
-                <code>POST /api/chat</code>, and <code>POST /api/ask-ben</code> from a shared
-                OpenAPI spec (Go twin for parity). This page calls that FastAPI backend. Credentials
-                never reach the browser.
-              } @else {
-                A Go service on ECS Express Mode exposes <code>GET /api/profile</code>,
-                <code>POST /api/chat</code>, and <code>POST /api/ask-ben</code> from a shared
-                OpenAPI spec (Python FastAPI twin for parity). Credentials never reach the browser.
-              }
-            </dd>
-          </div>
-          <div>
-            <dt>Streaming</dt>
-            <dd>
-              The browser talks to the API directly over SSE. The full transcript stays in the
-              browser. The API appends the latest question from each turn to a JSONL log and does
-              not keep a transcript database.
-            </dd>
-          </div>
-          <div>
-            <dt>Knowledge</dt>
-            <dd>
-              Private Markdown and profile JSON sync to S3 on merge, and the APIs pick up new
-              revisions within about a minute. Optional <code>?for=</code> audience overlays re-rank
-              approved facts only. If a topic is not covered, the assistant says so instead of
-              inventing details, and the visitor can send that question to the real Ben.
-            </dd>
-          </div>
-          <div class="hood-source">
-            <dt>Source</dt>
-            <dd>
-              Public code for this host:
-              <a
-                href="https://github.com/bensbuilds/talktoben-ui-angular"
-                target="_blank"
-                rel="noopener noreferrer"
-                >talktoben-ui-angular</a
-              >,
-              <a
-                [href]="
-                  apiBackend === 'python'
-                    ? 'https://github.com/bensbuilds/talktoben-api-python'
-                    : 'https://github.com/bensbuilds/talktoben-api-go'
-                "
-                target="_blank"
-                rel="noopener noreferrer"
-                >{{ apiBackend === 'python' ? 'talktoben-api-python' : 'talktoben-api-go' }}</a>,
-              and
-              <a
-                href="https://github.com/bensbuilds/talktoben-openapi"
-                target="_blank"
-                rel="noopener noreferrer"
-                >talktoben-openapi</a
-              >. The Next.js client lives in
-              <a
-                href="https://github.com/bensbuilds/talktoben.ai"
-                target="_blank"
-                rel="noopener noreferrer"
-                >talktoben.ai</a
-              >. The
-              {{ apiBackend === 'python' ? 'Go twin' : 'Python FastAPI twin' }}
-              lives in
-              <a
-                [href]="
-                  apiBackend === 'python'
-                    ? 'https://github.com/bensbuilds/talktoben-api-go'
-                    : 'https://github.com/bensbuilds/talktoben-api-python'
-                "
-                target="_blank"
-                rel="noopener noreferrer"
-                >{{ apiBackend === 'python' ? 'talktoben-api-go' : 'talktoben-api-python' }}</a>.
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </section>
+    <app-under-the-hood [apiBackend]="apiBackend" />
   }
 </div>
 

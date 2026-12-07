@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { environment } from '../environments/environment';
 import {
+  DEVTOOLS_OPEN_EVENT,
   DEVTOOLS_PROBES,
   DEVTOOLS_QUERY_PARAM,
   UI_FRONTEND_DETAILS,
@@ -54,7 +55,7 @@ interface ProbeRun {
 
 /**
  * Hidden developer panel for switching the UI twin, API language, audience, and trying API calls.
- * Open with Ctrl+Alt+D, or once via `?devtools=1` (the flag is then removed from the URL).
+ * Open with Ctrl+Alt+D, `openDevtoolsPanel()`, or once via `?devtools=1` (then stripped from the URL).
  */
 @Component({
   selector: 'app-devtools-panel',
@@ -77,8 +78,14 @@ export class DevtoolsPanel {
   readonly notice = signal<string | null>(null);
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       this.restoreOpen();
+      const onOpenRequest = () => this.setOpen(true);
+      window.addEventListener(DEVTOOLS_OPEN_EVENT, onOpenRequest);
+      destroyRef.onDestroy(() => {
+        window.removeEventListener(DEVTOOLS_OPEN_EVENT, onOpenRequest);
+      });
     });
     effect(() => {
       if (!this.open()) {
@@ -87,7 +94,7 @@ export class DevtoolsPanel {
       const button = this.closeButton();
       queueMicrotask(() => button?.nativeElement.focus());
     });
-    inject(DestroyRef).onDestroy(() => this.abort?.abort());
+    destroyRef.onDestroy(() => this.abort?.abort());
   }
 
   readonly frontendLabels = UI_FRONTEND_LABELS;

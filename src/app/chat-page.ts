@@ -68,6 +68,7 @@ import {
   type Theme,
 } from './theme';
 import { prefersReducedMotion, typingStep } from './typing-pace';
+import { UnderTheHood } from './under-the-hood';
 
 /** One bubble in the transcript. The opening greeting is not sent to the API. */
 interface Turn {
@@ -112,7 +113,7 @@ interface RevealedPrompt {
 
 @Component({
   selector: 'app-chat-page',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, UnderTheHood],
   templateUrl: './chat-page.html',
 })
 export class ChatPage {
@@ -721,8 +722,7 @@ export class ChatPage {
       });
       this.applyLoadedProfile(profile);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'The profile could not be loaded.';
+      const message = error instanceof Error ? error.message : 'The profile could not be loaded.';
       this.loadError.set(message);
       this.applyLoadedProfile(unavailableProfile(message));
     }

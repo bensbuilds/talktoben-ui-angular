@@ -4,12 +4,17 @@ import {
   devtoolsProbeRequest,
   devtoolsQueryOpens,
   devtoolsSnapshot,
+  DEVTOOLS_OPEN_EVENT,
+  DEVTOOLS_OPEN_KEY,
   hrefForAudience,
   hrefForBackend,
   hrefForFrontend,
+  hrefForNextTwin,
+  hrefWithHashAndUpdates,
   hrefWithUpdates,
   isAbortError,
   isDevtoolsShortcut,
+  openDevtoolsPanel,
   originForUiFrontend,
   pageHrefForTwinOrigin,
   probeSummary,
@@ -133,6 +138,33 @@ describe('devtools navigation', () => {
     expect(hrefForFrontend('http://localhost:4200/?backend=python&lang=python', 'next')).toBe(
       'http://localhost:3000/?backend=python&devtools=1',
     );
+  });
+
+  it('keeps Under the Hood hash updates on the current host', () => {
+    expect(hrefWithHashAndUpdates(page, 'under-the-hood', { backend: 'python' })).toBe(
+      '/embed?for=keep&backend=python#under-the-hood',
+    );
+  });
+
+  it('builds a Next twin URL without forcing the developer panel open', () => {
+    expect(hrefForNextTwin('https://angular.talktoben.ai/?for=acme&backend=python')).toBe(
+      'https://talktoben.ai/?for=acme&backend=python',
+    );
+    expect(hrefForNextTwin('http://localhost:4200/?for=acme')).toBe(
+      'http://localhost:3000/?for=acme',
+    );
+  });
+
+  it('opens the developer panel in-place via a window event', () => {
+    const events: Event[] = [];
+    const onOpen = (event: Event) => events.push(event);
+    window.addEventListener(DEVTOOLS_OPEN_EVENT, onOpen);
+    window.sessionStorage.removeItem(DEVTOOLS_OPEN_KEY);
+    openDevtoolsPanel();
+    expect(window.sessionStorage.getItem(DEVTOOLS_OPEN_KEY)).toBe('open');
+    expect(events).toHaveLength(1);
+    window.removeEventListener(DEVTOOLS_OPEN_EVENT, onOpen);
+    window.sessionStorage.removeItem(DEVTOOLS_OPEN_KEY);
   });
 });
 
