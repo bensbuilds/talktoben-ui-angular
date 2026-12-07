@@ -144,7 +144,7 @@ export const DEVTOOLS_PROBES: readonly DevtoolsProbeSpec[] = [
 const DEFAULT_PROBE_CHARS = 12_000;
 
 /**
- * True for Ctrl+Alt+D with no Shift, Meta, or key repeat.
+ * True for Ctrl+Alt+D (Mac: Control+Option+D) with no Shift, Meta, or key repeat.
  * Ctrl+Shift+D is the browser "bookmark all tabs" shortcut, so this chord stays out of its way.
  */
 export function isDevtoolsShortcut(event: DevtoolsShortcutEvent): boolean {
