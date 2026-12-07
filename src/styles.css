@@ -181,7 +181,7 @@ textarea:focus-visible {
   }
 
   .site-header::before {
-    content: "";
+    content: '';
     position: absolute;
     z-index: -1;
     left: 0;
@@ -1723,10 +1723,19 @@ html.light .error {
 .hood-practices,
 .hood-source-grid {
   display: grid;
-  gap: 1.25rem;
   margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+.hood-tech-grid,
+.hood-practices {
+  gap: 1.25rem;
+}
+
+/* Match Next Explore the Source `gap-2` between repo cards. */
+.hood-source-grid {
+  gap: 0.5rem;
 }
 
 .hood-tech-title,
