@@ -1408,10 +1408,20 @@ html.light .error {
 }
 
 .hood-card-heading {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
   padding-right: 2.5rem;
   color: inherit;
   text-decoration: none;
+}
+
+.hood-card-copy,
+.hood-source-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
 }
 
 .hood-title {
@@ -1419,6 +1429,113 @@ html.light .error {
   color: var(--foreground);
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+.hood-tech-logo {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--foreground);
+}
+
+.hood-github-mark,
+.hood-external-mark,
+.hood-practice-icon,
+.hood-openapi-icon {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.hood-github-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.hood-external-mark {
+  width: 0.65rem;
+  height: 0.65rem;
+  opacity: 0.7;
+}
+
+.hood-practice-icon {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+}
+
+.hood-openapi-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.hood-openapi-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hood-practice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.hood-connector-wrap {
+  position: relative;
+}
+
+.hood-connector-svg {
+  display: block;
+  width: 100%;
+  height: 2rem;
+}
+
+.hood-connector-tall {
+  height: 3rem;
+}
+
+.hood-stroke-muted {
+  color: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+}
+
+.hood-stroke-active {
+  color: var(--brand);
+}
+
+.hood-stroke-emphasis {
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+}
+
+.hood-dep {
+  position: relative;
+}
+
+.hood-dep-desktop {
+  display: none;
+}
+
+.hood-dep-label {
+  position: absolute;
+  top: 1.35rem;
+  max-width: 5.5rem;
+  color: color-mix(in srgb, var(--foreground) 75%, transparent);
+  font-size: 0.55rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.hood-dep-label-left {
+  left: 12%;
+}
+
+.hood-dep-label-right {
+  right: 10%;
+  text-align: right;
 }
 
 .hood-detail,
@@ -1445,6 +1562,8 @@ html.light .error {
 
 .hood-card-repo {
   display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   width: fit-content;
   margin-top: 0.35rem;
   color: var(--muted-foreground);
@@ -1504,7 +1623,7 @@ html.light .error {
 
 .hood-spine-desktop,
 .hood-rail,
-.hood-dep-labels {
+.hood-dep-desktop {
   display: none;
 }
 
@@ -1628,8 +1747,8 @@ html.light .error {
 
 .hood-source-card {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.65rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: 0.6rem;
@@ -1641,6 +1760,10 @@ html.light .error {
 .hood-source-card:hover {
   border-color: color-mix(in srgb, var(--brand) 40%, transparent);
   background: color-mix(in srgb, var(--brand) 5%, transparent);
+}
+
+.hood-source-card:hover .hood-github-mark {
+  color: var(--foreground);
 }
 
 .hood-source-label {
@@ -1685,58 +1808,27 @@ html.light .error {
     display: none;
   }
 
-  .hood-spine-desktop {
+  .hood-spine-desktop,
+  .hood-dep-desktop {
     display: block;
-    height: 2rem;
-  }
-
-  .hood-spine-top {
-    position: relative;
-    height: 2rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  }
-
-  .hood-spine-top::before,
-  .hood-spine-top::after,
-  .hood-spine-bottom::before,
-  .hood-spine-bottom::after {
-    position: absolute;
-    top: 0;
-    width: 2px;
-    height: 100%;
-    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
-    content: '';
-  }
-
-  .hood-spine-top::before,
-  .hood-spine-bottom::before {
-    left: 25%;
-    width: 2px;
-    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
-  }
-
-  .hood-spine-top::after,
-  .hood-spine-bottom::after {
-    left: 75%;
-  }
-
-  /* Angular is the active frontend on this host — highlight the right rail. */
-  .hood-spine-top::after,
-  .hood-spine-bottom::after {
-    width: 2px;
-    background: var(--brand);
   }
 
   .hood-protocol-pill {
     position: absolute;
-    top: 50%;
+    top: 10px;
     left: 50%;
     z-index: 1;
     padding: 0.15rem 0.5rem;
     border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
     border-radius: 0.35rem;
     background: var(--background);
-    transform: translate(-50%, -50%);
+    color: var(--muted-foreground);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
+    transform: translateX(-50%);
   }
 
   .hood-spine-mid {
@@ -1773,26 +1865,6 @@ html.light .error {
     width: min(100%, 36%);
     min-width: 11rem;
     max-width: 17rem;
-  }
-
-  .hood-spine-bottom {
-    position: relative;
-    height: 2rem;
-    border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  }
-
-  .hood-dep-labels {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    color: color-mix(in srgb, var(--foreground) 75%, transparent);
-    font-size: 0.55rem;
-    font-weight: 500;
-    line-height: 1.1;
-  }
-
-  .hood-dep-labels span:last-child {
-    text-align: right;
   }
 }
 
