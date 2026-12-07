@@ -200,7 +200,8 @@ export function writeDevtoolsOpen(
  * so assigning it stays on the current host.
  */
 export function hrefWithUpdates(href: string, updates: Record<string, string | null>): string {
-  const url = new URL(href);
+  // Accept absolute or path-only hrefs (Under the Hood chains these helpers).
+  const url = new URL(href, 'https://angular.talktoben.ai');
   for (const [key, value] of Object.entries(updates)) {
     if (value === null || value === '') {
       url.searchParams.delete(key);
@@ -210,6 +211,46 @@ export function hrefWithUpdates(href: string, updates: Record<string, string | n
   }
   const query = url.searchParams.toString();
   return `${url.pathname}${query ? `?${query}` : ''}${url.hash}`;
+}
+
+/**
+ * Copy `href`, replace the hash, then apply query updates.
+ * Used by Under the Hood so stack switches keep `?for=` and other live params.
+ */
+export function hrefWithHashAndUpdates(
+  href: string,
+  hash: string,
+  updates: Record<string, string | null> = {},
+): string {
+  const url = new URL(href, 'https://angular.talktoben.ai');
+  url.hash = hash.replace(/^#/, '');
+  return hrefWithUpdates(url.href, updates);
+}
+
+/**
+ * Next.js twin URL that keeps the current page's query string (backend, audience, …).
+ * Unlike `hrefForFrontend`, this does not force `?devtools=1`.
+ */
+export function hrefForNextTwin(pageHref: string): string {
+  const current = new URL(pageHref, 'https://angular.talktoben.ai');
+  const next = new URL(
+    `${current.pathname}${current.search}`,
+    originForUiFrontend('next', pageHref),
+  );
+  next.hash = '';
+  return next.toString();
+}
+
+/** Window event that opens the developer panel without navigating. */
+export const DEVTOOLS_OPEN_EVENT = 'talktoben:open-devtools';
+
+/** Open the hidden developer panel without navigating or reloading. */
+export function openDevtoolsPanel(): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  writeDevtoolsOpen(window.sessionStorage, true);
+  window.dispatchEvent(new Event(DEVTOOLS_OPEN_EVENT));
 }
 
 /**
