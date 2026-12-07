@@ -283,8 +283,7 @@ export function devtoolsSnapshot(
   const pythonApiBase = origins.python.trim().replace(/\/$/, '');
   const apiBackend = resolveApiBackend(search, pythonApiBase);
   const resolvedHost = host.trim().toLowerCase();
-  const href = pageHref?.trim() || `http://${resolvedHost || 'localhost'}/`;
-  const twin: UiFrontend = DEVTOOLS_UI_FRONTEND === 'angular' ? 'next' : 'angular';
+  const href = pageHrefForTwinOrigin(pageHref, resolvedHost);
   return {
     host: resolvedHost,
     apiBackend,
@@ -294,8 +293,21 @@ export function devtoolsSnapshot(
     pythonApiBase,
     uiFrontend: DEVTOOLS_UI_FRONTEND,
     frontendLabel: DEVTOOLS_FRONTEND_LABEL,
-    twinFrontendOrigin: originForUiFrontend(twin, href),
+    // This package is the Angular UI; the twin is always Next.js.
+    twinFrontendOrigin: originForUiFrontend('next', href),
   };
+}
+
+/**
+ * Absolute page URL used to pick the twin UI origin.
+ * Blank `pageHref` falls back to the resolved host (or localhost).
+ */
+export function pageHrefForTwinOrigin(pageHref: string | undefined, resolvedHost: string): string {
+  const trimmed = pageHref?.trim() ?? '';
+  if (trimmed) {
+    return trimmed;
+  }
+  return `http://${resolvedHost || 'localhost'}/`;
 }
 
 /** Map a `<select>` value back to a probe id, or null when it is not one of ours. */

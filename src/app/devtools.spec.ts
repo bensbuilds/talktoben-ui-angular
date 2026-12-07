@@ -11,6 +11,7 @@ import {
   isAbortError,
   isDevtoolsShortcut,
   originForUiFrontend,
+  pageHrefForTwinOrigin,
   probeSummary,
   readDevtoolsOpen,
   runDevtoolsProbe,
@@ -163,6 +164,16 @@ describe('devtoolsSnapshot', () => {
     expect(snapshot.apiBackend).toBe('go');
     expect(snapshot.pythonConfigured).toBe(false);
     expect(snapshot.apiBase).toBe(origins.go);
+  });
+
+  it('falls back to localhost when the twin origin has no page URL or host', () => {
+    expect(pageHrefForTwinOrigin(undefined, 'angular.talktoben.ai')).toBe(
+      'http://angular.talktoben.ai/',
+    );
+    expect(pageHrefForTwinOrigin('  ', '')).toBe('http://localhost/');
+    expect(pageHrefForTwinOrigin('http://localhost:4200/?for=acme', '')).toBe(
+      'http://localhost:4200/?for=acme',
+    );
   });
 });
 
