@@ -1,23 +1,32 @@
-import { Component, Input, signal } from '@angular/core';
-import { withExperienceParams } from './experience-url';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, Input } from '@angular/core';
+import type { ApiBackend } from './api-backend';
 import {
   hrefForBackend,
   hrefForNextTwin,
   hrefWithHashAndUpdates,
   openDevtoolsPanel,
 } from './devtools';
+import { withExperienceParams } from './experience-url';
 import { normalizeAudienceId } from './profile';
-import { resolveActiveTheme, type Theme } from './theme';
-import type { ApiBackend } from './api-backend';
+import type { Theme } from './theme';
 
 const HOOD_HASH = 'under-the-hood';
 const GITHUB_ORG = 'https://github.com/bensbuilds';
+const COL = { left: 50, right: 150 } as const;
+const STROKE = { muted: 1, active: 2 } as const;
+
+/** This host’s frontend twin — Next would set `"next"` on its site. */
+const ACTIVE_FRONTEND: 'next' | 'angular' = 'angular';
 
 type GithubRepo = { name: string; href: string };
+type DiagramLogo = 'next' | 'angular' | 'go' | 'python' | 'openai' | 'aws';
+type PracticeIcon = 'layers' | 'sparkles' | 'shield' | 'workflow';
 
 type DiagramCardModel = {
   title: string;
   subtitle: string;
+  logo: DiagramLogo;
   active: boolean;
   href?: string;
   switchLabel?: string;
@@ -26,10 +35,8 @@ type DiagramCardModel = {
 };
 
 type TechGroup = { title: string; items: string[] };
-
 type SourceRepo = { label: string; repo: GithubRepo };
-
-type BuildPractice = { title: string; paragraphs: string[] };
+type BuildPractice = { title: string; icon: PracticeIcon; paragraphs: string[] };
 
 function githubRepo(name: string): GithubRepo {
   return { name, href: `${GITHUB_ORG}/${name}` };
@@ -43,23 +50,32 @@ const API_REPOS: Record<ApiBackend, GithubRepo> = {
   python: githubRepo('talktoben-api-python'),
 };
 
-/** This host’s frontend twin — Next would set `"next"` on its site. */
-const ACTIVE_FRONTEND: 'next' | 'angular' = 'angular';
+function frontendLabel(frontend: 'next' | 'angular'): string {
+  return frontend === 'next' ? 'Next.js' : 'Angular';
+}
+
+function backendLabel(backend: ApiBackend): string {
+  return backend === 'go' ? 'Go' : 'Python';
+}
 
 /**
  * Architecture overview rendered below the full-page chat (omitted in `/embed`).
- * Keeps visitor copy aligned with the Next.js Under the Hood section.
+ * Keeps visitor copy and diagram behavior aligned with the Next.js Under the Hood section.
  */
 @Component({
   selector: 'app-under-the-hood',
+  imports: [NgTemplateOutlet],
   templateUrl: './under-the-hood.html',
 })
 export class UnderTheHood {
   @Input({ required: true }) apiBackend!: ApiBackend;
+  /** Live page theme from ChatPage so whoisben.dev links stay in sync with the toggle. */
+  @Input() theme: Theme = 'dark';
 
   readonly openApiRepo = OPENAPI_REPO;
   readonly activeFrontend = ACTIVE_FRONTEND;
-  readonly theme = signal<Theme>(resolveActiveTheme(window.location.search));
+  readonly col = COL;
+  readonly stroke = STROKE;
 
   readonly techGroups: TechGroup[] = [
     { title: 'Frontend', items: ['Next.js', 'React 19', 'Angular', 'TypeScript'] },
@@ -102,6 +118,7 @@ export class UnderTheHood {
   readonly buildPractices: BuildPractice[] = [
     {
       title: 'Learning by building',
+      icon: 'layers',
       paragraphs: [
         'Why build another throwaway demo every time I want to learn a new language or framework?',
         "I'd rather build the same real application in different ways, compare the tradeoffs, and learn what each technology brings to the table.",
@@ -110,6 +127,7 @@ export class UnderTheHood {
     },
     {
       title: 'AI-assisted development',
+      icon: 'sparkles',
       paragraphs: [
         'Cursor is my coding partner. I use it to explore ideas, write code, refactor, generate tests, and work through architectural decisions.',
         'Repository-specific skills files help establish consistent conventions, testing expectations, and architectural boundaries across projects.',
@@ -119,6 +137,7 @@ export class UnderTheHood {
     },
     {
       title: 'Trust, but verify',
+      icon: 'shield',
       paragraphs: [
         'I like AI-assisted coding. I also like knowing the code actually works.',
         'Automated tests, browser testing, accessibility checks, code quality tools, and OpenAPI contract validation help keep the different implementations reliable and compatible.',
@@ -127,6 +146,7 @@ export class UnderTheHood {
     },
     {
       title: 'Automate the boring stuff',
+      icon: 'workflow',
       paragraphs: [
         'GitHub Actions handles continuous integration, testing, builds, and deployments.',
         'The Next.js frontend and both backend APIs deploy independently on AWS ECS Express Mode. Angular gets its own static CloudFront deployment, while knowledge updates follow a separate publishing pipeline.',
@@ -148,9 +168,36 @@ export class UnderTheHood {
     return this.apiBackend === 'python';
   }
 
+  get feX(): number {
+    return ACTIVE_FRONTEND === 'next' ? COL.left : COL.right;
+  }
+
+  get beX(): number {
+    return this.apiBackend === 'go' ? COL.left : COL.right;
+  }
+
+  get crossActive(): boolean {
+    return this.feX !== this.beX;
+  }
+
+  get idleFeX(): number {
+    return this.feX === COL.left ? COL.right : COL.left;
+  }
+
+  get idleBeX(): number {
+    return this.beX === COL.left ? COL.right : COL.left;
+  }
+
+  get leftRailActive(): boolean {
+    return this.feX === COL.left;
+  }
+
+  get rightRailActive(): boolean {
+    return this.feX === COL.right;
+  }
+
   get activeStackLabel(): string {
-    const backend = this.pythonBackend ? 'Python' : 'Go';
-    return `Active stack: Angular → ${backend}`;
+    return `Active stack: ${frontendLabel(ACTIVE_FRONTEND)} → ${backendLabel(this.apiBackend)}`;
   }
 
   get frontendCards(): DiagramCardModel[] {
@@ -160,7 +207,8 @@ export class UnderTheHood {
       {
         title: 'Next.js',
         subtitle: 'React 19 · TypeScript',
-        active: false,
+        logo: 'next',
+        active: ACTIVE_FRONTEND === 'next',
         href: hrefForNextTwin(pageHrefForBackend),
         switchLabel: 'Open Next.js frontend',
         repo: UI_REPO,
@@ -169,7 +217,8 @@ export class UnderTheHood {
       {
         title: 'Angular',
         subtitle: 'TypeScript',
-        active: true,
+        logo: 'angular',
+        active: ACTIVE_FRONTEND === 'angular',
         href: hrefWithHashAndUpdates(pageHref, HOOD_HASH),
         switchLabel: 'Stay on Angular frontend',
         repo: ANGULAR_REPO,
@@ -187,6 +236,7 @@ export class UnderTheHood {
       {
         title: 'Go',
         subtitle: 'HTTP API',
+        logo: 'go',
         active: !this.pythonBackend,
         href: hrefForBackend(hoodPageHref, 'go'),
         switchLabel: 'Switch to Go backend',
@@ -196,6 +246,7 @@ export class UnderTheHood {
       {
         title: 'Python',
         subtitle: 'FastAPI',
+        logo: 'python',
         active: this.pythonBackend,
         href: hrefForBackend(hoodPageHref, 'python'),
         switchLabel: 'Switch to Python backend',
@@ -210,12 +261,14 @@ export class UnderTheHood {
       {
         title: 'OpenAI',
         subtitle: 'Response generation',
+        logo: 'openai',
         active: false,
         why: "The conversational part of my digital twin. It's given approved information about me, not permission to invent a more impressive résumé.",
       },
       {
         title: 'Amazon S3',
         subtitle: 'Knowledge loading · API memory',
+        logo: 'aws',
         active: false,
         why: 'Private Markdown and profile JSON sync into S3, then load into API memory on a content revision — not fetched per chat turn. Sometimes a few files are all you need.',
       },
@@ -224,19 +277,11 @@ export class UnderTheHood {
 
   get whoisbenHref(): string {
     return withExperienceParams('https://whoisben.dev', {
-      theme: this.theme(),
+      theme: this.theme,
       audienceId: normalizeAudienceId(new URLSearchParams(window.location.search).get('for')),
       backend: this.apiBackend,
       frontend: ACTIVE_FRONTEND,
     });
-  }
-
-  get leftRailActive(): boolean {
-    return ACTIVE_FRONTEND === 'next';
-  }
-
-  get rightRailActive(): boolean {
-    return ACTIVE_FRONTEND === 'angular';
   }
 
   openDeveloperTools(): void {

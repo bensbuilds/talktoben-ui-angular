@@ -38,45 +38,9 @@
           <p class="hood-lane-label">Frontend Implementations</p>
           <div class="hood-lane-grid">
             @for (card of frontendCards; track card.title) {
-              <div
-                class="hood-card"
-                [class.hood-card-active]="card.active"
-                [attr.aria-current]="card.active ? 'true' : null"
-              >
-                @if (card.active) {
-                  <span class="hood-card-badge">Active</span>
-                }
-                @if (card.href) {
-                  <a
-                    class="hood-card-heading"
-                    [href]="card.href"
-                    [attr.aria-current]="card.active ? 'page' : null"
-                  >
-                    <p class="hood-title">{{ card.title }}</p>
-                    <p class="hood-detail">{{ card.subtitle }}</p>
-                    <!-- Keep switch context in the name without overriding visible title/subtitle (WCAG 2.5.3). -->
-                    <span class="sr-only"> — {{ card.switchLabel }}</span>
-                  </a>
-                } @else {
-                  <div class="hood-card-heading">
-                    <p class="hood-title">{{ card.title }}</p>
-                    <p class="hood-detail">{{ card.subtitle }}</p>
-                  </div>
-                }
-                @if (card.repo) {
-                  <a
-                    class="hood-card-repo"
-                    [href]="card.repo.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{ card.repo.name }}</a
-                  >
-                }
-                <details class="hood-card-why">
-                  <summary>Why I chose this</summary>
-                  <p>{{ card.why }}</p>
-                </details>
-              </div>
+              <ng-container
+                *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
+              ></ng-container>
             }
           </div>
         </div>
@@ -88,7 +52,44 @@
           </div>
 
           <div class="hood-spine-desktop" aria-hidden="true">
-            <div class="hood-spine-top">
+            <div class="hood-connector-wrap">
+              <svg
+                class="hood-connector-svg"
+                viewBox="0 0 200 32"
+                preserveAspectRatio="none"
+                fill="none"
+              >
+                <path
+                  class="hood-stroke-muted"
+                  [attr.d]="'M' + idleFeX + ' 2 V32'"
+                  fill="none"
+                  stroke="currentColor"
+                  [attr.stroke-width]="stroke.muted"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  vector-effect="non-scaling-stroke"
+                />
+                <path
+                  class="hood-stroke-muted"
+                  [attr.d]="'M' + col.left + ' 16 H' + col.right"
+                  fill="none"
+                  stroke="currentColor"
+                  [attr.stroke-width]="stroke.muted"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  vector-effect="non-scaling-stroke"
+                />
+                <path
+                  class="hood-stroke-active"
+                  [attr.d]="'M' + feX + ' 2 V32'"
+                  fill="none"
+                  stroke="currentColor"
+                  [attr.stroke-width]="stroke.active"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
               <span class="hood-protocol-pill">HTTP · SSE</span>
             </div>
           </div>
@@ -105,7 +106,20 @@
               aria-hidden="true"
             ></div>
             <div class="hood-openapi">
-              <p class="hood-title">Shared OpenAPI Contract</p>
+              <p class="hood-openapi-title">
+                <svg
+                  class="hood-openapi-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path d="M16 18l6-6-6-6" />
+                  <path d="M8 6l-6 6 6 6" />
+                </svg>
+                Shared OpenAPI Contract
+              </p>
               <p class="hood-openapi-tagline">Different languages. Same contract.</p>
               <p class="hood-detail">
                 A shared API specification keeps every implementation compatible.
@@ -115,8 +129,11 @@
                 [href]="openApiRepo.href"
                 target="_blank"
                 rel="noopener noreferrer"
-                >{{ openApiRepo.name }}</a
               >
+                <ng-container *ngTemplateOutlet="githubMark"></ng-container>
+                <span>{{ openApiRepo.name }}</span>
+                <ng-container *ngTemplateOutlet="externalMark"></ng-container>
+              </a>
               <details class="hood-card-why">
                 <summary>Why I chose this</summary>
                 <p>
@@ -132,73 +149,217 @@
             OpenAPI is the shared contract — runtime traffic does not hop through it.
           </p>
 
-          <div class="hood-spine-desktop hood-spine-bottom" aria-hidden="true"></div>
+          <div class="hood-spine-desktop" aria-hidden="true">
+            <svg
+              class="hood-connector-svg"
+              viewBox="0 0 200 32"
+              preserveAspectRatio="none"
+              fill="none"
+            >
+              <path
+                class="hood-stroke-muted"
+                [attr.d]="'M' + col.left + ' 0 H' + col.right"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.muted"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-muted"
+                [attr.d]="'M' + idleBeX + ' 0 V18'"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.muted"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-muted"
+                [attr.d]="
+                  'M' + (idleBeX - 3.5) + ' 21 L' + idleBeX + ' 26 L' + (idleBeX + 3.5) + ' 21'
+                "
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.muted"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+              @if (crossActive) {
+                <path
+                  class="hood-stroke-active"
+                  [attr.d]="'M' + feX + ' 0 H' + beX"
+                  fill="none"
+                  stroke="currentColor"
+                  [attr.stroke-width]="stroke.active"
+                  stroke-linecap="round"
+                  vector-effect="non-scaling-stroke"
+                />
+              }
+              <path
+                class="hood-stroke-active"
+                [attr.d]="'M' + beX + ' 0 V18'"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-active"
+                [attr.d]="'M' + (beX - 3.5) + ' 21 L' + beX + ' 26 L' + (beX + 3.5) + ' 21'"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
         </div>
 
         <div class="hood-lane">
           <p class="hood-lane-label">Backend Implementations</p>
           <div class="hood-lane-grid">
             @for (card of backendCards; track card.title) {
-              <div
-                class="hood-card"
-                [class.hood-card-active]="card.active"
-                [attr.aria-current]="card.active ? 'true' : null"
-              >
-                @if (card.active) {
-                  <span class="hood-card-badge">Active</span>
-                }
-                @if (card.href) {
-                  <a
-                    class="hood-card-heading"
-                    [href]="card.href"
-                    [attr.aria-current]="card.active ? 'page' : null"
-                  >
-                    <p class="hood-title">{{ card.title }}</p>
-                    <p class="hood-detail">{{ card.subtitle }}</p>
-                    <span class="sr-only"> — {{ card.switchLabel }}</span>
-                  </a>
-                }
-                @if (card.repo) {
-                  <a
-                    class="hood-card-repo"
-                    [href]="card.repo.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{ card.repo.name }}</a
-                  >
-                }
-                <details class="hood-card-why">
-                  <summary>Why I chose this</summary>
-                  <p>{{ card.why }}</p>
-                </details>
-              </div>
+              <ng-container
+                *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
+              ></ng-container>
             }
           </div>
         </div>
 
-        <div class="hood-dep-labels" aria-hidden="true">
-          <span>Response generation</span>
-          <span>Knowledge loading</span>
-        </div>
-        <div class="hood-dep-labels-mobile">
-          <p>↓ <strong>Response generation</strong> · OpenAI (chat)</p>
-          <p>↓ <strong>Knowledge loading</strong> · S3 → API memory</p>
+        <div class="hood-dep">
+          <div class="hood-dep-labels-mobile">
+            <p>↓ <strong>Response generation</strong> · OpenAI (chat)</p>
+            <p>↓ <strong>Knowledge loading</strong> · S3 → API memory</p>
+          </div>
+          <div class="hood-dep-desktop" aria-hidden="true">
+            <svg
+              class="hood-connector-svg hood-connector-tall"
+              viewBox="0 0 200 48"
+              preserveAspectRatio="none"
+              fill="none"
+            >
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="'M' + col.left + ' 2 V12'"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="'M' + col.right + ' 2 V12'"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="'M' + col.left + ' 12 H' + col.right"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                d="M100 12 V20"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="'M100 20 H' + col.left"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="'M' + col.left + ' 20 V34'"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="
+                  'M' + (col.left - 3.5) + ' 37 L' + col.left + ' 42 L' + (col.left + 3.5) + ' 37'
+                "
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="'M100 20 H' + col.right"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                stroke-dasharray="4 3"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="'M' + col.right + ' 20 V34'"
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                stroke-dasharray="4 3"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="hood-stroke-emphasis"
+                [attr.d]="
+                  'M' +
+                  (col.right - 3.5) +
+                  ' 37 L' +
+                  col.right +
+                  ' 42 L' +
+                  (col.right + 3.5) +
+                  ' 37'
+                "
+                fill="none"
+                stroke="currentColor"
+                [attr.stroke-width]="stroke.active"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <span class="hood-dep-label hood-dep-label-left">Response generation</span>
+            <span class="hood-dep-label hood-dep-label-right">Knowledge loading</span>
+          </div>
         </div>
 
         <div class="hood-lane">
           <p class="hood-lane-label">AI &amp; Knowledge</p>
           <div class="hood-lane-grid">
             @for (card of aiCards; track card.title) {
-              <div class="hood-card">
-                <div class="hood-card-heading">
-                  <p class="hood-title">{{ card.title }}</p>
-                  <p class="hood-detail">{{ card.subtitle }}</p>
-                </div>
-                <details class="hood-card-why">
-                  <summary>Why I chose this</summary>
-                  <p>{{ card.why }}</p>
-                </details>
-              </div>
+              <ng-container
+                *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
+              ></ng-container>
             }
           </div>
         </div>
@@ -242,10 +403,17 @@
       <ul class="hood-practices">
         @for (practice of buildPractices; track practice.title) {
           <li>
-            <h4>{{ practice.title }}</h4>
-            @for (paragraph of practice.paragraphs; track $index) {
-              <p>{{ paragraph }}</p>
-            }
+            <div class="hood-practice-row">
+              <ng-container
+                *ngTemplateOutlet="practiceIcon; context: { $implicit: practice.icon }"
+              ></ng-container>
+              <div>
+                <h4>{{ practice.title }}</h4>
+                @for (paragraph of practice.paragraphs; track $index) {
+                  <p>{{ paragraph }}</p>
+                }
+              </div>
+            </div>
           </li>
         }
       </ul>
@@ -292,8 +460,12 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span class="hood-source-label">{{ entry.label }}</span>
-              <span class="hood-source-name">{{ entry.repo.name }}</span>
+              <ng-container *ngTemplateOutlet="githubMark"></ng-container>
+              <span class="hood-source-copy">
+                <span class="hood-source-label">{{ entry.label }}</span>
+                <span class="hood-source-name">{{ entry.repo.name }}</span>
+              </span>
+              <ng-container *ngTemplateOutlet="externalMark"></ng-container>
             </a>
           </li>
         }
@@ -303,3 +475,193 @@
     </div>
   </div>
 </section>
+
+<ng-template #diagramCard let-card>
+  <div
+    class="hood-card"
+    [class.hood-card-active]="card.active"
+    [attr.aria-current]="card.active ? 'true' : null"
+  >
+    @if (card.active) {
+      <span class="hood-card-badge">Active</span>
+    }
+    @if (card.href) {
+      <a
+        class="hood-card-heading"
+        [href]="card.href"
+        [attr.aria-current]="card.active ? 'page' : null"
+      >
+        <ng-container
+          *ngTemplateOutlet="techLogo; context: { $implicit: card.logo }"
+        ></ng-container>
+        <span class="hood-card-copy">
+          <span class="hood-title">{{ card.title }}</span>
+          <span class="hood-detail">{{ card.subtitle }}</span>
+        </span>
+        <span class="sr-only"> — {{ card.switchLabel }}</span>
+      </a>
+    } @else {
+      <div class="hood-card-heading">
+        <ng-container
+          *ngTemplateOutlet="techLogo; context: { $implicit: card.logo }"
+        ></ng-container>
+        <span class="hood-card-copy">
+          <span class="hood-title">{{ card.title }}</span>
+          <span class="hood-detail">{{ card.subtitle }}</span>
+        </span>
+      </div>
+    }
+    @if (card.repo) {
+      <a class="hood-card-repo" [href]="card.repo.href" target="_blank" rel="noopener noreferrer">
+        <ng-container *ngTemplateOutlet="githubMark"></ng-container>
+        <span>{{ card.repo.name }}</span>
+        <ng-container *ngTemplateOutlet="externalMark"></ng-container>
+      </a>
+    }
+    <details class="hood-card-why">
+      <summary>Why I chose this</summary>
+      <p>{{ card.why }}</p>
+    </details>
+  </div>
+</ng-template>
+
+<ng-template #githubMark>
+  <svg class="hood-github-mark" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+    <path
+      d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.31.1-2.73 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.7.12 2.5.34 1.9-1.32 2.74-1.05 2.74-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .26.18.59.69.48A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"
+    />
+  </svg>
+</ng-template>
+
+<ng-template #externalMark>
+  <svg
+    class="hood-external-mark"
+    viewBox="0 0 24 24"
+    aria-hidden
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+  >
+    <path d="M15 3h6v6" />
+    <path d="M10 14L21 3" />
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+  </svg>
+</ng-template>
+
+<ng-template #techLogo let-name>
+  @switch (name) {
+    @case ('next') {
+      <svg class="hood-tech-logo" viewBox="0 0 24 24" aria-hidden>
+        <circle cx="12" cy="12" r="10" fill="currentColor" />
+        <path fill="var(--background)" d="M8.2 7.5h1.7l5.4 8.1V7.5H17v9h-1.7L9.9 8.4v8.1H8.2v-9Z" />
+      </svg>
+    }
+    @case ('angular') {
+      <svg class="hood-tech-logo" viewBox="0 0 24 24" aria-hidden>
+        <path fill="#DD0031" d="M12 2.5 3.5 5.4l1.4 12.1L12 21.5l7.1-3.99 1.4-12.1L12 2.5Z" />
+        <path
+          fill="#C3002F"
+          d="M12 4.7 6.1 6.75l1.08 9.35L12 18.9l4.82-2.8 1.08-9.35L12 4.7Z"
+          opacity="0.9"
+        />
+        <path fill="#fff" d="M9.8 8.75h1.55l.65 1.65h.01L13 8.75h1.55l-2.35 5.5h-1.5l-2.1-5.5Z" />
+      </svg>
+    }
+    @case ('go') {
+      <svg class="hood-tech-logo" viewBox="0 0 24 24" aria-hidden>
+        <path
+          fill="#00ADD8"
+          d="M4.2 10.1c-.2 0-.3.1-.3.3v.8c0 .2.1.3.3.3h6.4c.2 0 .2-.1.3-.2.2-.5.7-1.2 1.9-1.2 1.4 0 2.1.8 2.1 2.1v.2H9.4c-1.9 0-3.6 1.1-3.6 3.2 0 1.9 1.5 3.1 3.4 3.1 1.5 0 2.5-.6 3.1-1.7h.1c.2.9 1.1 1.7 2.6 1.7 1.6 0 2.5-.8 3.1-1.7h.7c.2 0 .3-.1.3-.3v-.8c0-.2-.1-.3-.3-.3H4.2Zm7.9 3.3c-.1.9-1 1.8-2.3 1.8-1.2 0-2-.8-2-1.9 0-1.1.8-1.8 2.1-1.8h2.3v1.9Zm4.9 1.8c-.9 0-1.5-.6-1.6-1.4h3.1c-.2.8-.8 1.4-1.5 1.4Z"
+        />
+      </svg>
+    }
+    @case ('python') {
+      <svg class="hood-tech-logo" viewBox="0 0 24 24" aria-hidden>
+        <path
+          fill="#3776AB"
+          d="M12.1 2c-2.4 0-2.2.9-2.2 2v1.4h4.4V5.5c0-1.5.1-3.5-2.2-3.5Zm-5 3.4C5.1 5.4 4 6.6 4 8.7v2.3c0 1.5.9 2.5 2.5 2.8 1.1.2 3.5.3 4.6 0 1.3-.3 2.3-1 2.3-2.8V9.4H9.1c0 0-1.9.1-1.9 2v1.1c0 .8.5 1.2 1.4 1.2h1.3V12h4.6c1.8 0 2.6-1 2.6-2.8V8.7c0-2.4-1.3-3.3-3.7-3.3H7.1Z"
+        />
+        <path
+          fill="#FFD43B"
+          d="M9.4 13.8v1.6c0 1.5-.2 3.6 2.7 3.6 2.4 0 2.2-1 2.2-2v-1.4h-4.4c0 0 .1 1.4 1.9 1.4.9 0 1.4-.4 1.4-1.2v-1.1c0 0-1.9-.1-1.9 0H6.7c-1.8 0-3.3 1-3.3 3.3v1.6c0 2.1 1.2 3.3 3.7 3.3h5.5c2.2 0 3.7-1.1 3.7-3.3v-2.3c0-1.6-1-2.6-2.5-2.8-1.3-.2-3.4-.2-4.4 0-1.7.4-2.5 1.2-2.5 2.8v.5h2.5Z"
+        />
+      </svg>
+    }
+    @case ('openai') {
+      <svg class="hood-tech-logo" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+        <path
+          d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .5157 4.9111 6.051 6.051 0 0 0 6.5126 2.9A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0555 6.0555 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.141.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.141-.0852-4.783-2.7622a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.052v-5.5826a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 7.481a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654c.1832-.1057.4112-.1057.5944 0l4.9215 2.8403c.1832.1057.304.2982.304.5079v5.6807c0 .2097-.1209.4022-.304.5079a.5551.5551 0 0 1-.5944 0L9.4041 16.59a.584.584 0 0 1-.304-.5079V11.0055c0-.2097.1209-.4022.304-.5079z"
+        />
+      </svg>
+    }
+    @case ('aws') {
+      <svg class="hood-tech-logo" viewBox="0 0 24 24" aria-hidden>
+        <path
+          fill="#FF9900"
+          d="M6.8 10.4c0 .2.2.3.4.2l1.1-.4c.2-.1.2-.2.2-.4V6.7h1.7c.8 0 1.4.2 1.8.5.4.3.6.8.6 1.4 0 .6-.2 1.1-.6 1.4-.4.4-1 .5-1.8.5H9.1v.5c0 .2-.1.3-.3.3H7.2c-.2 0-.4-.1-.4-.3v-1.1Zm2.1-1.3h.6c.7 0 1.1-.3 1.1-.8s-.4-.8-1.1-.8h-.6v1.6Zm5.2 1.6c0 .2.1.3.4.3h.9c.2 0 .3-.1.4-.2l2.4-3.5v3.4c0 .2.1.3.4.3h1c.2 0 .3-.1.3-.3V6.4c0-.2-.1-.3-.3-.3h-.9c-.2 0-.3.1-.4.2l-2.4 3.5V6.4c0-.2-.1-.3-.4-.3h-1c-.2 0-.3.1-.3.3v4.3Zm-9.5 5.4c2.4 1.4 5.5 2.1 8.4 2.1 2.1 0 4.4-.4 6.4-1.3.3-.1.6.2.3.5-1.7 2-5.1 3.1-8.1 3.1-3.9 0-7.4-1.4-9.2-3.2-.2-.2 0-.5.3-.4.6.1 1.2.3 1.9.2Z"
+        />
+      </svg>
+    }
+  }
+</ng-template>
+
+<ng-template #practiceIcon let-icon>
+  @switch (icon) {
+    @case ('layers') {
+      <svg
+        class="hood-practice-icon"
+        viewBox="0 0 24 24"
+        aria-hidden
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+      >
+        <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+        <path d="M2 17l10 5 10-5" />
+        <path d="M2 12l10 5 10-5" />
+      </svg>
+    }
+    @case ('sparkles') {
+      <svg
+        class="hood-practice-icon"
+        viewBox="0 0 24 24"
+        aria-hidden
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+      >
+        <path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z" />
+        <path d="M19 15l.75 2.25L22 18l-2.25.75L19 21l-.75-2.25L16 18l2.25-.75L19 15Z" />
+      </svg>
+    }
+    @case ('shield') {
+      <svg
+        class="hood-practice-icon"
+        viewBox="0 0 24 24"
+        aria-hidden
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+      >
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="M9 12l2 2 4-4" />
+      </svg>
+    }
+    @case ('workflow') {
+      <svg
+        class="hood-practice-icon"
+        viewBox="0 0 24 24"
+        aria-hidden
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+      >
+        <rect x="3" y="3" width="6" height="6" rx="1" />
+        <rect x="15" y="3" width="6" height="6" rx="1" />
+        <rect x="9" y="15" width="6" height="6" rx="1" />
+        <path d="M6 9v3a3 3 0 0 0 3 3h3" />
+        <path d="M18 9v3a3 3 0 0 1-3 3h-3" />
+      </svg>
+    }
+  }
+</ng-template>
