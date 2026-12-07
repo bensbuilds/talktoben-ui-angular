@@ -1592,6 +1592,11 @@ html.light .error {
   font-size: inherit;
 }
 
+.hood-inline-link.hood-mono {
+  color: var(--brand);
+  font-size: 0.75rem;
+}
+
 .hood-text-button {
   padding: 0;
   border: 0;

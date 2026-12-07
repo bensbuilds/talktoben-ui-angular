@@ -406,23 +406,25 @@
     </div>
 
     <div class="hood-section hood-section-narrow">
-      <h3>A couple of extras</h3>
-      <p class="hood-kicker">For the curious developers</p>
+      <h3>Extras</h3>
+      <p class="hood-kicker">Dev tools</p>
       <div class="hood-extras">
         <p>
           There's a hidden developer panel for switching backends, testing audience-specific
           experiences, and inspecting API behavior. Press
-          <span class="hood-mono">Ctrl+Alt+D</span> or
+          <span class="hood-mono">Ctrl+Alt+D</span> (Mac:
+          <span class="hood-mono">Control+Option+D</span>) or
           <button type="button" class="hood-text-button" (click)="openDeveloperTools()">
             click here
           </button>
           to take a look.
         </p>
         <div>
-          <p class="hood-kicker">Ben, now available for embedding</p>
           <p>
-            The <span class="hood-mono">/embed</span> route provides a standalone chat experience
-            that can be embedded into other sites, including
+            The
+            <a class="hood-inline-link hood-mono" href="/embed">/embed</a>
+            route provides a standalone chat experience that can be embedded into other sites, such
+            as my resume site,
             <a class="hood-inline-link" [href]="whoisbenHref">whoisben.dev</a>.
           </p>
           <p>Because apparently one website wasn't enough.</p>
