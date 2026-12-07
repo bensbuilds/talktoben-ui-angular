@@ -50,11 +50,12 @@
                   <a
                     class="hood-card-heading"
                     [href]="card.href"
-                    [attr.aria-label]="card.switchLabel"
                     [attr.aria-current]="card.active ? 'page' : null"
                   >
                     <p class="hood-title">{{ card.title }}</p>
                     <p class="hood-detail">{{ card.subtitle }}</p>
+                    <!-- Keep switch context in the name without overriding visible title/subtitle (WCAG 2.5.3). -->
+                    <span class="sr-only"> — {{ card.switchLabel }}</span>
                   </a>
                 } @else {
                   <div class="hood-card-heading">
@@ -150,11 +151,11 @@
                   <a
                     class="hood-card-heading"
                     [href]="card.href"
-                    [attr.aria-label]="card.switchLabel"
                     [attr.aria-current]="card.active ? 'page' : null"
                   >
                     <p class="hood-title">{{ card.title }}</p>
                     <p class="hood-detail">{{ card.subtitle }}</p>
+                    <span class="sr-only"> — {{ card.switchLabel }}</span>
                   </a>
                 }
                 @if (card.repo) {
