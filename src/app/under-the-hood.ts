@@ -79,6 +79,7 @@ export class UnderTheHood {
   @Input() theme: Theme = 'dark';
 
   readonly openApiRepo = OPENAPI_REPO;
+  readonly apiReferenceUrl = 'https://docs.talktoben.ai';
   readonly activeFrontend = ACTIVE_FRONTEND;
   readonly col = COL;
   readonly stroke = STROKE;

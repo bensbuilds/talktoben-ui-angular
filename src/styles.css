@@ -1742,8 +1742,18 @@ html.light .error {
   line-height: 1.25rem;
 }
 
-.hood-openapi .hood-card-repo {
+.hood-openapi-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
   margin-top: 0.125rem;
+}
+
+.hood-openapi .hood-openapi-links .hood-card-repo {
+  margin-top: 0;
 }
 
 .hood-spine-note,
