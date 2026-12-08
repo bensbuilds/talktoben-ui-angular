@@ -29,7 +29,7 @@ $env:PLAYWRIGHT_BASE_URL="http://127.0.0.1:4200"
 pnpm test:e2e
 ```
 
-Playwright starts the fixture and Next.js on port 3100, then compares the two pages. This app must already be running and calling the fixture. From the Next.js repo, `ANGULAR_APP_DIR` points at this checkout and the suite starts `pnpm start:e2e` itself. That repo's cross-frontend CI job checks out this repo's `main` and runs the suite.
+Playwright starts the fixture and Next.js on port 3100, then compares the two pages. This app must already be running and calling the fixture. From the Next.js repo, `ANGULAR_APP_DIR` points at this checkout and the suite starts `pnpm start:e2e` itself. Each repo's cross-frontend job checks out the other frontend at the same branch when that branch exists, and `main` otherwise.
 
 ## Checks
 

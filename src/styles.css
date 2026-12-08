@@ -61,6 +61,17 @@ html.light {
 }
 
 @font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/geist-mono-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
   font-family: 'Geist Fallback';
   src: local('Arial');
   ascent-override: 95.94%;
@@ -1340,8 +1351,13 @@ html.light .error {
   line-height: 1.75rem;
 }
 
+.hood-practices h4 + p,
 .hood-practices p + p {
   margin-top: 0.5rem;
+}
+
+.hood-practices h4 + p {
+  margin-top: 0.375rem;
 }
 
 .hood-figure {
@@ -1367,15 +1383,16 @@ html.light .error {
   color: var(--foreground);
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.25rem;
 }
 
 /* Diagram lane chrome — not a section heading */
 .hood-lane-label {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.375rem;
   color: var(--muted-foreground);
   font-size: 0.65rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
@@ -1385,7 +1402,8 @@ html.light .error {
   gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  border-radius: 1rem;
+  /* Next `rounded-2xl`: --radius (0.9rem) * 1.8. */
+  border-radius: calc(0.9rem * 1.8);
   background: color-mix(in srgb, var(--muted) 20%, transparent);
 }
 
@@ -1399,11 +1417,12 @@ html.light .error {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0;
   min-width: 0;
-  padding: 0.65rem 0.75rem;
+  /* Next diagram cards are `rounded-xl` (`--radius` * 1.4) with `p-2.5`. */
+  padding: 0.625rem;
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  border-radius: 0.75rem;
+  border-radius: calc(0.9rem * 1.4);
   background: color-mix(in srgb, var(--background) 40%, transparent);
 }
 
@@ -1454,6 +1473,7 @@ html.light .error {
   color: var(--foreground);
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.25rem;
 }
 
 .hood-tech-logo {
@@ -1500,8 +1520,9 @@ html.light .error {
   gap: 0.35rem;
   margin: 0;
   color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
 }
 
 .hood-practice-row {
@@ -1565,15 +1586,20 @@ html.light .error {
 
 .hood-detail,
 .hood-openapi-tagline {
-  margin: 0.15rem 0 0;
+  margin: 0.125rem 0 0;
   color: var(--muted-foreground);
   font-size: 0.7rem;
-  line-height: 1.25rem;
+  line-height: 1rem;
+}
+
+.hood-card .hood-detail {
+  line-height: 1rem;
 }
 
 .hood-openapi-tagline {
   color: color-mix(in srgb, var(--foreground) 85%, transparent);
   font-weight: 500;
+  line-height: 1.5;
 }
 
 .hood-card-repo,
@@ -1590,7 +1616,7 @@ html.light .error {
   align-items: center;
   gap: 0.25rem;
   width: fit-content;
-  margin-top: 0.35rem;
+  margin-top: 0.375rem;
   color: var(--muted-foreground);
   text-underline-offset: 2px;
 }
@@ -1620,8 +1646,8 @@ html.light .error {
 }
 
 .hood-card-why {
-  margin-top: 0.4rem;
-  padding-top: 0.4rem;
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
   border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
 
@@ -1681,10 +1707,27 @@ html.light .error {
 }
 
 .hood-openapi {
+  gap: 0.25rem;
   margin: 0 auto;
   width: min(100%, 20rem);
+  /* Next contract card is `rounded-lg` with `px-3 py-2.5`. */
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.9rem;
   border-style: dashed;
   text-align: center;
+}
+
+.hood-openapi .hood-detail,
+.hood-openapi .hood-openapi-tagline {
+  margin-top: 0;
+}
+
+.hood-openapi .hood-detail {
+  line-height: 1.25rem;
+}
+
+.hood-openapi .hood-card-repo {
+  margin-top: 0.125rem;
 }
 
 .hood-spine-note,
@@ -1694,6 +1737,12 @@ html.light .error {
   font-size: 0.65rem;
   line-height: 1.25rem;
   text-align: center;
+}
+
+.hood-hosted {
+  padding-top: 0.5rem;
+  font-size: 0.7rem;
+  line-height: 1.5;
 }
 
 .hood-dep-labels-mobile {
@@ -1708,6 +1757,41 @@ html.light .error {
 
 .hood-dep-labels-mobile p {
   margin: 0;
+}
+
+/* Phone spine: `pt-2` / `space-y-2` on the stack, `pb-2` on the note, `py-2` on the dependency labels. */
+@media (max-width: 639px) {
+  .hood-spine {
+    gap: 0;
+  }
+
+  .hood-spine-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .hood-spine-note {
+    padding-bottom: 0.5rem;
+  }
+
+    .hood-spine-mid {
+      /* The phone contract card sits 2px above Next's `py-1` wrapper. */
+      padding-top: 2px;
+      padding-bottom: 0.25rem;
+    }
+
+    .hood-extras > div + div {
+      /* Phone line boxes land 3px past Next's `space-y-5` gap. */
+      margin-top: calc(1.25rem - 3px);
+    }
+
+    .hood-dep-labels-mobile {
+    gap: 0.375rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
 }
 
 .hood-section {
@@ -1734,9 +1818,13 @@ html.light .error {
   list-style: none;
 }
 
-.hood-tech-grid,
-.hood-practices {
+.hood-tech-grid {
   gap: 1.25rem;
+}
+
+.hood-practices {
+  margin-top: 1.5rem;
+  gap: 1.5rem;
 }
 
 /* Match Next Explore the Source `gap-2` between repo cards. */
@@ -1798,7 +1886,7 @@ html.light .error {
   padding: 0.5rem 0.625rem;
   border: 1px solid var(--border);
   border-radius: 0.375rem;
-  background: var(--popover, var(--background));
+  background: var(--popover, var(--card));
   color: var(--popover-foreground, var(--foreground));
   box-shadow: 0 4px 12px color-mix(in srgb, var(--foreground) 12%, transparent);
 }
@@ -1822,7 +1910,7 @@ html.light .error {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.65rem 0.75rem;
+  padding: 0.625rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
   border-radius: 0.6rem;
   background: color-mix(in srgb, var(--background) 40%, transparent);
@@ -1842,12 +1930,14 @@ html.light .error {
 .hood-source-label {
   color: var(--muted-foreground);
   font-size: 0.7rem;
+  line-height: 1rem;
 }
 
 .hood-source-name {
   color: var(--foreground);
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.25rem;
 }
 
 .hood-source-card:hover .hood-source-name {
@@ -1881,9 +1971,23 @@ html.light .error {
     display: none;
   }
 
+  .hood-spine {
+    gap: 0;
+  }
+
+  .hood-spine-mid {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
   .hood-spine-desktop,
   .hood-dep-desktop {
     display: block;
+  }
+
+  .hood-dep-desktop {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
   }
 
   .hood-protocol-pill {
@@ -2036,6 +2140,15 @@ html.light .error {
   .hood-lead h2 {
     font-size: 1.875rem;
     line-height: 2.25rem;
+  }
+
+  .hood-diagram {
+    padding: 1rem;
+  }
+
+  .hood-card .hood-detail {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
   }
 
   .hood-copy {
@@ -2203,6 +2316,9 @@ html.light .error {
   flex-direction: column;
   max-height: 100dvh;
   overflow: hidden;
+  /* The profile `aside` padding must not inset this panel. */
+  padding: 0;
+  border-top: 0;
   color: var(--foreground);
   background: var(--card);
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
@@ -2231,12 +2347,18 @@ html.light .error {
   font-weight: 600;
 }
 
-.devtools-header p,
-.devtools-hint {
+.devtools-header p {
   margin: 0.25rem 0 0;
   color: var(--muted-foreground);
   font-size: 0.75rem;
   line-height: 1.25rem;
+}
+
+.devtools-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 .devtools-label,
@@ -2261,6 +2383,7 @@ html.light .error {
 .devtools h3 {
   font-size: 0.75rem;
   font-weight: 500;
+  line-height: 1rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -2272,8 +2395,20 @@ html.light .error {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-top: 0.75rem;
+}
+
+.devtools-stack {
+  gap: 1rem;
+}
+
+[data-region="devtools-api"] .devtools-form {
+  gap: 0.75rem;
+}
+
+.devtools-form > label {
+  line-height: 1rem;
 }
 
 .devtools-value {
@@ -2288,6 +2423,9 @@ html.light .error {
   flex-flow: row wrap;
   gap: 0.5rem;
   align-items: stretch;
+}
+
+.devtools-options {
   margin-top: 0.375rem;
 }
 
@@ -2304,7 +2442,7 @@ html.light .error {
   text-align: left;
   background: var(--background);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: calc(0.9rem * 1.4);
   transition:
     background-color 120ms ease,
     border-color 120ms ease;
@@ -2382,9 +2520,12 @@ html.light .error {
 }
 
 .devtools-button.icon {
+  flex-shrink: 0;
   width: 2rem;
   height: 2rem;
   padding: 0;
+  /* Next close control is `size-8` with `rounded-lg` (`--radius`). */
+  border-radius: 0.9rem;
   color: var(--foreground);
   background: transparent;
 }
@@ -2404,7 +2545,26 @@ html.light .error {
 .devtools-mono {
   margin: 0;
   font-size: 0.75rem;
+  line-height: 1rem;
   overflow-wrap: anywhere;
+}
+
+.devtools-stack .devtools-hint {
+  /* 0.5rem lands a pixel past the Next `mt-2` row once the option metrics round. */
+  margin-top: 7px;
+  line-height: 1.25rem;
+}
+
+.devtools-field {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.devtools-field .devtools-hint {
+  line-height: 1.25rem;
 }
 
 .devtools-form input,

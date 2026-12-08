@@ -20,8 +20,8 @@
     <figure class="hood-figure" aria-label="TalkToBen architecture">
       <figcaption class="hood-heading">Architecture</figcaption>
 
-      <div class="hood-diagram">
-        <div class="hood-lane">
+      <div class="hood-diagram" data-region="hood-diagram">
+        <div class="hood-lane" data-region="hood-lane-frontend">
           <p class="hood-lane-label">Frontend Implementations</p>
           <div class="hood-lane-grid">
             @for (card of frontendCards; track card.title) {
@@ -92,7 +92,7 @@
               [class.hood-rail-active]="rightRailActive"
               aria-hidden="true"
             ></div>
-            <div class="hood-openapi">
+            <div class="hood-openapi" data-region="hood-openapi">
               <p class="hood-openapi-title">
                 <svg
                   class="hood-openapi-icon"
@@ -207,7 +207,7 @@
           </div>
         </div>
 
-        <div class="hood-lane">
+        <div class="hood-lane" data-region="hood-lane-backend">
           <p class="hood-lane-label">Backend Implementations</p>
           <div class="hood-lane-grid">
             @for (card of backendCards; track card.title) {
@@ -340,7 +340,7 @@
           </div>
         </div>
 
-        <div class="hood-lane">
+        <div class="hood-lane" data-region="hood-lane-ai">
           <p class="hood-lane-label">AI &amp; Knowledge</p>
           <div class="hood-lane-grid">
             @for (card of aiCards; track card.title) {
@@ -355,7 +355,7 @@
       </div>
     </figure>
 
-    <div class="hood-section">
+    <div class="hood-section" data-region="hood-tech">
       <h3 class="hood-heading">Technology Overview</h3>
       <div class="hood-tech-grid">
         @for (group of techGroups; track group.title) {
@@ -399,7 +399,7 @@
       </div>
     </div>
 
-    <div class="hood-section">
+    <div class="hood-section" data-region="hood-practices">
       <h3 class="hood-heading">How I Build</h3>
       <ul class="hood-practices">
         @for (practice of buildPractices; track practice.title) {
@@ -420,7 +420,7 @@
       </ul>
     </div>
 
-    <div class="hood-section hood-section-narrow">
+    <div class="hood-section hood-section-narrow" data-region="hood-extras">
       <h3 class="hood-heading">Extras</h3>
       <div class="hood-extras">
         <div>
@@ -449,7 +449,7 @@
       </div>
     </div>
 
-    <div class="hood-section">
+    <div class="hood-section" data-region="hood-source">
       <h3 class="hood-heading">Explore the Source</h3>
       <ul class="hood-source-grid">
         @for (entry of sourceRepos; track entry.repo.name) {

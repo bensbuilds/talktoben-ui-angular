@@ -51,11 +51,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Resolve paired Next.js ref
+        id: paired
+        env:
+          PAIRED_REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/bensbuilds/talktoben.ai.git "$PAIRED_REF" >/dev/null; then
+            echo "ref=$PAIRED_REF" >> "$GITHUB_OUTPUT"
+            echo "Paired checkout: $PAIRED_REF"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+            echo "Paired checkout: main"
+          fi
+
       - name: Check out Next.js
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: bensbuilds/talktoben.ai
-          ref: main
+          ref: ${{ steps.paired.outputs.ref }}
           path: next-ui
           persist-credentials: false
 
