@@ -280,7 +280,7 @@ export class DevtoolsPanel {
     if (!snapshot.pythonConfigured) {
       return 'This build has no Python API URL.';
     }
-    return `Reloads this page and calls ${snapshot.pythonApiBase}. The page stays on this host.`;
+    return `Reloads this page and calls ${snapshot.pythonApiBase}.`;
   }
 
   private currentRequest() {
