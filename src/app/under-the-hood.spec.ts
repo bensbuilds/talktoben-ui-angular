@@ -17,6 +17,12 @@ describe('UnderTheHood Technology Overview', () => {
     fixture.detectChanges();
   });
 
+  it('links the OpenAPI card to the API reference', () => {
+    const link = fixture.debugElement.query(By.css('a[href="https://docs.talktoben.ai"]'));
+    expect(link).toBeTruthy();
+    expect((link.nativeElement as HTMLAnchorElement).textContent).toContain('API reference');
+  });
+
   it('exposes TalkToBen-specific summaries on tech pills', () => {
     const terraform = fixture.debugElement.query(By.css('button[aria-label^="Terraform."]'));
     expect(terraform).toBeTruthy();

@@ -132,16 +132,27 @@
               <p class="hood-detail">
                 A shared API specification keeps every implementation compatible.
               </p>
-              <a
-                class="hood-card-repo"
-                [href]="openApiRepo.href"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ng-container *ngTemplateOutlet="githubMark"></ng-container>
-                <span>{{ openApiRepo.name }}</span>
-                <ng-container *ngTemplateOutlet="externalMark"></ng-container>
-              </a>
+              <div class="hood-openapi-links">
+                <a
+                  class="hood-card-repo"
+                  [href]="openApiRepo.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ng-container *ngTemplateOutlet="githubMark"></ng-container>
+                  <span>{{ openApiRepo.name }}</span>
+                  <ng-container *ngTemplateOutlet="externalMark"></ng-container>
+                </a>
+                <a
+                  class="hood-card-repo"
+                  [href]="apiReferenceUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>API reference</span>
+                  <ng-container *ngTemplateOutlet="externalMark"></ng-container>
+                </a>
+              </div>
               <details class="hood-card-why">
                 <summary>Why I chose this</summary>
                 <p>
