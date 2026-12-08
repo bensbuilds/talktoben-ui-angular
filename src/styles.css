@@ -1310,7 +1310,6 @@ html.light .error {
 }
 
 .hood-intro,
-.hood-figure-lead,
 .hood-section > p:not(.hood-subheading),
 .hood-extras {
   max-width: 48rem;
@@ -1320,13 +1319,11 @@ html.light .error {
 }
 
 .hood-intro p,
-.hood-figure-lead p,
 .hood-extras > div > p {
   margin: 0;
 }
 
 .hood-intro p + p,
-.hood-figure-lead p + p,
 .hood-extras > div + div {
   margin-top: 1.25rem;
 }
@@ -1380,10 +1377,6 @@ html.light .error {
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.hood-figure-lead {
-  margin-bottom: 1rem;
 }
 
 .hood-diagram {
@@ -1695,19 +1688,12 @@ html.light .error {
 }
 
 .hood-spine-note,
-.hood-caption,
 .hood-hosted {
   margin: 0;
   color: var(--muted-foreground);
   font-size: 0.65rem;
   line-height: 1.25rem;
   text-align: center;
-}
-
-.hood-caption {
-  max-width: 40rem;
-  margin-top: 0.75rem;
-  text-align: left;
 }
 
 .hood-dep-labels-mobile {
