@@ -1329,6 +1329,10 @@ html.light .error {
   line-height: 1.75rem;
 }
 
+.hood-intro > .hood-heading {
+  margin-bottom: 0.75rem;
+}
+
 .hood-intro p,
 .hood-extras > div > p {
   margin: 0;
