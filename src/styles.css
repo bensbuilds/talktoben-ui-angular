@@ -1753,12 +1753,66 @@ html.light .error {
   list-style: none;
 }
 
-/* Match Next `rounded-md … px-2 py-0.5 text-xs` (tight line-height, not body 1.5). */
-.hood-tech-list li {
+/* Match Next `TechPill` — interactive tip chips. */
+.hood-tech-item {
+  position: relative;
+}
+
+.hood-tech-pill {
+  margin: 0;
   padding: 0.125rem 0.5rem;
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
   border-radius: 0.375rem;
   background: color-mix(in srgb, var(--background) 50%, transparent);
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.hood-tech-pill:hover,
+.hood-tech-pill:focus-visible,
+.hood-tech-pill.is-open {
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.hood-tech-pill:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent);
+  outline-offset: 1px;
+}
+
+.hood-tech-tip {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 0.375rem);
+  left: 0;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--popover, var(--background));
+  color: var(--popover-foreground, var(--foreground));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.hood-tech-tip-title {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.hood-tech-tip-body {
+  margin: 0.25rem 0 0;
   color: var(--muted-foreground);
   font-size: 0.75rem;
   line-height: 1rem;

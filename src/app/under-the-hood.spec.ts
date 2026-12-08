@@ -1,0 +1,61 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { UnderTheHood } from './under-the-hood';
+
+describe('UnderTheHood Technology Overview', () => {
+  let fixture: ComponentFixture<UnderTheHood>;
+  let component: UnderTheHood;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [UnderTheHood],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(UnderTheHood);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('apiBackend', 'go');
+    fixture.detectChanges();
+  });
+
+  it('exposes TalkToBen-specific summaries on tech pills', () => {
+    const terraform = fixture.debugElement.query(By.css('button[aria-label^="Terraform."]'));
+    expect(terraform).toBeTruthy();
+    expect(terraform.nativeElement.getAttribute('aria-label')).toContain(
+      'Provisions long-lived AWS resources in talktoben-infra.',
+    );
+  });
+
+  it('shows the summary when a tech pill is clicked', () => {
+    const terraform = fixture.debugElement.query(By.css('button[aria-label^="Terraform."]'));
+    terraform.nativeElement.click();
+    fixture.detectChanges();
+
+    const tip = fixture.debugElement.query(By.css('.hood-tech-tip'));
+    expect(tip).toBeTruthy();
+    expect(tip.nativeElement.textContent).toContain(
+      'Provisions long-lived AWS resources in talktoben-infra.',
+    );
+    expect(component.openTechLabel).toBe('Terraform');
+  });
+
+  it('keeps a sticky tip open across focus then click', () => {
+    component.showTech('SSE');
+    expect(component.openTechLabel).toBe('SSE');
+
+    component.toggleTech('SSE');
+    expect(component.openTechLabel).toBe('SSE');
+
+    component.toggleTech('SSE');
+    expect(component.openTechLabel).toBeNull();
+  });
+
+  it('closes the tip on Escape', () => {
+    component.toggleTech('OpenAPI');
+    fixture.detectChanges();
+
+    component.onEscape();
+    fixture.detectChanges();
+
+    expect(component.openTechLabel).toBeNull();
+  });
+});
