@@ -1809,6 +1809,25 @@ html.light .error {
   margin-top: 0.5rem;
 }
 
+/* Pointer-aware Technology Overview cue — Next mirrors this with Tailwind media variants. */
+.hood-tech-hint-hover {
+  display: none;
+}
+
+.hood-tech-hint-tap {
+  display: inline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hood-tech-hint-hover {
+    display: inline;
+  }
+
+  .hood-tech-hint-tap {
+    display: none;
+  }
+}
+
 .hood-tech-grid,
 .hood-practices,
 .hood-source-grid {
