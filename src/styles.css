@@ -908,17 +908,10 @@ aside {
   border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
-.about-label,
 .display-name {
   margin: 0;
   font-weight: 600;
   letter-spacing: -0.025em;
-}
-
-.about-label {
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
-  line-height: 2rem;
 }
 
 .portrait-frame {
@@ -2336,15 +2329,6 @@ html.light .error {
     padding: 0 0 1rem;
     overflow-y: auto;
     border-top: 0;
-  }
-
-  .about-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
   }
 
   .portrait-frame {
