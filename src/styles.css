@@ -1798,6 +1798,11 @@ html.light .error {
       padding-bottom: 0.25rem;
     }
 
+    .hood-intro > p + .hood-heading {
+      /* Phone does not need the desktop How-heading trim. */
+      margin-top: 1.25rem;
+    }
+
     .hood-extras > div + div {
       /* Phone line boxes land 3px past Next's `space-y-5` gap. */
       margin-top: calc(1.25rem - 3px);
