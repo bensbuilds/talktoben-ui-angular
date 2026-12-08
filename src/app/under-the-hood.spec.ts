@@ -33,8 +33,8 @@ describe('UnderTheHood Technology Overview', () => {
 
   it('offers hover and tap cues for Technology Overview labels', () => {
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Hover over a label for how TalkToBen uses it.');
-    expect(text).toContain('Tap a label for how TalkToBen uses it.');
+    expect(text).toContain('Hover over a label to see how TalkToBen uses it.');
+    expect(text).toContain('Tap a label to see how TalkToBen uses it.');
   });
 
   it('shows the summary when a tech pill is clicked', () => {
