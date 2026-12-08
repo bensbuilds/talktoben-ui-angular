@@ -470,6 +470,8 @@
   >
     @if (card.active) {
       <span class="hood-card-badge">Active</span>
+    } @else if (card.href) {
+      <span class="hood-card-badge hood-card-badge-switch">Switch</span>
     }
     @if (card.href) {
       <a
