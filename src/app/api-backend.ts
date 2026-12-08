@@ -8,13 +8,13 @@ export interface ApiOrigins {
 }
 
 /**
- * Parse `?backend=go|python`. `?lang=` is the older name and applies only when
- * `backend` is absent. Invalid or missing values stay on the Go API.
- * This page has one host, so the query selects the API.
+ * Parse `?backend=go|python`. Invalid or missing values return null.
+ * This page has one host, so the query selects the API. A leftover `lang`
+ * parameter is ignored; only `backend` chooses the twin.
  */
 export function apiBackendFromSearch(search: string): ApiBackend | null {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  const raw = params.has('backend') ? params.get('backend') : params.get('lang');
+  const raw = params.get('backend');
   return raw === 'go' || raw === 'python' ? raw : null;
 }
 

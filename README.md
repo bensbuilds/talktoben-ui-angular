@@ -12,7 +12,7 @@ The dev server talks to the Go API on port 8080:
 pnpm start
 ```
 
-Open http://127.0.0.1:4200/. The API must allow that origin in CORS. `?backend=python` calls a Python API on http://127.0.0.1:8081 (`?lang=python` still selects it). Ctrl+Alt+D opens the developer panel (or `?devtools=1` once). From the panel you can switch the API twin or open the Next.js twin (`next dev` on port 3000, or `https://talktoben.ai` in production) while keeping the path and API choice.
+Open http://127.0.0.1:4200/. The API must allow that origin in CORS. `?backend=python` calls a Python API on http://127.0.0.1:8081. Ctrl+Alt+D opens the developer panel (or `?devtools=1` once). From the panel you can switch the API twin or open the Next.js twin (`next dev` on port 3000, or `https://talktoben.ai` in production) while keeping the path and API choice.
 
 `pnpm start:e2e` points the same server at the fixture API on http://127.0.0.1:8099. Use that when running the shared browser suite.
 

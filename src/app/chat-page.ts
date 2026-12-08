@@ -123,7 +123,7 @@ export class ChatPage {
   /** `/embed` is the chat-only route. The full page adds the header and sections. */
   readonly embed = this.route.snapshot.data['embed'] === true;
   private readonly audienceId = normalizeAudienceId(this.route.snapshot.queryParamMap.get('for'));
-  /** `?lang=python` calls the Python API. Anything else stays on Go. */
+  /** `?backend=python` calls the Python API. Anything else stays on Go. */
   readonly apiBackend = resolveApiBackend(window.location.search, environment.pythonApiBaseUrl);
   private readonly apiBaseUrl = apiBaseFor(this.apiBackend, {
     go: environment.apiBaseUrl,
