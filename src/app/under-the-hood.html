@@ -18,7 +18,7 @@
     </div>
 
     <figure class="hood-figure" aria-label="TalkToBen architecture">
-      <figcaption>Architecture</figcaption>
+      <figcaption class="hood-heading">Architecture</figcaption>
 
       <div class="hood-figure-lead">
         <p>
@@ -369,11 +369,11 @@
     </figure>
 
     <div class="hood-section">
-      <h3>Technology Overview</h3>
+      <h3 class="hood-heading">Technology Overview</h3>
       <div class="hood-tech-grid">
         @for (group of techGroups; track group.title) {
           <div>
-            <p class="hood-tech-title">{{ group.title }}</p>
+            <p class="hood-subheading">{{ group.title }}</p>
             <ul class="hood-tech-list" [attr.aria-label]="group.title">
               @for (item of group.items; track item) {
                 <li>{{ item }}</li>
@@ -385,7 +385,7 @@
     </div>
 
     <div class="hood-section">
-      <h3>How I Build</h3>
+      <h3 class="hood-heading">How I Build</h3>
       <ul class="hood-practices">
         @for (practice of buildPractices; track practice.title) {
           <li>
@@ -394,7 +394,7 @@
                 *ngTemplateOutlet="practiceIcon; context: { $implicit: practice.icon }"
               ></ng-container>
               <div>
-                <h4>{{ practice.title }}</h4>
+                <h4 class="hood-subheading">{{ practice.title }}</h4>
                 @for (paragraph of practice.paragraphs; track $index) {
                   <p>{{ paragraph }}</p>
                 }
@@ -406,8 +406,8 @@
     </div>
 
     <div class="hood-section hood-section-narrow">
-      <h3>Extras</h3>
-      <p class="hood-kicker">Dev tools</p>
+      <h3 class="hood-heading">Extras</h3>
+      <p class="hood-subheading">Dev tools</p>
       <div class="hood-extras">
         <p>
           There's a hidden developer panel for switching backends, testing audience-specific
@@ -433,7 +433,7 @@
     </div>
 
     <div class="hood-section">
-      <h3>Explore the Source</h3>
+      <h3 class="hood-heading">Explore the Source</h3>
       <p>
         Five public repositories, two frontends, two backends, and one shared contract. Feel free to
         explore the architecture, compare implementations, or find out how many times I've changed
