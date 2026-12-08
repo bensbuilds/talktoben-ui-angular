@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, HostListener, Input } from '@angular/core';
 import type { ApiBackend } from './api-backend';
 import {
   hrefForBackend,
@@ -34,12 +34,17 @@ type DiagramCardModel = {
   why: string;
 };
 
-type TechGroup = { title: string; items: string[] };
+type TechItem = { label: string; summary: string };
+type TechGroup = { title: string; items: TechItem[] };
 type SourceRepo = { label: string; repo: GithubRepo };
 type BuildPractice = { title: string; icon: PracticeIcon; paragraphs: string[] };
 
 function githubRepo(name: string): GithubRepo {
   return { name, href: `${GITHUB_ORG}/${name}` };
+}
+
+function tech(label: string, summary: string): TechItem {
+  return { label, summary };
 }
 
 const UI_REPO = githubRepo('talktoben.ai');
@@ -78,42 +83,107 @@ export class UnderTheHood {
   readonly col = COL;
   readonly stroke = STROKE;
 
+  /** Label of the Technology Overview chip whose explanation is open, if any. */
+  openTechLabel: string | null = null;
+
+  /** When true, the open tip stays until Escape, outside click, or a second toggle. */
+  private stickyTech = false;
+
+  private techCloseTimer: ReturnType<typeof setTimeout> | null = null;
+
   readonly techGroups: TechGroup[] = [
-    { title: 'Frontend', items: ['Next.js', 'React 19', 'Angular', 'TypeScript'] },
-    { title: 'Backend & APIs', items: ['Go', 'Python', 'FastAPI', 'OpenAPI', 'REST', 'SSE'] },
-    { title: 'AI & Knowledge', items: ['OpenAI', 'Prompt Grounding', 'Markdown', 'JSON'] },
+    {
+      title: 'Frontend',
+      items: [
+        tech(
+          'Next.js',
+          'Default chat UI at talktoben.ai — React Server Components plus the client transcript.',
+        ),
+        tech(
+          'React 19',
+          'UI library for the Next.js frontend, including the streaming chat surface.',
+        ),
+        tech(
+          'Angular',
+          'Twin chat UI at angular.talktoben.ai, kept in visitor UX parity with Next.',
+        ),
+        tech(
+          'TypeScript',
+          'Shared language across both frontends and the generated OpenAPI client types.',
+        ),
+      ],
+    },
+    {
+      title: 'Backend & APIs',
+      items: [
+        tech('Go', 'Reference HTTP API for profile, chat SSE, and Ask Ben.'),
+        tech('Python', 'Twin API that implements the same OpenAPI contract as the Go service.'),
+        tech('FastAPI', 'Framework behind the Python API twin.'),
+        tech('OpenAPI', 'Shared contract that keeps Go, Python, and both UIs aligned.'),
+        tech('REST', 'Profile and Ask Ben use ordinary JSON HTTP endpoints.'),
+        tech('SSE', 'Chat streams assistant tokens to the browser over Server-Sent Events.'),
+      ],
+    },
+    {
+      title: 'AI & Knowledge',
+      items: [
+        tech('OpenAI', "Generates grounded replies from Ben's private knowledge store."),
+        tech(
+          'Prompt Grounding',
+          'Injects profile and knowledge into prompts so answers stay on-brand.',
+        ),
+        tech(
+          'Markdown',
+          'Knowledge files and assistant replies are authored and rendered as Markdown.',
+        ),
+        tech('JSON', 'Profile payloads, audience overlays, and API request/response bodies.'),
+      ],
+    },
     {
       title: 'Cloud & Infrastructure',
       items: [
-        'AWS',
-        'Terraform',
-        'ECS Express Mode',
-        'ECR',
-        'S3',
-        'Docker',
-        'CloudFront',
-        'Route 53',
-        'ACM',
-        'Secrets Manager',
+        tech(
+          'AWS',
+          'Hosts compute, storage, CDN, DNS, certificates, and secrets for the live stack.',
+        ),
+        tech('Terraform', 'Provisions long-lived AWS resources in talktoben-infra.'),
+        tech('ECS Express Mode', 'Runs the Next.js UI and both API containers.'),
+        tech('ECR', 'Stores Docker images for UI and API deploys.'),
+        tech('S3', 'Holds private knowledge content the APIs reload on revision.'),
+        tech('Docker', 'Packages the Next UI and API services for ECS.'),
+        tech('CloudFront', 'CDN for the Angular static site and custom-domain edge delivery.'),
+        tech('Route 53', 'DNS for talktoben.ai and related hosts.'),
+        tech('ACM', 'TLS certificates for HTTPS on the custom domains.'),
+        tech('Secrets Manager', 'Holds runtime secrets such as the OpenAI API key.'),
       ],
     },
     {
       title: 'Testing & Quality',
       items: [
-        'Vitest',
-        'Playwright',
-        'pytest',
-        'Go Testing',
-        'Schemathesis',
-        'Ruff',
-        'ESLint',
-        'Biome',
-        'Prettier',
+        tech('Vitest', 'Unit and coverage tests for the Next.js UI helpers and components.'),
+        tech('Playwright', 'Cross-frontend browser tests for layout, appearance, and chat.'),
+        tech('pytest', 'Python API test suite with coverage gates.'),
+        tech('Go Testing', 'Go API unit and integration tests with coverage gates.'),
+        tech('Schemathesis', 'Property-based checks against the shared OpenAPI contract.'),
+        tech('Ruff', 'Lint and format the Python API.'),
+        tech('ESLint', 'Lint the Next.js UI.'),
+        tech('Biome', 'Format the Next.js UI (and related static checks).'),
+        tech('Prettier', 'Format the Angular UI.'),
       ],
     },
     {
       title: 'Development & CI/CD',
-      items: ['Cursor', 'Skills Files', 'GitHub', 'GitHub Actions', 'pnpm', 'uv'],
+      items: [
+        tech('Cursor', 'AI coding partner used to explore, write, refactor, and ship the stack.'),
+        tech(
+          'Skills Files',
+          'Repo-specific agent guidance for conventions, privacy, and quality bars.',
+        ),
+        tech('GitHub', 'Source control for the public TalkToBen portfolio repos.'),
+        tech('GitHub Actions', 'CI, image builds, and deploy pipelines on merge to main.'),
+        tech('pnpm', 'Package manager for the Next.js and Angular UIs.'),
+        tech('uv', 'Python tooling and dependency management for the FastAPI twin.'),
+      ],
     },
   ];
 
@@ -290,5 +360,71 @@ export class UnderTheHood {
 
   openDeveloperTools(): void {
     openDevtoolsPanel();
+  }
+
+  techTipId(label: string): string {
+    return `hood-tech-tip-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  }
+
+  showTech(label: string): void {
+    this.clearTechCloseTimer();
+    this.openTechLabel = label;
+  }
+
+  hideTechSoon(): void {
+    if (this.stickyTech) {
+      return;
+    }
+    this.clearTechCloseTimer();
+    this.techCloseTimer = setTimeout(() => {
+      // Re-check sticky in case a click made the tip sticky during the delay.
+      if (this.stickyTech) {
+        this.techCloseTimer = null;
+        return;
+      }
+      this.openTechLabel = null;
+      this.techCloseTimer = null;
+    }, 100);
+  }
+
+  toggleTech(label: string): void {
+    this.clearTechCloseTimer();
+    if (this.stickyTech && this.openTechLabel === label) {
+      this.stickyTech = false;
+      this.openTechLabel = null;
+      return;
+    }
+    this.openTechLabel = label;
+    this.stickyTech = true;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.clearTechCloseTimer();
+    this.stickyTech = false;
+    this.openTechLabel = null;
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  onDocumentPointerDown(event: Event): void {
+    if (!this.stickyTech || this.openTechLabel == null) {
+      return;
+    }
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    if (target.closest('.hood-tech-item')) {
+      return;
+    }
+    this.stickyTech = false;
+    this.openTechLabel = null;
+  }
+
+  private clearTechCloseTimer(): void {
+    if (this.techCloseTimer != null) {
+      clearTimeout(this.techCloseTimer);
+      this.techCloseTimer = null;
+    }
   }
 }

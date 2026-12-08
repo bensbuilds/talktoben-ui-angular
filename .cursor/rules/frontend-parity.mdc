@@ -7,5 +7,5 @@ alwaysApply: true
 
 - Visitor-facing layout, chrome, copy, and chat behavior must stay aligned with [`talktoben.ai`](https://github.com/bensbuilds/talktoben.ai) (Next.js).
 - When this repo changes visitor UX, port the same behavior to Next in the same effort (paired PRs). Do not treat Angular as a follow-up by default.
-- Cross-frontend Playwright in the Next repo covers layout/appearance and happy-path chat. It does **not** catch every UX change (for example chat error copy). Port those changes anyway; extend e2e when a path must stay locked.
+- Cross-frontend Playwright in the Next repo covers layout/appearance and happy-path chat. `e2e/surface-parity.spec.ts` there locks Under the Hood inner regions, its copy, and the open developer panel. The suite does **not** catch every UX change (for example chat error copy). Port those changes anyway; extend e2e when a path must stay locked.
 - If Next is deferred, say so in the PR Notes with a reason. Otherwise assume both frontends ship together.

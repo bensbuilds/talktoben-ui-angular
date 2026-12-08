@@ -1,6 +1,6 @@
 @if (open()) {
-  <aside class="devtools" aria-label="Developer tools">
-    <header class="devtools-header">
+  <aside class="devtools" aria-label="Developer tools" data-region="devtools-panel">
+    <header class="devtools-header" data-region="devtools-header">
       <div>
         <h2>Developer tools</h2>
         <p>Hidden on the page. Ctrl+Alt+D toggles it. This tab keeps it open across a reload.</p>
@@ -20,7 +20,7 @@
       </button>
     </header>
     <div class="devtools-body">
-      <section aria-labelledby="devtools-stack">
+      <section aria-labelledby="devtools-stack" data-region="devtools-stack">
         <h3 id="devtools-stack">Stack</h3>
         <div class="devtools-stack">
           <div>
@@ -100,7 +100,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="devtools-audience">
+      <section aria-labelledby="devtools-audience" data-region="devtools-audience">
         <h3 id="devtools-audience">Audience</h3>
         <form class="devtools-form" (submit)="applyAudience($event)">
           <label for="devtools-audience-id">Audience id</label>
@@ -132,20 +132,22 @@
         </form>
       </section>
 
-      <section aria-labelledby="devtools-api">
+      <section aria-labelledby="devtools-api" data-region="devtools-api">
         <h3 id="devtools-api">API</h3>
         <div class="devtools-form">
-          <label for="devtools-probe">Call</label>
-          <select
-            id="devtools-probe"
-            [value]="probeId()"
-            (change)="selectProbe($any($event.target).value)"
-          >
-            @for (probe of probes; track probe.id) {
-              <option [value]="probe.id">{{ probe.label }}</option>
-            }
-          </select>
-          <p class="devtools-hint">{{ probeDetail() }}</p>
+          <div class="devtools-field">
+            <label for="devtools-probe">Call</label>
+            <select
+              id="devtools-probe"
+              [value]="probeId()"
+              (change)="selectProbe($any($event.target).value)"
+            >
+              @for (probe of probes; track probe.id) {
+                <option [value]="probe.id">{{ probe.label }}</option>
+              }
+            </select>
+            <p class="devtools-hint">{{ probeDetail() }}</p>
+          </div>
 
           @if (probeId() === 'chat') {
             <label for="devtools-chat-message">Message</label>
@@ -201,7 +203,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="devtools-source">
+      <section aria-labelledby="devtools-source" data-region="devtools-source">
         <h3 id="devtools-source">Source</h3>
         <p class="devtools-source">
           <a [href]="uiRepo" target="_blank" rel="noopener noreferrer">talktoben-ui-angular</a>
