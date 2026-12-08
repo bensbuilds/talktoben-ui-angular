@@ -1335,12 +1335,21 @@ html.light .error {
   line-height: 1.5rem;
 }
 
+.hood-intro > p + .hood-heading {
+  /* Desktop line boxes land 3px past Next's `mt-5` before How TalkToBen works. */
+  margin-top: calc(1.25rem - 3px);
+}
+
 .hood-intro p,
 .hood-extras > div > p {
   margin: 0;
 }
 
-.hood-intro p + p,
+.hood-intro p + p {
+  /* Match Next How-section `space-y-3`. */
+  margin-top: 0.75rem;
+}
+
 .hood-extras > div + div {
   margin-top: 1.25rem;
 }
@@ -1371,7 +1380,7 @@ html.light .error {
   margin: 2rem 0 0;
 }
 
-/* Section titles: Architecture, Technology Overview, How I Build, Extras, Explore the Source */
+/* Section titles: Why I built / How TalkToBen works, Architecture, … */
 .hood-heading {
   margin: 0;
   color: var(--foreground);
@@ -1787,6 +1796,11 @@ html.light .error {
       /* The phone contract card sits 2px above Next's `py-1` wrapper. */
       padding-top: 2px;
       padding-bottom: 0.25rem;
+    }
+
+    .hood-intro > p + .hood-heading {
+      /* Phone does not need the desktop How-heading trim. */
+      margin-top: 1.25rem;
     }
 
     .hood-extras > div + div {
