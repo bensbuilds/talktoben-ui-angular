@@ -1311,7 +1311,7 @@ html.light .error {
 
 .hood-intro,
 .hood-figure-lead,
-.hood-section > p,
+.hood-section > p:not(.hood-subheading),
 .hood-extras {
   max-width: 48rem;
   color: var(--muted-foreground);
@@ -1321,14 +1321,18 @@ html.light .error {
 
 .hood-intro p,
 .hood-figure-lead p,
-.hood-extras p {
+.hood-extras > div > p {
   margin: 0;
 }
 
 .hood-intro p + p,
 .hood-figure-lead p + p,
-.hood-extras > div {
-  margin-top: 0.75rem;
+.hood-extras > div + div {
+  margin-top: 1.25rem;
+}
+
+.hood-extras .hood-subheading + p {
+  margin-top: 0.375rem;
 }
 
 /* Match Next practice body: text-sm leading-7 text-muted-foreground */
@@ -1731,7 +1735,7 @@ html.light .error {
   max-width: 48rem;
 }
 
-.hood-section > p {
+.hood-section > p:not(.hood-subheading) {
   margin-top: 0.5rem;
 }
 
