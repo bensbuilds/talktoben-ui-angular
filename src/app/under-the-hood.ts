@@ -45,6 +45,7 @@ function githubRepo(name: string): GithubRepo {
 const UI_REPO = githubRepo('talktoben.ai');
 const ANGULAR_REPO = githubRepo('talktoben-ui-angular');
 const OPENAPI_REPO = githubRepo('talktoben-openapi');
+const INFRA_REPO = githubRepo('talktoben-infra');
 const API_REPOS: Record<ApiBackend, GithubRepo> = {
   go: githubRepo('talktoben-api-go'),
   python: githubRepo('talktoben-api-python'),
@@ -85,6 +86,7 @@ export class UnderTheHood {
       title: 'Cloud & Infrastructure',
       items: [
         'AWS',
+        'Terraform',
         'ECS Express Mode',
         'ECR',
         'S3',
@@ -150,6 +152,7 @@ export class UnderTheHood {
       paragraphs: [
         'GitHub Actions handles continuous integration, testing, builds, and deployments.',
         'The Next.js frontend and both backend APIs deploy independently on AWS ECS Express Mode. Angular gets its own static CloudFront deployment, while knowledge updates follow a separate publishing pipeline.',
+        'Terraform defines the long-lived AWS resources, and GitHub Actions still ships the images and knowledge.',
         'Even my digital twin has a CI/CD pipeline.',
         'Apparently, neither of us gets to skip the tests.',
       ],
@@ -162,6 +165,7 @@ export class UnderTheHood {
     { label: 'Go Backend', repo: API_REPOS.go },
     { label: 'Python / FastAPI Backend', repo: API_REPOS.python },
     { label: 'Shared OpenAPI Contract', repo: OPENAPI_REPO },
+    { label: 'AWS Infrastructure', repo: INFRA_REPO },
   ];
 
   get pythonBackend(): boolean {
