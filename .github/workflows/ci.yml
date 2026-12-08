@@ -103,3 +103,10 @@ jobs:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4200
           ANGULAR_APP_DIR: ${{ github.workspace }}
         run: pnpm test:e2e
+      - name: Accessibility vs Next.js (report-only)
+        continue-on-error: true
+        working-directory: next-ui
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:4200
+          ANGULAR_APP_DIR: ${{ github.workspace }}
+        run: pnpm test:e2e:a11y

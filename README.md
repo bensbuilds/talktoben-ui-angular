@@ -22,7 +22,7 @@ Keep chat behavior aligned with the Next.js client: Worth asking bullets become 
 
 ## Shared browser tests
 
-The suite lives in `talktoben.ai`. It covers visitor flows and appearance parity: region boxes, portrait alignment, the More menu type and scrollbar, the message-field outline, the tab icon, and the typing caret. Start this app with `pnpm start:e2e`, then from that repo:
+The suite lives in `talktoben.ai`. It covers visitor flows and appearance parity: region boxes, portrait alignment, the More menu type and scrollbar, the message-field outline, the tab icon, and the typing caret. Layout/appearance pixel gates allow a **4px** tolerance. Axe WCAG scans run as **report-only** in CI. Start this app with `pnpm start:e2e`, then from that repo:
 
 ```powershell
 $env:PLAYWRIGHT_BASE_URL="http://127.0.0.1:4200"
