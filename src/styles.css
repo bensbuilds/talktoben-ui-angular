@@ -1344,9 +1344,13 @@ html.light .error {
   margin: 0;
 }
 
-.hood-intro p + p,
-.hood-extras > div + div {
+.hood-intro p + p {
+  /* Match Next How-section `space-y-3`. */
   margin-top: 0.75rem;
+}
+
+.hood-extras > div + div {
+  margin-top: 1.25rem;
 }
 
 .hood-extras .hood-subheading + p {
