@@ -1335,6 +1335,10 @@ html.light .error {
   line-height: 1.5rem;
 }
 
+.hood-intro > p + .hood-heading {
+  margin-top: 1.25rem;
+}
+
 .hood-intro p,
 .hood-extras > div > p {
   margin: 0;
@@ -1342,7 +1346,7 @@ html.light .error {
 
 .hood-intro p + p,
 .hood-extras > div + div {
-  margin-top: 1.25rem;
+  margin-top: 0.75rem;
 }
 
 .hood-extras .hood-subheading + p {
@@ -1371,7 +1375,7 @@ html.light .error {
   margin: 2rem 0 0;
 }
 
-/* Section titles: Architecture, Technology Overview, How I Build, Extras, Explore the Source */
+/* Section titles: Why I built / How TalkToBen works, Architecture, … */
 .hood-heading {
   margin: 0;
   color: var(--foreground);
