@@ -1782,6 +1782,11 @@ html.light .error {
       padding-bottom: 0.25rem;
     }
 
+    .hood-extras > div + div {
+      /* Phone line boxes land 3px past Next's `space-y-5` gap. */
+      margin-top: calc(1.25rem - 3px);
+    }
+
     .hood-dep-labels-mobile {
     gap: 0.375rem;
     padding-top: 0.5rem;
