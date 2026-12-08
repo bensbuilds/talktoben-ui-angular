@@ -1,5 +1,5 @@
 /**
- * Live APIs. `?lang=python` calls the Python origin.
+ * Live APIs. `?backend=python` calls the Python origin.
  * Both APIs must allow https://angular.talktoben.ai in CORS.
  */
 export const environment = {

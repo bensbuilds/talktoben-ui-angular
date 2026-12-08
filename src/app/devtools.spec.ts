@@ -106,10 +106,13 @@ describe('devtools navigation', () => {
     expect(hrefWithUpdates(page, { for: null })).toBe('/embed#chat');
   });
 
-  it('drops lang for Go and sets it for Python', () => {
+  it('selects backend and drops a leftover lang parameter', () => {
     expect(
       hrefForBackend('https://angular.talktoben.ai/embed?for=keep&lang=python#chat', 'go'),
     ).toBe('/embed?for=keep#chat');
+    expect(
+      hrefForBackend('https://angular.talktoben.ai/embed?for=keep&lang=python#chat', 'python'),
+    ).toBe('/embed?for=keep&backend=python#chat');
     expect(hrefForBackend(page, 'python')).toBe('/embed?for=keep&backend=python#chat');
   });
 
@@ -189,12 +192,18 @@ describe('devtoolsSnapshot', () => {
   });
 
   it('stays on Go when Python is not configured', () => {
-    const snapshot = devtoolsSnapshot('angular.talktoben.ai', '?lang=python', {
+    const snapshot = devtoolsSnapshot('angular.talktoben.ai', '?backend=python', {
       go: origins.go,
       python: '',
     });
     expect(snapshot.apiBackend).toBe('go');
     expect(snapshot.pythonConfigured).toBe(false);
+    expect(snapshot.apiBase).toBe(origins.go);
+  });
+
+  it('ignores a leftover lang parameter', () => {
+    const snapshot = devtoolsSnapshot('angular.talktoben.ai', '?lang=python', origins);
+    expect(snapshot.apiBackend).toBe('go');
     expect(snapshot.apiBase).toBe(origins.go);
   });
 

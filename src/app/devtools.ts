@@ -255,7 +255,8 @@ export function openDevtoolsPanel(): void {
 
 /**
  * Path that selects `backend` on this host.
- * Go is the default, so that choice drops the parameter. The older `lang` key is removed.
+ * Go is the default, so that choice drops the parameter. A leftover `lang`
+ * parameter is removed so a copied URL does not look like an API choice.
  */
 export function hrefForBackend(href: string, backend: ApiBackend): string {
   return hrefWithUpdates(href, { backend: backend === 'go' ? null : backend, lang: null });
@@ -265,6 +266,7 @@ export function hrefForBackend(href: string, backend: ApiBackend): string {
  * Absolute URL for the chosen UI twin, keeping path, query, and hash.
  * Adds `?devtools=1` so the panel opens after a cross-origin jump
  * (sessionStorage does not follow the visitor to the other host).
+ * Drops a leftover `lang` parameter; only `backend` selects the API.
  */
 export function hrefForFrontend(href: string, frontend: UiFrontend): string {
   const current = new URL(href);
