@@ -1355,7 +1355,27 @@ html.light .error {
   margin: 2rem 0 0;
 }
 
-.hood-figure figcaption,
+/* Section titles: Architecture, Technology Overview, How I Build, Extras, Explore the Source */
+.hood-heading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hood-figure > .hood-heading {
+  margin-bottom: 0.75rem;
+}
+
+/* Category / practice titles (Frontend, Learning by building, …) */
+.hood-subheading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Diagram lane chrome — not a section heading */
 .hood-lane-label {
   margin: 0 0 0.75rem;
   color: var(--muted-foreground);
@@ -1713,13 +1733,6 @@ html.light .error {
   max-width: 48rem;
 }
 
-.hood-section h3 {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
 .hood-section > p {
   margin-top: 0.5rem;
 }
@@ -1741,14 +1754,6 @@ html.light .error {
 /* Match Next Explore the Source `gap-2` between repo cards. */
 .hood-source-grid {
   gap: 0.5rem;
-}
-
-.hood-tech-title,
-.hood-practices h4 {
-  margin: 0;
-  color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 500;
 }
 
 .hood-tech-list {
