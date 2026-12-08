@@ -407,19 +407,22 @@
 
     <div class="hood-section hood-section-narrow">
       <h3 class="hood-heading">Extras</h3>
-      <p class="hood-subheading">Dev tools</p>
       <div class="hood-extras">
-        <p>
-          There's a hidden developer panel for switching backends, testing audience-specific
-          experiences, and inspecting API behavior. Press
-          <span class="hood-mono">Ctrl+Alt+D</span> (Mac:
-          <span class="hood-mono">Control+Option+D</span>) or
-          <button type="button" class="hood-text-button" (click)="openDeveloperTools()">
-            click here
-          </button>
-          to take a look.
-        </p>
         <div>
+          <p class="hood-subheading">Dev tools</p>
+          <p>
+            There's a hidden developer panel for switching backends, testing audience-specific
+            experiences, and inspecting API behavior. Press
+            <span class="hood-mono">Ctrl+Alt+D</span> (Mac:
+            <span class="hood-mono">Control+Option+D</span>) or
+            <button type="button" class="hood-text-button" (click)="openDeveloperTools()">
+              click here
+            </button>
+            to take a look.
+          </p>
+        </div>
+        <div>
+          <p class="hood-subheading">talktoben.ai embed</p>
           <p>
             The
             <a class="hood-inline-link hood-mono" href="/embed">/embed</a>
@@ -427,18 +430,12 @@
             as my resume site,
             <a class="hood-inline-link" [href]="whoisbenHref">whoisben.dev</a>.
           </p>
-          <p>Because apparently one website wasn't enough.</p>
         </div>
       </div>
     </div>
 
     <div class="hood-section">
       <h3 class="hood-heading">Explore the Source</h3>
-      <p>
-        Five public repositories, two frontends, two backends, and one shared contract. Feel free to
-        explore the architecture, compare implementations, or find out how many times I've changed
-        my mind.
-      </p>
       <ul class="hood-source-grid">
         @for (entry of sourceRepos; track entry.repo.name) {
           <li>
