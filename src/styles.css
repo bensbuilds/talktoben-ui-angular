@@ -1430,6 +1430,11 @@ html.light .error {
   text-transform: uppercase;
 }
 
+.hood-card-badge-switch {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
 .hood-card-heading {
   display: flex;
   align-items: flex-start;
