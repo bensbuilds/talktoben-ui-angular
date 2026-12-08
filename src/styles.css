@@ -922,7 +922,8 @@ aside {
 }
 
 .portrait-frame {
-  width: 88%;
+  /* The phone column is the full page, so the circle takes a smaller share than the desktop rail. */
+  width: 72%;
   margin: 0 auto 0.625rem;
   overflow: hidden;
   background: var(--muted);
@@ -1241,7 +1242,7 @@ html.dark .resume-file a:focus-visible {
 }
 
 .skeleton.portrait {
-  width: 88%;
+  width: 72%;
   margin: 0 auto;
   aspect-ratio: 1;
   border-radius: 9999px;
@@ -2347,7 +2348,8 @@ html.light .error {
     clip: rect(0, 0, 0, 0);
   }
 
-  .portrait-frame {
+  .portrait-frame,
+  .skeleton.portrait {
     width: 88%;
   }
 }
