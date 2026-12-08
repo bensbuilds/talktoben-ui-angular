@@ -1343,13 +1343,6 @@ html.light .error {
   margin-top: 0.5rem;
 }
 
-.hood-kicker {
-  color: var(--foreground);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.5rem;
-}
-
 .hood-figure {
   max-width: 48rem;
   margin: 2rem 0 0;
