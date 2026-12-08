@@ -1,14 +1,17 @@
 name: CI
 
+# PRs are the source of truth for branch status. Push CI on main only so
+# feature-branch push runs do not leave stale red checks beside a green PR run.
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
