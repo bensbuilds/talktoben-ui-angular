@@ -1331,6 +1331,8 @@ html.light .error {
 
 .hood-intro > .hood-heading {
   margin-bottom: 0.75rem;
+  /* Match Next `text-base` (1.5rem); hood-intro inherits 1.75rem body leading. */
+  line-height: 1.5rem;
 }
 
 .hood-intro p,
