@@ -15,6 +15,23 @@
         personal playground for exploring new technologies, experimenting with architecture, and
         figuring out how AI fits into modern software engineering.
       </p>
+      <p>
+        TalkToBen streams answers about my experience from a private curated knowledge store — not a
+        live conversation with me. It's one product with multiple implementations: either frontend
+        (Next.js or Angular) can talk to either backend (Go or Python) over the same OpenAPI
+        contract. The browser keeps the full session transcript and posts each turn straight to the
+        API over Server-Sent Events (no Next.js chat proxy); credentials stay server-side.
+      </p>
+      <p>
+        Approved Markdown and profile JSON load from S3 into the API's memory and reload when the
+        content sync publishes a new revision (usually within about a minute), so edits go live
+        without a redeploy. Each turn builds the system prompt from those notes — prompt grounding,
+        not RAG. The API appends only the latest question to a JSONL log and does not keep a
+        transcript database. Optional <span class="hood-mono">?for=</span> audience overlays tailor
+        the chat for a company or role by re-ranking approved facts only. If a topic is not covered,
+        the assistant says so instead of inventing details, and you can send that question to the
+        real Ben with Ask Ben.
+      </p>
     </div>
 
     <figure class="hood-figure" aria-label="TalkToBen architecture">
@@ -357,6 +374,10 @@
 
     <div class="hood-section" data-region="hood-tech">
       <h3 class="hood-heading">Technology Overview</h3>
+      <p class="hood-tech-hint">
+        <span class="hood-tech-hint-hover">Hover over a label for how TalkToBen uses it.</span>
+        <span class="hood-tech-hint-tap">Tap a label for how TalkToBen uses it.</span>
+      </p>
       <div class="hood-tech-grid">
         @for (group of techGroups; track group.title) {
           <div>
