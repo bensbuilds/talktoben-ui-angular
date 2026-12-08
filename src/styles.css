@@ -1336,7 +1336,8 @@ html.light .error {
 }
 
 .hood-intro > p + .hood-heading {
-  margin-top: 1.25rem;
+  /* Desktop line boxes land 3px past Next's `mt-5` before How TalkToBen works. */
+  margin-top: calc(1.25rem - 3px);
 }
 
 .hood-intro p,
