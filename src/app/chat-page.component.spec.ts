@@ -48,6 +48,13 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+/** Fake timers hold fetch and stream reads until time advances. Step zero-delay timers until `ready`. */
+async function flushFakeTimers(ready: () => boolean): Promise<void> {
+  for (let attempt = 0; attempt < 40 && !ready(); attempt += 1) {
+    await vi.advanceTimersByTimeAsync(0);
+  }
+}
+
 describe('ChatPage', () => {
   let fixture: ComponentFixture<ChatPage>;
 
@@ -373,7 +380,8 @@ describe('ChatPage', () => {
   });
 
   it('types project cards and follow-up prompts, and keeps a partial reply', async () => {
-    vi.useFakeTimers();
+    // Real time still moves, so an awaited stream read is not stuck behind a faked timer.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.stubGlobal('ResizeObserver', ResizeObserverStub);
     vi.stubGlobal(
       'fetch',
@@ -406,9 +414,7 @@ describe('ChatPage', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(ChatPage);
     fixture.detectChanges();
-    for (let i = 0; i < 8; i += 1) {
-      await Promise.resolve();
-    }
+    await flushFakeTimers(() => fixture.componentInstance.profile() != null);
     const page = fixture.componentInstance;
     expect(page.profile()).toBeTruthy();
     const at = new Date('2026-12-08T20:26:00');
@@ -457,9 +463,7 @@ describe('ChatPage', () => {
       page.sendToBen(assistant.id);
       expect(page.askBenLabel(assistant.id)).toBe('Sending…');
       release(json({ id: 'q1', message: 'Sent' }));
-      for (let i = 0; i < 8; i += 1) {
-        await Promise.resolve();
-      }
+      await flushFakeTimers(() => page.askBenStatus(assistant.id) === 'sent');
       expect(page.askBenStatus(assistant.id)).toBe('sent');
     }
   });
