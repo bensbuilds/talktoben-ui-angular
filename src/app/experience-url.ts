@@ -1,8 +1,8 @@
 // Build whoisben.dev links that carry theme, audience, and backend.
 
+import { apiBackendFromSearch, type ApiBackend } from './api-backend';
 import { normalizeAudienceId } from './profile';
-import type { ApiBackend } from './api-backend';
-import type { Theme } from './theme';
+import { themeFromSearch, type Theme } from './theme';
 
 /** Frontend name whoisben.dev accepts in `?frontend=`. */
 export type ExperienceFrontend = 'next' | 'angular';
@@ -66,4 +66,27 @@ export function withExperienceParams(baseUrl: string, experience: ExperiencePara
   // whoisben defaults to Next.js; still set the name so the round trip is explicit.
   url.searchParams.set('frontend', experience.frontend);
   return url.toString();
+}
+
+/**
+ * `/embed` path that keeps the query keys that route reads: `for`, `backend=python`, and `theme`.
+ * Audience ids are normalized. Go is the default backend, so `backend=go` is omitted.
+ * Keys the embed ignores (`devtools`, `frontend`, and anything else) are left off.
+ */
+export function embedPath(search: string): string {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const kept = new URLSearchParams();
+  const audience = normalizeAudienceId(params.get('for'));
+  if (audience) {
+    kept.set('for', audience);
+  }
+  if (apiBackendFromSearch(search) === 'python') {
+    kept.set('backend', 'python');
+  }
+  const theme = themeFromSearch(search);
+  if (theme) {
+    kept.set('theme', theme);
+  }
+  const query = kept.toString();
+  return query ? `/embed?${query}` : '/embed';
 }

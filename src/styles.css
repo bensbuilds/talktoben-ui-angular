@@ -1649,6 +1649,7 @@ html.light .error {
 .hood-inline-link.hood-mono {
   color: var(--brand);
   font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .hood-text-button {
