@@ -27,8 +27,8 @@ export function themeFromSearch(search: string): Theme | null {
  */
 export function themeFromStorage(storage?: Pick<Storage, 'getItem'> | null): Theme {
   try {
-    const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
-    return store?.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+    const store = storage ?? localStorage;
+    return store.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
   } catch {
     return 'dark';
   }
@@ -51,11 +51,8 @@ export function clearThemeSearchParam(
   loc?: Pick<Location, 'pathname' | 'search' | 'hash'> | null,
   historyApi?: Pick<History, 'replaceState'> | null,
 ): void {
-  const locationRef = loc ?? (typeof window !== 'undefined' ? window.location : null);
-  const historyRef = historyApi ?? (typeof window !== 'undefined' ? window.history : null);
-  if (!locationRef || !historyRef) {
-    return;
-  }
+  const locationRef = loc ?? window.location;
+  const historyRef = historyApi ?? window.history;
   const params = new URLSearchParams(
     locationRef.search.startsWith('?') ? locationRef.search.slice(1) : locationRef.search,
   );
@@ -84,14 +81,12 @@ export function applyThemeClass(theme: Theme, root: Element = document.documentE
  */
 export function persistTheme(theme: Theme, storage?: Pick<Storage, 'setItem'> | null): void {
   try {
-    const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
-    store?.setItem(THEME_STORAGE_KEY, theme);
+    const store = storage ?? localStorage;
+    store.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     /* private mode */
   }
-  if (typeof document !== 'undefined') {
-    applyThemeClass(theme);
-  }
+  applyThemeClass(theme);
 }
 
 /**

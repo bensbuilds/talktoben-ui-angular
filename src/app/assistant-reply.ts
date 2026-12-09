@@ -49,7 +49,7 @@ export function prepareAssistantMarkdown(text: string): string {
   );
   return linked.replace(
     new RegExp(`${MASK_START}(\\d+)${MASK_END}`, 'g'),
-    (_match, index: string) => blocks[Number(index)] ?? _match,
+    (_match, index: string) => blocks[Number(index)],
   );
 }
 
@@ -95,11 +95,11 @@ export function parseAssistantReply(text: string): ReplyBlock[] {
   const blocks: ReplyBlock[] = [];
   let last = 0;
   for (const match of prepared.matchAll(FENCE)) {
-    const index = match.index ?? 0;
+    const index = match.index as number;
     if (index > last) {
       blocks.push(...parseTextBlocks(prepared.slice(last, index)));
     }
-    const body = (match[2] ?? match[4] ?? '').replace(/\n$/, '');
+    const body = (match[2] ?? (match[4] as string)).replace(/\n$/, '');
     blocks.push({ kind: 'code', text: body });
     last = index + match[0].length;
   }
@@ -118,7 +118,7 @@ export function linkifyUserText(text: string): InlinePart[] {
   let lastIndex = 0;
   for (const match of text.matchAll(USER_LINKABLE)) {
     const raw = match[0];
-    const index = match.index ?? 0;
+    const index = match.index as number;
     if (index > lastIndex) {
       parts.push({ kind: 'text', text: text.slice(lastIndex, index) });
     }
@@ -213,18 +213,18 @@ function inlineParts(source: string): InlinePart[] {
   const parts: InlinePart[] = [];
   let last = 0;
   for (const match of source.matchAll(INLINE_TOKEN)) {
-    const index = match.index ?? 0;
+    const index = match.index as number;
     if (index > last) {
       parts.push({ kind: 'text', text: source.slice(last, index) });
     }
     const full = match[0];
     if (full.startsWith('`')) {
-      parts.push({ kind: 'code', text: match[1] ?? '' });
+      parts.push({ kind: 'code', text: match[1] as string });
     } else if (full.startsWith('[')) {
       LINK.lastIndex = 0;
       const linkMatch = LINK.exec(full);
-      const rawLabel = linkMatch?.[1] ?? '';
-      const href = linkMatch?.[2] ?? '';
+      const rawLabel = linkMatch?.[1] as string;
+      const href = linkMatch?.[2] as string;
       if (!isSafeHref(href)) {
         parts.push({ kind: 'text', text: full });
       } else {
@@ -237,7 +237,7 @@ function inlineParts(source: string): InlinePart[] {
       }
     } else {
       // Match Next unwrapDisallowed for strong/em: keep the words, drop the markers.
-      const unwrapped = match[2] ?? match[3] ?? match[4] ?? match[5] ?? '';
+      const unwrapped = (match[2] ?? match[3] ?? match[4] ?? match[5]) as string;
       parts.push({ kind: 'text', text: unwrapped });
     }
     last = index + full.length;

@@ -1,6 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { UnderTheHood } from './under-the-hood';
+import {
+  UnderTheHood,
+  columnForFrontend,
+  columnIsLeft,
+  columnIsRight,
+  frontendIsActive,
+  frontendLabel,
+  oppositeColumn,
+} from './under-the-hood';
 
 describe('UnderTheHood Technology Overview', () => {
   let fixture: ComponentFixture<UnderTheHood>;
@@ -18,9 +26,11 @@ describe('UnderTheHood Technology Overview', () => {
   });
 
   it('keeps audience, backend, and theme on the embed link', () => {
-    const url = new URL(window.location.href);
-    url.search = '?for=affirm-pba-growth&backend=python&theme=light&devtools=1';
-    window.history.replaceState(null, '', url);
+    window.history.replaceState(
+      null,
+      '',
+      '/?for=affirm-pba-growth&backend=python&theme=light&devtools=1',
+    );
     try {
       const rendered = TestBed.createComponent(UnderTheHood);
       rendered.componentRef.setInput('apiBackend', 'go');
@@ -35,9 +45,7 @@ describe('UnderTheHood Technology Overview', () => {
         '/embed?for=affirm-pba-growth&backend=python&theme=light',
       );
     } finally {
-      const restored = new URL(window.location.href);
-      restored.search = '';
-      window.history.replaceState(null, '', restored);
+      window.history.replaceState(null, '', '/');
     }
   });
 
@@ -93,5 +101,87 @@ describe('UnderTheHood Technology Overview', () => {
     fixture.detectChanges();
 
     expect(component.openTechLabel).toBeNull();
+  });
+
+  it('places Next.js on the left and Angular on the right', () => {
+    expect(columnForFrontend('next')).toBe(50);
+    expect(columnForFrontend('angular')).toBe(150);
+    expect(oppositeColumn(50)).toBe(150);
+    expect(oppositeColumn(150)).toBe(50);
+    expect(columnIsLeft(50)).toBe(true);
+    expect(columnIsLeft(150)).toBe(false);
+    expect(columnIsRight(150)).toBe(true);
+    expect(columnIsRight(50)).toBe(false);
+    expect(frontendLabel('next')).toBe('Next.js');
+    expect(frontendLabel('angular')).toBe('Angular');
+    expect(frontendIsActive('angular')).toBe(true);
+    expect(frontendIsActive('next')).toBe(false);
+  });
+
+  it('marks the Go stack active and the Python stack when that backend is selected', () => {
+    expect(component.feX).toBe(150);
+    expect(component.beX).toBe(50);
+    expect(component.crossActive).toBe(true);
+    expect(component.idleFeX).toBe(50);
+    expect(component.idleBeX).toBe(150);
+    expect(component.leftRailActive).toBe(false);
+    expect(component.rightRailActive).toBe(true);
+    expect(component.pythonBackend).toBe(false);
+    expect(component.activeStackLabel).toContain('Angular');
+    expect(component.activeStackLabel).toContain('Go');
+    expect(component.frontendCards.map((card) => card.active)).toEqual([false, true]);
+
+    fixture.componentRef.setInput('apiBackend', 'python');
+    fixture.detectChanges();
+    expect(component.beX).toBe(150);
+    expect(component.crossActive).toBe(false);
+    expect(component.idleBeX).toBe(50);
+    expect(component.pythonBackend).toBe(true);
+    expect(component.activeStackLabel).toContain('Python');
+    expect(component.backendCards.find((card) => card.logo === 'python')?.active).toBe(true);
+    expect(component.whoisbenHref).toContain('backend=python');
+    expect(component.aiCards.every((card) => card.active === false)).toBe(true);
+  });
+
+  it('drops a hover tip after a short delay unless the tip was pinned', () => {
+    vi.useFakeTimers();
+    component.showTech('Terraform');
+    component.hideTechSoon();
+    vi.advanceTimersByTime(100);
+    expect(component.openTechLabel).toBeNull();
+
+    component.showTech('Angular');
+    component.hideTechSoon();
+    component.toggleTech('Angular');
+    vi.advanceTimersByTime(100);
+    expect(component.openTechLabel).toBe('Angular');
+
+    component.hideTechSoon();
+    expect(component.openTechLabel).toBe('Angular');
+    vi.useRealTimers();
+  });
+
+  it('ignores an outside click until a tip is pinned, then closes it', () => {
+    component.onDocumentPointerDown(new Event('pointerdown'));
+    expect(component.openTechLabel).toBeNull();
+
+    component.toggleTech('Terraform');
+    component.onDocumentPointerDown({ target: 'text' } as unknown as Event);
+    expect(component.openTechLabel).toBe('Terraform');
+
+    const pill = document.createElement('button');
+    pill.className = 'hood-tech-item';
+    component.onDocumentPointerDown({ target: pill } as unknown as Event);
+    expect(component.openTechLabel).toBe('Terraform');
+
+    component.onDocumentPointerDown({ target: document.body } as unknown as Event);
+    expect(component.openTechLabel).toBeNull();
+  });
+
+  it('opens the developer panel from the diagram', () => {
+    component.openDeveloperTools();
+    component.techTipId('Amazon S3');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
   });
 });

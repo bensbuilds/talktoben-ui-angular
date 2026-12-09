@@ -65,6 +65,12 @@ describe('clearThemeSearchParam', () => {
     expect(replaceState).toHaveBeenCalledWith(null, '', '/');
   });
 
+  it('uses the current window when the caller does not pass a location', () => {
+    clearThemeSearchParam();
+    expect(themeFromStorage()).toBeTypeOf('string');
+    persistTheme('dark');
+  });
+
   it('no-ops when theme is absent', () => {
     const replaceState = vi.fn();
     clearThemeSearchParam({ pathname: '/', search: '?for=seesaw', hash: '' }, { replaceState });

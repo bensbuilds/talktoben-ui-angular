@@ -108,7 +108,8 @@ export async function readChatStream(
     }
     buffer += decoder.decode(value, { stream: true });
     const parts = buffer.split('\n\n');
-    buffer = parts.pop() ?? '';
+    // split always yields at least the unfinished tail.
+    buffer = parts.pop() as string;
     for (const part of parts) {
       const event = parseSseBlock(part);
       if (!event) {

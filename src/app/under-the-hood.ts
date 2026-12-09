@@ -58,8 +58,37 @@ const API_REPOS: Record<ApiBackend, GithubRepo> = {
   python: githubRepo('talktoben-api-python'),
 };
 
-function frontendLabel(frontend: 'next' | 'angular'): string {
+/**
+ * Horizontal column for a frontend box.
+ * Next.js sits on the left; Angular sits on the right.
+ */
+export function columnForFrontend(frontend: 'next' | 'angular'): number {
+  return frontend === 'next' ? COL.left : COL.right;
+}
+
+/** The column opposite `column`, so an idle box sits across from the active one. */
+export function oppositeColumn(column: number): number {
+  return column === COL.left ? COL.right : COL.left;
+}
+
+/** True when `column` is the left diagram column. */
+export function columnIsLeft(column: number): boolean {
+  return column === COL.left;
+}
+
+/** True when `column` is the right diagram column. */
+export function columnIsRight(column: number): boolean {
+  return column === COL.right;
+}
+
+/** Display name for a frontend box in the diagram. */
+export function frontendLabel(frontend: 'next' | 'angular'): string {
   return frontend === 'next' ? 'Next.js' : 'Angular';
+}
+
+/** Whether this Angular build is showing `frontend` as the active twin. */
+export function frontendIsActive(frontend: 'next' | 'angular'): boolean {
+  return frontend === ACTIVE_FRONTEND;
 }
 
 function backendLabel(backend: ApiBackend): string {
@@ -235,7 +264,7 @@ export class UnderTheHood {
   }
 
   get feX(): number {
-    return ACTIVE_FRONTEND === 'next' ? COL.left : COL.right;
+    return columnForFrontend(ACTIVE_FRONTEND);
   }
 
   get beX(): number {
@@ -247,19 +276,19 @@ export class UnderTheHood {
   }
 
   get idleFeX(): number {
-    return this.feX === COL.left ? COL.right : COL.left;
+    return oppositeColumn(this.feX);
   }
 
   get idleBeX(): number {
-    return this.beX === COL.left ? COL.right : COL.left;
+    return oppositeColumn(this.beX);
   }
 
   get leftRailActive(): boolean {
-    return this.feX === COL.left;
+    return columnIsLeft(this.feX);
   }
 
   get rightRailActive(): boolean {
-    return this.feX === COL.right;
+    return columnIsRight(this.feX);
   }
 
   get activeStackLabel(): string {
@@ -274,7 +303,7 @@ export class UnderTheHood {
         title: 'Next.js',
         subtitle: 'React 19 · TypeScript',
         logo: 'next',
-        active: ACTIVE_FRONTEND === 'next',
+        active: frontendIsActive('next'),
         href: hrefForNextTwin(pageHrefForBackend),
         switchLabel: 'Open Next.js frontend',
         repo: UI_REPO,
@@ -284,7 +313,7 @@ export class UnderTheHood {
         title: 'Angular',
         subtitle: 'TypeScript',
         logo: 'angular',
-        active: ACTIVE_FRONTEND === 'angular',
+        active: frontendIsActive('angular'),
         href: hrefWithHashAndUpdates(pageHref, HOOD_HASH),
         switchLabel: 'Stay on Angular frontend',
         repo: ANGULAR_REPO,
@@ -374,11 +403,7 @@ export class UnderTheHood {
     }
     this.clearTechCloseTimer();
     this.techCloseTimer = setTimeout(() => {
-      // Re-check sticky in case a click made the tip sticky during the delay.
-      if (this.stickyTech) {
-        this.techCloseTimer = null;
-        return;
-      }
+      // A click pins the tip and clears this timer, so a firing timer is still a hover.
       this.openTechLabel = null;
       this.techCloseTimer = null;
     }, 100);
