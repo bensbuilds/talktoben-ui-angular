@@ -922,7 +922,9 @@ aside {
 }
 
 .portrait-frame {
+  /* portrait.jpg is 400×400. A wider frame only enlarges the bitmap. */
   width: 88%;
+  max-width: 400px;
   margin: 0 auto 0.625rem;
   overflow: hidden;
   background: var(--muted);
@@ -1242,6 +1244,7 @@ html.dark .resume-file a:focus-visible {
 
 .skeleton.portrait {
   width: 88%;
+  max-width: 400px;
   margin: 0 auto;
   aspect-ratio: 1;
   border-radius: 9999px;
