@@ -10,4 +10,5 @@ import { DevtoolsPanel } from './devtools-panel';
   selector: 'app-root',
   templateUrl: './app.html',
 })
+/* v8 ignore next -- @preserve Empty root class; v8 reports a phantom branch on the declaration. */
 export class App {}

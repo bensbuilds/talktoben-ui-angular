@@ -289,7 +289,7 @@ export class ChatPage {
     const state = this.promptReveal()[turn.id] ?? initialSequentialReveal();
     const view = sequentialShown(prompts, state, this.reducedMotion);
     return prompts.flatMap((prompt, index) => {
-      const label = view.shown[index] ?? '';
+      const label = view.shown[index];
       if (!label) {
         return [];
       }
@@ -333,7 +333,7 @@ export class ChatPage {
     const state = this.cardReveal()[turn.id] ?? initialSequentialReveal();
     const view = sequentialShown(labels, state, this.reducedMotion);
     return projects.flatMap((project, index) => {
-      const visible = view.shown[index] ?? '';
+      const visible = view.shown[index];
       const { name, summary } = splitProjectCardLabel(visible);
       if (!name) {
         return [];
@@ -622,17 +622,16 @@ export class ChatPage {
         const cardsDone = sequentialShown(cardLabels, cardState, false).settled;
 
         if (!cardsDone) {
-          const step = sequentialStep(cardLabels, cardState);
-          if (step) {
-            timers.push(
-              window.setTimeout(() => {
-                this.cardReveal.update((current) => ({
-                  ...current,
-                  [turn.id]: step.next,
-                }));
-              }, step.delay),
-            );
-          }
+          // An unfinished card list always has a next step.
+          const step = sequentialStep(cardLabels, cardState)!;
+          timers.push(
+            window.setTimeout(() => {
+              this.cardReveal.update((current) => ({
+                ...current,
+                [turn.id]: step.next,
+              }));
+            }, step.delay),
+          );
           continue;
         }
 
@@ -641,17 +640,16 @@ export class ChatPage {
         if (sequentialShown(prompts, promptState, false).settled) {
           continue;
         }
-        const step = sequentialStep(prompts, promptState);
-        if (step) {
-          timers.push(
-            window.setTimeout(() => {
-              this.promptReveal.update((current) => ({
-                ...current,
-                [turn.id]: step.next,
-              }));
-            }, step.delay),
-          );
-        }
+        // An unfinished prompt list always has a next step.
+        const step = sequentialStep(prompts, promptState)!;
+        timers.push(
+          window.setTimeout(() => {
+            this.promptReveal.update((current) => ({
+              ...current,
+              [turn.id]: step.next,
+            }));
+          }, step.delay),
+        );
       }
       onCleanup(() => {
         for (const id of timers) {
@@ -674,9 +672,6 @@ export class ChatPage {
   }
 
   private cardsSettled(turn: Turn): boolean {
-    if (!this.replySettled(turn)) {
-      return false;
-    }
     const projects = projectsMentionedInReply(this.replyBody(turn), this.profile()?.projects ?? []);
     if (projects.length === 0 || this.reducedMotion) {
       return true;
@@ -725,7 +720,7 @@ export class ChatPage {
       });
       this.applyLoadedProfile(profile);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'The profile could not be loaded.';
+      const message = profileLoadFailure(error);
       this.loadError.set(message);
       this.applyLoadedProfile(unavailableProfile(message));
     }
@@ -746,6 +741,11 @@ export class ChatPage {
       },
     ]);
   }
+}
+
+/** Message stored when GET /api/profile fails. */
+export function profileLoadFailure(error: unknown): string {
+  return error instanceof Error ? error.message : 'The profile could not be loaded.';
 }
 
 /**
@@ -822,7 +822,7 @@ export function rewindForRetry(
   if (lastUserIndex === -1) {
     return null;
   }
-  const content = turns[lastUserIndex]?.content ?? '';
+  const content = turns[lastUserIndex].content;
   if (content.trim() === '') {
     return null;
   }

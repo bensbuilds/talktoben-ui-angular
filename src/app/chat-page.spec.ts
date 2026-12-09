@@ -1,8 +1,9 @@
-import type { Profile } from './profile';
+import { openingMessageFallback, type Profile } from './profile';
 import { embedOpeningMessage } from './chat-stream';
 import {
   assistantTranscriptText,
   contactChips,
+  profileLoadFailure,
   openingMessageFor,
   resumeChips,
   rewindForRetry,
@@ -57,9 +58,10 @@ describe('withoutFailedAssistant', () => {
 
   it('keeps a partial reply and marks it finished', () => {
     const turns = [
+      { ...opening, id: 'user', role: 'user' as const, content: 'Hi', localOnly: false },
       { ...opening, id: 'assistant', content: 'So far', localOnly: false, pending: true },
     ];
-    expect(withoutFailedAssistant(turns, 'assistant')[0]).toMatchObject({
+    expect(withoutFailedAssistant(turns, 'assistant')[1]).toMatchObject({
       content: 'So far',
       pending: false,
     });
@@ -113,6 +115,22 @@ describe('contactChips', () => {
   it('returns nothing before the profile loads', () => {
     expect(contactChips(null)).toEqual([]);
   });
+
+  it('uses placeholder labels when every contact link is blank', () => {
+    const chips = contactChips({
+      ...profile,
+      links: { email: ' ', linkedin: '', github: '', phone: '', website: '' },
+    });
+    expect(chips.find((chip) => chip.tone === 'email')?.enabled).toBe(false);
+    expect(chips.find((chip) => chip.tone === 'phone')?.label).toBe('Phone');
+    expect(chips.find((chip) => chip.tone === 'website')).toMatchObject({
+      label: 'whoisben.dev',
+      href: '',
+      enabled: false,
+    });
+    expect(chips.find((chip) => chip.tone === 'linkedin')?.label).toBe('LinkedIn');
+    expect(chips.find((chip) => chip.tone === 'github')?.label).toBe('GitHub');
+  });
 });
 
 describe('resumeChips', () => {
@@ -133,6 +151,16 @@ describe('rewindForRetry', () => {
 
   it('does nothing when the visitor has not asked yet', () => {
     expect(rewindForRetry([opening])).toBeNull();
+    expect(
+      rewindForRetry([{ ...opening, id: 'user', role: 'user', content: '  ', localOnly: false }]),
+    ).toBeNull();
+  });
+});
+
+describe('profileLoadFailure', () => {
+  it('uses an Error message and a fallback otherwise', () => {
+    expect(profileLoadFailure(new Error('down'))).toBe('down');
+    expect(profileLoadFailure('down')).toBe('The profile could not be loaded.');
   });
 });
 
@@ -163,6 +191,16 @@ describe('openingMessageFor', () => {
     expect(openingMessageFor({ openingMessage: 'Hello from the page.' }, false)).toBe(
       'Hello from the page.',
     );
+    expect(openingMessageFor({ openingMessage: '  ' }, false)).toBe(openingMessageFallback);
+    expect(
+      openingMessageFor(
+        {
+          openingMessage: '',
+          audience: { id: 'co', label: 'Hiring', company: 'Fixture' },
+        },
+        true,
+      ),
+    ).toBe(embedOpeningMessage);
   });
 });
 
@@ -175,6 +213,7 @@ describe('assistantTranscriptText', () => {
 
   it('keeps a reply that has no follow-up list', () => {
     expect(assistantTranscriptText('Just the answer.')).toBe('Just the answer.');
+    expect(assistantTranscriptText('Worth asking:\n• Why?')).toBe('Worth asking:\n• Why?');
   });
 });
 

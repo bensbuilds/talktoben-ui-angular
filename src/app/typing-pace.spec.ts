@@ -1,4 +1,4 @@
-import { typingDelay, typingStep } from './typing-pace';
+import { prefersReducedMotion, typingDelay, typingStep } from './typing-pace';
 
 describe('typingStep', () => {
   it('reveals two ordinary characters after 28ms', () => {
@@ -15,5 +15,25 @@ describe('typingStep', () => {
   it('stops at the end of the reply', () => {
     expect(typingStep('Hi', 1)).toEqual({ next: 2, delay: 28 });
     expect(typingStep('Hi', 2)).toBeNull();
+  });
+});
+
+describe('prefersReducedMotion', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('follows the browser media query', () => {
+    expect(prefersReducedMotion()).toBe(false);
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false })),
+    );
+    expect(prefersReducedMotion()).toBe(false);
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true })),
+    );
+    expect(prefersReducedMotion()).toBe(true);
   });
 });

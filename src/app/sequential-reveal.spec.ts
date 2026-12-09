@@ -24,6 +24,23 @@ describe('sequentialShown', () => {
     });
   });
 
+  it('settles immediately when there is nothing to type', () => {
+    expect(sequentialShown([], initialSequentialReveal(), false)).toEqual({
+      shown: [],
+      activeTyping: false,
+      settled: true,
+    });
+  });
+
+  it('treats a missing label as empty', () => {
+    const labels = Array<string>(1);
+    expect(sequentialShown(labels, { finished: 0, count: 0 }, false).shown).toEqual([undefined]);
+    expect(sequentialStep(labels, { finished: 0, count: 0 })).toEqual({
+      next: { finished: 1, count: 0 },
+      delay: 0,
+    });
+  });
+
   it('marks settled once every label has finished', () => {
     expect(sequentialShown(['One'], { finished: 1, count: 0 }, false)).toEqual({
       shown: ['One'],
