@@ -1,3 +1,5 @@
+// Type a sequence of labels one character at a time.
+
 import { typingStep } from './typing-pace';
 
 /** Progress through a list of labels typed one after another. */

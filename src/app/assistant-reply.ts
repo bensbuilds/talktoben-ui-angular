@@ -1,3 +1,5 @@
+// Parse assistant Markdown into blocks, project cards, and safe links.
+
 import type { ProfileProject } from './profile';
 
 /** A public site card from GET /api/profile. */
