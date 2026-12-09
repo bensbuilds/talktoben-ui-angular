@@ -1,3 +1,5 @@
+// Architecture section under the chat.
+
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, HostListener, Input } from '@angular/core';
 import type { ApiBackend } from './api-backend';

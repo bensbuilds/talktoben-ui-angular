@@ -38,6 +38,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Docs
+        run: pnpm docs:check
+
       - name: Test
         run: pnpm exec ng test --watch=false
 

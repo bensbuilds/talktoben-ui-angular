@@ -1,3 +1,5 @@
+// Delays between characters while a reply is typed out.
+
 const PUNCTUATION = /[.,!?;:]/;
 
 /** Milliseconds before the next typed step. Line breaks and punctuation wait longer. */

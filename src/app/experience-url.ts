@@ -1,3 +1,5 @@
+// Build whoisben.dev links that carry theme, audience, and backend.
+
 import { normalizeAudienceId } from './profile';
 import type { ApiBackend } from './api-backend';
 import type { Theme } from './theme';
