@@ -25,6 +25,30 @@ describe('UnderTheHood Technology Overview', () => {
     fixture.detectChanges();
   });
 
+  it('keeps audience, backend, and theme on the embed link', () => {
+    const url = new URL(window.location.href);
+    url.search = '?for=affirm-pba-growth&backend=python&theme=light&devtools=1';
+    window.history.replaceState(null, '', url);
+    try {
+      const rendered = TestBed.createComponent(UnderTheHood);
+      rendered.componentRef.setInput('apiBackend', 'go');
+      rendered.detectChanges();
+
+      const link = rendered.debugElement.query(By.css('a.hood-mono'));
+      const anchor = link.nativeElement as HTMLAnchorElement;
+      expect(anchor.getAttribute('href')).toBe(
+        '/embed?for=affirm-pba-growth&backend=python&theme=light',
+      );
+      expect(anchor.textContent?.trim()).toBe(
+        '/embed?for=affirm-pba-growth&backend=python&theme=light',
+      );
+    } finally {
+      const restored = new URL(window.location.href);
+      restored.search = '';
+      window.history.replaceState(null, '', restored);
+    }
+  });
+
   it('links the OpenAPI card to the API reference', () => {
     const link = fixture.debugElement.query(By.css('a[href="https://docs.talktoben.ai"]'));
     expect(link).toBeTruthy();

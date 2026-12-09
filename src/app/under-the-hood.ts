@@ -9,7 +9,7 @@ import {
   hrefWithHashAndUpdates,
   openDevtoolsPanel,
 } from './devtools';
-import { withExperienceParams } from './experience-url';
+import { embedPath, withExperienceParams } from './experience-url';
 import { normalizeAudienceId } from './profile';
 import type { Theme } from './theme';
 
@@ -377,6 +377,11 @@ export class UnderTheHood {
       backend: this.apiBackend,
       frontend: ACTIVE_FRONTEND,
     });
+  }
+
+  /** Embed route with the audience, backend, and theme query keys from this page. */
+  get embedHref(): string {
+    return embedPath(window.location.search);
   }
 
   openDeveloperTools(): void {
