@@ -44,347 +44,178 @@
       <figcaption class="hood-heading">Architecture</figcaption>
 
       <div class="hood-diagram" data-region="hood-diagram">
-        <div class="hood-lane" data-region="hood-lane-frontend">
-          <p class="hood-lane-label">Frontend Implementations</p>
-          <div class="hood-lane-grid">
-            @for (card of frontendCards; track card.title) {
-              <ng-container
-                *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
-              ></ng-container>
-            }
-          </div>
-        </div>
-
-        <div class="hood-spine">
-          <div class="hood-spine-mobile">
-            <p class="hood-active-stack">{{ activeStackLabel }}</p>
-            <p class="hood-protocol">HTTP · SSE</p>
-          </div>
-
-          <div class="hood-spine-desktop" aria-hidden="true">
-            <div class="hood-connector-wrap">
-              <svg
-                class="hood-connector-svg"
-                viewBox="0 0 200 32"
-                preserveAspectRatio="none"
-                fill="none"
-              >
-                <path
-                  class="hood-stroke-muted"
-                  [attr.d]="'M' + idleFeX + ' 2 V32'"
-                  fill="none"
-                  stroke="currentColor"
-                  [attr.stroke-width]="stroke.muted"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  vector-effect="non-scaling-stroke"
-                />
-                <path
-                  class="hood-stroke-muted"
-                  [attr.d]="'M' + col.left + ' 16 H' + col.right"
-                  fill="none"
-                  stroke="currentColor"
-                  [attr.stroke-width]="stroke.muted"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  vector-effect="non-scaling-stroke"
-                />
-                <path
-                  class="hood-stroke-active"
-                  [attr.d]="'M' + feX + ' 2 V32'"
-                  fill="none"
-                  stroke="currentColor"
-                  [attr.stroke-width]="stroke.active"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  vector-effect="non-scaling-stroke"
-                />
-              </svg>
-              <span class="hood-protocol-pill">HTTP · SSE</span>
-            </div>
-          </div>
-
-          <div class="hood-spine-mid">
-            <div
-              class="hood-rail hood-rail-left"
-              [class.hood-rail-active]="leftRailActive"
-              aria-hidden="true"
-            ></div>
-            <div
-              class="hood-rail hood-rail-right"
-              [class.hood-rail-active]="rightRailActive"
-              aria-hidden="true"
-            ></div>
-            <div class="hood-openapi" data-region="hood-openapi">
-              <p class="hood-openapi-title">
-                <svg
-                  class="hood-openapi-icon"
-                  viewBox="0 0 24 24"
-                  aria-hidden
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.75"
-                >
-                  <path d="M16 18l6-6-6-6" />
-                  <path d="M8 6l-6 6 6 6" />
-                </svg>
-                Shared OpenAPI Contract
-              </p>
-              <p class="hood-openapi-tagline">Different languages. Same contract.</p>
-              <p class="hood-detail">
-                A shared API specification keeps every implementation compatible.
-              </p>
-              <div class="hood-openapi-links">
-                <a
-                  class="hood-card-repo"
-                  [href]="openApiRepo.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ng-container *ngTemplateOutlet="githubMark"></ng-container>
-                  <span>{{ openApiRepo.name }}</span>
-                  <ng-container *ngTemplateOutlet="externalMark"></ng-container>
-                </a>
-                <a
-                  class="hood-card-repo"
-                  [href]="apiReferenceUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>API reference</span>
-                  <ng-container *ngTemplateOutlet="externalMark"></ng-container>
-                </a>
-              </div>
-              <details class="hood-card-why">
-                <summary>Why I chose this</summary>
-                <p>
-                  I wanted the freedom to swap out entire implementations without reinventing the
-                  API every time. A shared contract keeps the different stacks compatible and gives
-                  me something concrete to validate them against.
-                </p>
-              </details>
-            </div>
-          </div>
-
-          <p class="hood-spine-note">
-            OpenAPI is the shared contract — runtime traffic does not hop through it.
-          </p>
-
-          <div class="hood-spine-desktop" aria-hidden="true">
-            <svg
-              class="hood-connector-svg"
-              viewBox="0 0 200 32"
-              preserveAspectRatio="none"
-              fill="none"
-            >
-              <path
-                class="hood-stroke-muted"
-                [attr.d]="'M' + col.left + ' 0 H' + col.right"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.muted"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-muted"
-                [attr.d]="'M' + idleBeX + ' 0 V18'"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.muted"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-muted"
-                [attr.d]="
-                  'M' + (idleBeX - 3.5) + ' 21 L' + idleBeX + ' 26 L' + (idleBeX + 3.5) + ' 21'
-                "
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.muted"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                vector-effect="non-scaling-stroke"
-              />
-              @if (crossActive) {
-                <path
-                  class="hood-stroke-active"
-                  [attr.d]="'M' + feX + ' 0 H' + beX"
-                  fill="none"
-                  stroke="currentColor"
-                  [attr.stroke-width]="stroke.active"
-                  stroke-linecap="round"
-                  vector-effect="non-scaling-stroke"
-                />
+        <div class="hood-stack">
+          <div class="hood-lane" data-region="hood-lane-frontend">
+            <p class="hood-lane-label">Frontend Implementations</p>
+            <div class="hood-lane-grid">
+              @for (card of frontendCards; track card.title) {
+                <ng-container
+                  *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
+                ></ng-container>
               }
-              <path
-                class="hood-stroke-active"
-                [attr.d]="'M' + beX + ' 0 V18'"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-active"
-                [attr.d]="'M' + (beX - 3.5) + ' 21 L' + beX + ' 26 L' + (beX + 3.5) + ' 21'"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                vector-effect="non-scaling-stroke"
-              />
-            </svg>
+            </div>
+          </div>
+
+          <div class="hood-route">
+            <div class="hood-route-mobile">
+              <p class="hood-active-stack">{{ activeStackLabel }}</p>
+            </div>
+            <div #routeLines class="hood-route-lines" aria-hidden="true">
+              @if (stackPoints) {
+                <svg class="hood-route-svg" aria-hidden="true">
+                  <polyline
+                    [attr.points]="stackPoints"
+                    fill="none"
+                    stroke="var(--diagram-line)"
+                    [attr.stroke-width]="routeStroke"
+                    stroke-linejoin="miter"
+                    stroke-linecap="butt"
+                  />
+                  <polygon [attr.points]="stackArrow" fill="var(--diagram-line)" />
+                </svg>
+              }
+            </div>
+            <div class="hood-route-body">
+              <p class="hood-lane-label">Shared API Contract</p>
+              <div class="hood-openapi" data-region="hood-openapi">
+                <div class="hood-openapi-row">
+                  <p class="hood-openapi-title">
+                    <span class="hood-openapi-name">
+                      <svg
+                        class="hood-openapi-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                      >
+                        <path d="M16 18l6-6-6-6" />
+                        <path d="M8 6l-6 6 6 6" />
+                      </svg>
+                      OpenAPI
+                    </span>
+                    <span class="hood-protocol-badges">
+                      <span class="hood-protocol-badge">HTTP</span>
+                      <span class="hood-protocol-badge">SSE</span>
+                    </span>
+                  </p>
+                  <div class="hood-openapi-links">
+                    <a
+                      class="hood-card-repo"
+                      [href]="openApiRepo.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ng-container *ngTemplateOutlet="githubMark"></ng-container>
+                      <span>{{ openApiRepo.name }}</span>
+                      <ng-container *ngTemplateOutlet="externalMark"></ng-container>
+                    </a>
+                    <span class="hood-openapi-divider" aria-hidden="true"></span>
+                    <a
+                      class="hood-card-repo"
+                      [href]="apiReferenceUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <svg
+                        class="hood-doc-mark"
+                        viewBox="0 0 24 24"
+                        aria-hidden
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                        <path d="M10 9H8" />
+                        <path d="M16 13H8" />
+                        <path d="M16 17H8" />
+                      </svg>
+                      <span>API reference</span>
+                      <ng-container *ngTemplateOutlet="externalMark"></ng-container>
+                    </a>
+                  </div>
+                </div>
+                <p class="hood-detail">One API specification for both frontends and backends.</p>
+                <details class="hood-card-why">
+                  <summary>Why I chose this</summary>
+                  <p>
+                    I wanted the freedom to swap out entire implementations without reinventing the
+                    API every time. A shared contract keeps the different stacks compatible and
+                    gives me something concrete to validate them against.
+                  </p>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <div class="hood-lane hood-lane-after-route" data-region="hood-lane-backend">
+            <p class="hood-lane-label">Backend Implementations</p>
+            <div class="hood-lane-grid">
+              @for (card of backendCards; track card.title) {
+                <ng-container
+                  *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
+                ></ng-container>
+              }
+            </div>
           </div>
         </div>
 
-        <div class="hood-lane" data-region="hood-lane-backend">
-          <p class="hood-lane-label">Backend Implementations</p>
-          <div class="hood-lane-grid">
-            @for (card of backendCards; track card.title) {
-              <ng-container
-                *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
-              ></ng-container>
-            }
+        <div class="hood-stack hood-stack-ai">
+          <div class="hood-ai-mobile">
+            <p>↓ OpenAI · response generation</p>
+            <p>↓ Amazon S3 · knowledge loading</p>
+          </div>
+          <div class="hood-ai-route" aria-hidden="true">
+            <div #aiLines class="hood-ai-lines">
+              @if (aiSolidPoints) {
+                <svg class="hood-route-svg" aria-hidden="true">
+                  <polyline
+                    [attr.points]="aiSolidPoints"
+                    fill="none"
+                    stroke="var(--diagram-line)"
+                    [attr.stroke-width]="routeStroke"
+                    stroke-linejoin="miter"
+                    stroke-linecap="butt"
+                  />
+                  <polyline
+                    [attr.points]="aiDashedPoints"
+                    fill="none"
+                    stroke="var(--diagram-line)"
+                    [attr.stroke-width]="routeStroke"
+                    stroke-linejoin="miter"
+                    stroke-linecap="butt"
+                    stroke-dasharray="4 3"
+                  />
+                  @if (aiJunction) {
+                    <circle
+                      [attr.cx]="aiJunction.x"
+                      [attr.cy]="aiJunction.y"
+                      r="4"
+                      fill="var(--background)"
+                      stroke="var(--diagram-line)"
+                      [attr.stroke-width]="routeStroke"
+                    />
+                  }
+                  <polygon [attr.points]="aiLeftArrow" fill="var(--diagram-line)" />
+                  <polygon [attr.points]="aiRightArrow" fill="var(--diagram-line)" />
+                </svg>
+              }
+            </div>
+          </div>
+          <div class="hood-lane" data-region="hood-lane-ai">
+            <p class="hood-lane-label">AI &amp; Knowledge</p>
+            <div class="hood-lane-grid">
+              @for (card of aiCards; track card.title) {
+                <ng-container
+                  *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
+                ></ng-container>
+              }
+            </div>
           </div>
         </div>
-
-        <div class="hood-dep">
-          <div class="hood-dep-labels-mobile">
-            <p>↓ <strong>Response generation</strong> · OpenAI (chat)</p>
-            <p>↓ <strong>Knowledge loading</strong> · S3 → API memory</p>
-          </div>
-          <div class="hood-dep-desktop" aria-hidden="true">
-            <svg
-              class="hood-connector-svg hood-connector-tall"
-              viewBox="0 0 200 48"
-              preserveAspectRatio="none"
-              fill="none"
-            >
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="'M' + col.left + ' 2 V12'"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="'M' + col.right + ' 2 V12'"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="'M' + col.left + ' 12 H' + col.right"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                d="M100 12 V20"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="'M100 20 H' + col.left"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="'M' + col.left + ' 20 V34'"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="
-                  'M' + (col.left - 3.5) + ' 37 L' + col.left + ' 42 L' + (col.left + 3.5) + ' 37'
-                "
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="'M100 20 H' + col.right"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                stroke-dasharray="4 3"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="'M' + col.right + ' 20 V34'"
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                stroke-dasharray="4 3"
-                vector-effect="non-scaling-stroke"
-              />
-              <path
-                class="hood-stroke-emphasis"
-                [attr.d]="
-                  'M' +
-                  (col.right - 3.5) +
-                  ' 37 L' +
-                  col.right +
-                  ' 42 L' +
-                  (col.right + 3.5) +
-                  ' 37'
-                "
-                fill="none"
-                stroke="currentColor"
-                [attr.stroke-width]="stroke.active"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                vector-effect="non-scaling-stroke"
-              />
-            </svg>
-            <span class="hood-dep-label hood-dep-label-left">Response generation</span>
-            <span class="hood-dep-label hood-dep-label-right">Knowledge loading</span>
-          </div>
-        </div>
-
-        <div class="hood-lane" data-region="hood-lane-ai">
-          <p class="hood-lane-label">AI &amp; Knowledge</p>
-          <div class="hood-lane-grid">
-            @for (card of aiCards; track card.title) {
-              <ng-container
-                *ngTemplateOutlet="diagramCard; context: { $implicit: card }"
-              ></ng-container>
-            }
-          </div>
-        </div>
-
         <p class="hood-hosted">Hosted on AWS · Independently deployed services</p>
       </div>
     </figure>
@@ -516,6 +347,7 @@
   <div
     class="hood-card"
     [class.hood-card-active]="card.active"
+    [class.hood-card-invite]="!!card.href && !card.active"
     [attr.aria-current]="card.active ? 'true' : null"
   >
     @if (card.active) {

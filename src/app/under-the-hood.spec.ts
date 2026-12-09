@@ -2,12 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
   UnderTheHood,
-  columnForFrontend,
-  columnIsLeft,
-  columnIsRight,
   frontendIsActive,
   frontendLabel,
-  oppositeColumn,
+  outerRailX,
+  routeOnLeftFor,
 } from './under-the-hood';
 
 describe('UnderTheHood Technology Overview', () => {
@@ -103,44 +101,145 @@ describe('UnderTheHood Technology Overview', () => {
     expect(component.openTechLabel).toBeNull();
   });
 
-  it('places Next.js on the left and Angular on the right', () => {
-    expect(columnForFrontend('next')).toBe(50);
-    expect(columnForFrontend('angular')).toBe(150);
-    expect(oppositeColumn(50)).toBe(150);
-    expect(oppositeColumn(150)).toBe(50);
-    expect(columnIsLeft(50)).toBe(true);
-    expect(columnIsLeft(150)).toBe(false);
-    expect(columnIsRight(150)).toBe(true);
-    expect(columnIsRight(50)).toBe(false);
+  it('names the active frontend and draws nothing until the diagram is measured', () => {
     expect(frontendLabel('next')).toBe('Next.js');
     expect(frontendLabel('angular')).toBe('Angular');
+    expect(routeOnLeftFor('next')).toBe(true);
+    expect(routeOnLeftFor('angular')).toBe(false);
+    expect(outerRailX(400, true)).toBe(1);
+    expect(outerRailX(400, false)).toBe(399);
     expect(frontendIsActive('angular')).toBe(true);
     expect(frontendIsActive('next')).toBe(false);
+    expect(component.routeOnLeft).toBe(false);
+    expect(component.backendOnLeft).toBe(true);
+    expect(component.stackPoints).toBe('');
+    expect(component.stackArrow).toBe('');
+    expect(component.aiSolidPoints).toBe('');
+    expect(component.aiDashedPoints).toBe('');
+    expect(component.aiJunction).toBeNull();
+    expect(component.aiLeftArrow).toBe('');
+    expect(component.aiRightArrow).toBe('');
   });
 
-  it('marks the Go stack active and the Python stack when that backend is selected', () => {
-    expect(component.feX).toBe(150);
-    expect(component.beX).toBe(50);
-    expect(component.crossActive).toBe(true);
-    expect(component.idleFeX).toBe(50);
-    expect(component.idleBeX).toBe(150);
-    expect(component.leftRailActive).toBe(false);
-    expect(component.rightRailActive).toBe(true);
+  it('draws the Go route on the left and the Python route on the right', () => {
+    component.stackWidth = 0;
+    component.stackHeight = 220;
+    expect(component.stackPoints).toBe('');
+    component.stackWidth = 400;
+    component.stackHeight = 0;
+    expect(component.stackPoints).toBe('');
+    component.stackHeight = 40;
+    expect(component.stackPoints).toBe('');
+    expect(component.stackArrow).toBe('');
+
+    component.aiWidth = 0;
+    component.aiHeight = 80;
+    expect(component.aiSolidPoints).toBe('');
+    component.aiWidth = 400;
+    component.aiHeight = 26;
+    expect(component.aiSolidPoints).toBe('');
+    expect(component.aiDashedPoints).toBe('');
+    expect(component.aiJunction).toBeNull();
+    expect(component.aiLeftArrow).toBe('');
+    expect(component.aiRightArrow).toBe('');
+
+    component.stackHeight = 220;
+    component.aiHeight = 80;
+    expect(component.stackPoints.split(' ')).toHaveLength(6);
+    expect(component.stackArrow.split(' ')).toHaveLength(3);
+    expect(component.aiSolidPoints.split(' ')).toHaveLength(2);
+    expect(component.aiDashedPoints.split(' ')).toHaveLength(3);
+    expect(component.aiJunction).not.toBeNull();
+    expect(component.aiLeftArrow.split(' ')).toHaveLength(3);
+    expect(component.aiRightArrow.split(' ')).toHaveLength(3);
     expect(component.pythonBackend).toBe(false);
-    expect(component.activeStackLabel).toContain('Angular');
-    expect(component.activeStackLabel).toContain('Go');
+    expect(component.activeStackLabel).toBe('Active stack: Angular → Go');
     expect(component.frontendCards.map((card) => card.active)).toEqual([false, true]);
 
     fixture.componentRef.setInput('apiBackend', 'python');
     fixture.detectChanges();
-    expect(component.beX).toBe(150);
-    expect(component.crossActive).toBe(false);
-    expect(component.idleBeX).toBe(50);
+    expect(component.backendOnLeft).toBe(false);
     expect(component.pythonBackend).toBe(true);
-    expect(component.activeStackLabel).toContain('Python');
+    expect(component.activeStackLabel).toBe('Active stack: Angular → Python');
     expect(component.backendCards.find((card) => card.logo === 'python')?.active).toBe(true);
     expect(component.whoisbenHref).toContain('backend=python');
     expect(component.aiCards.every((card) => card.active === false)).toBe(true);
+    expect(component.aiSolidPoints.split(' ')).toHaveLength(4);
+    expect(component.aiDashedPoints.split(' ')).toHaveLength(2);
+    expect(component.stackPoints.split(' ')).toHaveLength(6);
+    expect(component.stackArrow.split(' ')).toHaveLength(3);
+  });
+
+  it('remeasures the route when the page scrolls', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(frames).toHaveLength(1);
+    frames[0]?.(0);
+
+    let cancelled = 0;
+    vi.stubGlobal('requestAnimationFrame', () => 4);
+    vi.stubGlobal('cancelAnimationFrame', () => {
+      cancelled += 1;
+    });
+    window.dispatchEvent(new Event('scroll'));
+    component.ngOnDestroy();
+    expect(cancelled).toBe(1);
+    vi.unstubAllGlobals();
+  });
+
+  it('measures before the view exists, on resize, and at odd and even screen scales', () => {
+    const previousScale = window.devicePixelRatio;
+    const observers: ResizeObserverCallback[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          observers.push(callback);
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+
+    const early = TestBed.createComponent(UnderTheHood);
+    early.componentRef.setInput('apiBackend', 'go');
+    early.componentInstance.ngAfterViewInit();
+    early.detectChanges();
+    observers.at(-1)?.([], {} as ResizeObserver);
+
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
+    early.componentInstance.ngAfterViewInit();
+    early.componentInstance.stackWidth = 400;
+    early.componentInstance.stackHeight = 220;
+    expect(early.componentInstance.routeStroke).toBe(5 / 3);
+    expect(early.componentInstance.stackPoints.split(' ')).toHaveLength(6);
+
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 0 });
+    early.componentInstance.ngAfterViewInit();
+    early.componentInstance.stackWidth = 400;
+    early.componentInstance.stackHeight = 220;
+    expect(early.componentInstance.routeStroke).toBe(2);
+    expect(early.componentInstance.stackPoints.split(' ')).toHaveLength(6);
+    early.destroy();
+
+    vi.stubGlobal('ResizeObserver', undefined);
+    const plain = TestBed.createComponent(UnderTheHood);
+    plain.componentRef.setInput('apiBackend', 'go');
+    plain.componentInstance.ngAfterViewInit();
+    plain.detectChanges();
+    plain.destroy();
+
+    Object.defineProperty(window, 'devicePixelRatio', {
+      configurable: true,
+      value: previousScale,
+    });
+    vi.unstubAllGlobals();
   });
 
   it('drops a hover tip after a short delay unless the tip was pinned', () => {

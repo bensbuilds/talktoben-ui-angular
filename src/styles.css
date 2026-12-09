@@ -9,6 +9,8 @@ html.dark {
   --border: #3d4650;
   --brand: #8eb4cc;
   --brand-foreground: #1a1e23;
+  /* Sampled from the architecture diagram reference (active borders and arrows). */
+  --diagram-line: #72ced9;
   --rule: #262b31;
   --icon-email: #e2a23a;
   --icon-linkedin: #70b5f9;
@@ -34,6 +36,8 @@ html.light {
   --border: oklch(0.88 0.015 255);
   --brand: #2f6280;
   --brand-foreground: #eef2f5;
+  /* Architecture diagram active borders and route lines. Darker than the dark-theme cyan. */
+  --diagram-line: #157a88;
   --rule: oklch(0.88 0.015 255);
   --icon-email: #b8760b;
   --icon-linkedin: #0a66c2;
@@ -1439,20 +1443,52 @@ html.light .error {
 }
 
 .hood-card-active {
-  border-color: color-mix(in srgb, var(--brand) 50%, transparent);
-  background: color-mix(in srgb, var(--brand) 5%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent);
+  border-color: var(--diagram-line);
+  background: color-mix(in srgb, var(--diagram-line) 8%, transparent);
+  box-shadow: 0 0 0 1px var(--diagram-line);
+}
+
+/* Inactive diagram cards pulse like the whoisben.dev Ask Ben button. */
+.hood-card-invite {
+  animation: hood-card-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes hood-card-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--diagram-line) 50%, transparent);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--diagram-line) 0%, transparent),
+      0 0 10px color-mix(in srgb, var(--diagram-line) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hood-card-invite {
+    animation: none;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--diagram-line) 40%, transparent),
+      0 0 8px color-mix(in srgb, var(--diagram-line) 35%, transparent);
+  }
+}
+
+.hood-card:has(.hood-card-heading[href]):hover {
+  border-color: color-mix(in srgb, var(--diagram-line) 70%, transparent);
 }
 
 .hood-card-badge {
   position: absolute;
-  /* Same inset and padding as the developer-panel Active and Switch labels. */
+  /* Same inset and padding as the developer-panel Active label. */
   top: 0.625rem;
   right: 0.625rem;
   padding: 0.125rem 0.375rem;
+  border: 1px solid color-mix(in srgb, var(--diagram-line) 50%, transparent);
   border-radius: 0.25rem;
-  background: color-mix(in srgb, var(--brand) 15%, transparent);
-  color: var(--brand);
+  background: color-mix(in srgb, var(--diagram-line) 16%, transparent);
+  color: var(--diagram-line);
   font-size: 0.6rem;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -1460,6 +1496,7 @@ html.light .error {
 }
 
 .hood-card-badge-switch {
+  border-color: transparent;
   background: transparent;
   color: var(--muted-foreground);
 }
@@ -1526,16 +1563,61 @@ html.light .error {
   height: 0.875rem;
 }
 
-.hood-openapi-title {
+.hood-openapi-title,
+.hood-openapi-name,
+.hood-protocol-badges {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
+}
+
+.hood-openapi-title {
+  gap: 0.625rem;
   margin: 0;
   color: var(--foreground);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.hood-openapi-name,
+.hood-protocol-badges {
+  gap: 0.375rem;
+}
+
+.hood-openapi-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+}
+
+.hood-protocol-badge {
+  padding: 0 0.375rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 0.6rem;
   font-weight: 500;
-  line-height: 1rem;
+  letter-spacing: 0.04em;
+  line-height: 1.15rem;
+  text-transform: uppercase;
+}
+
+.hood-openapi-divider {
+  display: none;
+  width: 1px;
+  height: 0.875rem;
+  background: var(--border);
+}
+
+.hood-doc-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
 }
 
 .hood-practice-row {
@@ -1666,10 +1748,32 @@ html.light .error {
 }
 
 .hood-card-why summary {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
   cursor: pointer;
   color: var(--muted-foreground);
   font-size: 0.7rem;
   font-weight: 500;
+  list-style: none;
+}
+
+.hood-card-why summary::-webkit-details-marker {
+  display: none;
+}
+
+.hood-card-why summary::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0;
+  height: 0;
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-left: 5px solid currentColor;
+}
+
+.hood-card-why[open] summary::before {
+  transform: rotate(90deg);
 }
 
 .hood-card-why p {
@@ -1700,10 +1804,10 @@ html.light .error {
 .hood-active-stack {
   margin: 0;
   padding: 0.4rem 0.65rem;
-  border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--diagram-line) 40%, transparent);
   border-radius: 0.4rem;
-  background: color-mix(in srgb, var(--brand) 10%, transparent);
-  color: var(--brand);
+  background: color-mix(in srgb, var(--diagram-line) 12%, transparent);
+  color: var(--diagram-line);
   font-size: 0.7rem;
   font-weight: 500;
   text-align: center;
@@ -1722,13 +1826,12 @@ html.light .error {
 
 .hood-openapi {
   gap: 0.25rem;
-  margin: 0 auto;
-  width: min(100%, 20rem);
+  width: 100%;
   /* Next contract card is `rounded-lg` with `px-3 py-2.5`. */
   padding: 0.625rem 0.75rem;
   border-radius: 0.9rem;
   border-style: dashed;
-  text-align: center;
+  text-align: left;
 }
 
 .hood-openapi .hood-detail,
@@ -1744,10 +1847,9 @@ html.light .error {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   column-gap: 0.75rem;
   row-gap: 0.25rem;
-  margin-top: 0.125rem;
 }
 
 .hood-openapi .hood-openapi-links .hood-card-repo {
@@ -1767,6 +1869,72 @@ html.light .error {
   padding-top: 0.5rem;
   font-size: 0.7rem;
   line-height: 1.5;
+}
+
+/* Active-stack route. Geometry matches the Next diagram's gap-2 column centers. */
+.hood-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.hood-route {
+  position: relative;
+}
+
+.hood-route-mobile {
+  padding-top: 0.5rem;
+}
+
+.hood-route-lines,
+.hood-ai-route {
+  display: none;
+}
+
+.hood-route-body {
+  padding-top: 2.5rem;
+  padding-bottom: 1rem;
+}
+
+.hood-route-body > .hood-lane-label {
+  margin-bottom: 0.375rem;
+}
+
+.hood-ai-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.65rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.hood-ai-mobile p {
+  margin: 0;
+}
+
+.hood-line,
+.hood-arrow,
+.hood-junction,
+.hood-ai-across,
+.hood-ai-lines {
+  position: absolute;
+}
+
+.hood-line {
+  background: var(--diagram-line);
+}
+
+.hood-arrow {
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+  border-top: 7px solid var(--diagram-line);
+  transform: translateX(-50%);
 }
 
 .hood-dep-labels-mobile {
@@ -1800,23 +1968,23 @@ html.light .error {
     padding-bottom: 0.5rem;
   }
 
-    .hood-spine-mid {
-      /* The phone contract card sits 2px above Next's `py-1` wrapper. */
-      padding-top: 2px;
-      padding-bottom: 0.25rem;
-    }
+  .hood-spine-mid {
+    /* The phone contract card sits 2px above Next's `py-1` wrapper. */
+    padding-top: 2px;
+    padding-bottom: 0.25rem;
+  }
 
-    .hood-intro > p + .hood-heading {
-      /* Phone does not need the desktop How-heading trim. */
-      margin-top: 1.25rem;
-    }
+  .hood-intro > p + .hood-heading {
+    /* Phone does not need the desktop How-heading trim. */
+    margin-top: 1.25rem;
+  }
 
-    .hood-extras > div + div {
-      /* Phone line boxes land 3px past Next's `space-y-5` gap. */
-      margin-top: calc(1.25rem - 3px);
-    }
+  .hood-extras > div + div {
+    /* Phone line boxes land 3px past Next's `space-y-5` gap. */
+    margin-top: calc(1.25rem - 3px);
+  }
 
-    .hood-dep-labels-mobile {
+  .hood-dep-labels-mobile {
     gap: 0.375rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
@@ -2087,9 +2255,196 @@ html.light .error {
   .hood-openapi {
     position: relative;
     z-index: 1;
-    width: min(100%, 36%);
-    min-width: 11rem;
-    max-width: 17rem;
+    width: 100%;
+  }
+
+  .hood-openapi-divider {
+    display: block;
+  }
+
+  .hood-route-mobile,
+  .hood-ai-mobile {
+    display: none;
+  }
+
+  .hood-route-lines,
+  .hood-ai-route {
+    display: block;
+  }
+
+  .hood-route-body {
+    padding-right: 6%;
+    padding-left: 6%;
+  }
+
+  .hood-route-lines {
+    position: absolute;
+    z-index: 20;
+    top: 0;
+    right: 0;
+    bottom: -3.25rem;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .hood-route-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .hood-line-stub {
+    top: 0;
+    width: 2px;
+    height: 1.625rem;
+    transform: translateX(-50%);
+  }
+
+  .hood-route-fe-left .hood-line-stub,
+  .hood-route-be-left .hood-line-drop,
+  .hood-route-be-left .hood-arrow,
+  .hood-ai-from-left .hood-ai-stem,
+  .hood-ai-from-left .hood-junction,
+  .hood-ai-down-left,
+  .hood-arrow-left {
+    left: calc((100% - 0.5rem) / 4);
+  }
+
+  .hood-route-fe-right .hood-line-stub,
+  .hood-route-be-right .hood-line-drop,
+  .hood-route-be-right .hood-arrow,
+  .hood-ai-from-right .hood-ai-stem,
+  .hood-ai-from-right .hood-junction,
+  .hood-ai-down-right,
+  .hood-arrow-right {
+    left: calc(100% - (100% - 0.5rem) / 4);
+  }
+
+  .hood-line-top,
+  .hood-line-bottom {
+    height: 2px;
+  }
+
+  .hood-line-top {
+    top: 1.625rem;
+  }
+
+  .hood-route-fe-left .hood-line-top,
+  .hood-route-fe-left.hood-route-be-left .hood-line-bottom {
+    left: 0;
+    width: calc((100% - 0.5rem) / 4);
+  }
+
+  .hood-route-fe-right .hood-line-top,
+  .hood-route-fe-right.hood-route-be-right .hood-line-bottom {
+    right: 0;
+    width: calc((100% - 0.5rem) / 4);
+  }
+
+  .hood-route-fe-left.hood-route-be-right .hood-line-bottom {
+    left: 0;
+    width: calc(100% - (100% - 0.5rem) / 4);
+  }
+
+  .hood-route-fe-right.hood-route-be-left .hood-line-bottom {
+    right: 0;
+    left: calc((100% - 0.5rem) / 4);
+  }
+
+  .hood-line-rail {
+    top: 1.625rem;
+    bottom: 1.875rem;
+    width: 2px;
+  }
+
+  .hood-route-fe-left .hood-line-rail {
+    left: 0;
+  }
+
+  .hood-route-fe-right .hood-line-rail {
+    right: 0;
+  }
+
+  .hood-line-bottom {
+    bottom: 1.875rem;
+  }
+
+  .hood-line-drop {
+    bottom: 0.25rem;
+    width: 2px;
+    height: 1.625rem;
+    transform: translateX(-50%);
+  }
+
+  .hood-route-lines .hood-arrow {
+    bottom: 0.25rem;
+  }
+
+  .hood-lane-after-route > .hood-lane-label {
+    padding-left: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .hood-stack-ai {
+    margin-top: -0.5rem;
+  }
+
+  .hood-ai-route {
+    position: relative;
+    height: calc(1.625rem + 4px);
+    pointer-events: none;
+  }
+
+  .hood-ai-lines {
+    top: 0;
+    right: 0;
+    bottom: -1.625rem;
+    left: 0;
+    z-index: 20;
+  }
+
+  .hood-ai-stem {
+    top: 0;
+    width: 2px;
+    height: 1.25rem;
+    transform: translateX(-50%);
+  }
+
+  .hood-junction {
+    top: 1.25rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--diagram-line);
+    border-radius: 999px;
+    background: var(--background);
+    transform: translate(-50%, -50%);
+  }
+
+  .hood-ai-across {
+    top: 1.25rem;
+    right: calc((100% - 0.5rem) / 4);
+    left: calc((100% - 0.5rem) / 4);
+    border-top: 2px solid var(--diagram-line);
+  }
+
+  .hood-ai-from-left .hood-ai-across {
+    border-top-style: dashed;
+  }
+
+  .hood-ai-down-left,
+  .hood-ai-down-right {
+    top: 1.25rem;
+    width: 2px;
+    height: 1.625rem;
+    transform: translateX(-50%);
+  }
+
+  .hood-ai-from-left .hood-ai-down-right,
+  .hood-ai-from-right .hood-ai-down-right {
+    width: 0;
+    background: none;
+    border-left: 2px dashed var(--diagram-line);
   }
 }
 
@@ -2450,7 +2805,7 @@ html.light .error {
   width: 100%;
 }
 
-[data-region="devtools-api"] .devtools-form {
+[data-region='devtools-api'] .devtools-form {
   gap: 0.75rem;
 }
 
