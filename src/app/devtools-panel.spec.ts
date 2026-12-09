@@ -4,6 +4,16 @@ import { environment } from '../environments/environment';
 import { DEVTOOLS_OPEN_EVENT, type DevtoolsProbeId } from './devtools';
 import { DevtoolsPanel } from './devtools-panel';
 
+/** Tests share one window. Keep the real location so a later file can call replaceState. */
+const pageLocation = window.location;
+
+function restorePageLocation(): void {
+  Object.defineProperty(window, 'location', {
+    configurable: true,
+    value: pageLocation,
+  });
+}
+
 describe('DevtoolsPanel', () => {
   let fixture: ComponentFixture<DevtoolsPanel>;
   let assign: Mock<(url: string | URL) => void>;
@@ -37,6 +47,7 @@ describe('DevtoolsPanel', () => {
     fixture?.destroy();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    restorePageLocation();
   });
 
   function page(): DevtoolsPanel {
@@ -141,7 +152,11 @@ describe('DevtoolsPanel', () => {
     panel.applyAudience(submit);
     expect(assign).toHaveBeenCalled();
 
+    const loc = window.location as Location & { href: string };
+    loc.href = 'http://localhost:4200/?for=seesaw';
+    assign.mockClear();
     panel.clearAudience();
+    expect(assign).toHaveBeenCalled();
   });
 
   it('runs a probe, copies curl, and records failures', async () => {

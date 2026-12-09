@@ -26,9 +26,11 @@ describe('UnderTheHood Technology Overview', () => {
   });
 
   it('keeps audience, backend, and theme on the embed link', () => {
-    const url = new URL(window.location.href);
-    url.search = '?for=affirm-pba-growth&backend=python&theme=light&devtools=1';
-    window.history.replaceState(null, '', url);
+    window.history.replaceState(
+      null,
+      '',
+      '/?for=affirm-pba-growth&backend=python&theme=light&devtools=1',
+    );
     try {
       const rendered = TestBed.createComponent(UnderTheHood);
       rendered.componentRef.setInput('apiBackend', 'go');
@@ -43,9 +45,7 @@ describe('UnderTheHood Technology Overview', () => {
         '/embed?for=affirm-pba-growth&backend=python&theme=light',
       );
     } finally {
-      const restored = new URL(window.location.href);
-      restored.search = '';
-      window.history.replaceState(null, '', restored);
+      window.history.replaceState(null, '', '/');
     }
   });
 
