@@ -214,8 +214,16 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
         tech('ECS Express Mode', 'Runs the Next.js UI and both API containers.'),
         tech('ECR', 'Stores Docker images for UI and API deploys.'),
         tech('S3', 'Holds private knowledge content the APIs reload on revision.'),
+        tech(
+          'DynamoDB',
+          'Shared per-address counters for chat and Ask Ben. Keys expire; it is not a transcript database.',
+        ),
         tech('Docker', 'Packages the Next UI and API services for ECS.'),
         tech('CloudFront', 'CDN for the Angular static site and custom-domain edge delivery.'),
+        tech(
+          'AWS WAF',
+          'Rate-based rules on the API load balancer that blunt request bursts before they reach the apps.',
+        ),
         tech('Route 53', 'DNS for talktoben.ai and related hosts.'),
         tech('ACM', 'TLS certificates for HTTPS on the custom domains.'),
         tech('Secrets Manager', 'Holds runtime secrets such as the OpenAI API key.'),
