@@ -1,4 +1,4 @@
-import { isWhoisbenWebsite, withExperienceParams } from './experience-url';
+import { embedPath, isWhoisbenWebsite, withExperienceParams } from './experience-url';
 
 describe('isWhoisbenWebsite', () => {
   it('accepts whoisben.dev with or without www', () => {
@@ -52,5 +52,19 @@ describe('withExperienceParams', () => {
   it('returns blank or invalid base URLs unchanged', () => {
     expect(withExperienceParams('', { theme: 'dark', frontend: 'angular' })).toBe('');
     expect(withExperienceParams('  ', { theme: 'dark', frontend: 'angular' })).toBe('  ');
+  });
+});
+
+describe('embedPath', () => {
+  it('keeps a normalized audience, python backend, and theme', () => {
+    expect(
+      embedPath('?backend=python&for=Affirm-PBA-Growth&theme=light&devtools=1&frontend=angular'),
+    ).toBe('/embed?for=affirm-pba-growth&backend=python&theme=light');
+  });
+
+  it('drops the default backend, invalid values, and keys the embed ignores', () => {
+    expect(embedPath('?for=bad id&backend=go&theme=sepia&devtools=1')).toBe('/embed');
+    expect(embedPath('')).toBe('/embed');
+    expect(embedPath('for=seesaw&theme=dark')).toBe('/embed?for=seesaw&theme=dark');
   });
 });

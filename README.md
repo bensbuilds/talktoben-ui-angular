@@ -2,7 +2,7 @@
 
 Angular client for the TalkToBen HTTP API. It loads `GET /api/profile` and streams `POST /api/chat` in the browser. The live site at [talktoben.ai](https://talktoben.ai) is the Next.js client of the same API.
 
-`/` is the full page. `/embed` is the chat-only route.
+`/` is the full page. `/embed` is the chat-only route. The Under the Hood link to `/embed` keeps `for`, `backend=python`, and `theme` from the current page.
 
 ## Run locally
 
