@@ -47,10 +47,49 @@ describe('UnderTheHood Technology Overview', () => {
     }
   });
 
-  it('links the OpenAPI card to the API reference', () => {
-    const link = fixture.debugElement.query(By.css('a[href="https://docs.talktoben.ai"]'));
-    expect(link).toBeTruthy();
-    expect((link.nativeElement as HTMLAnchorElement).textContent).toContain('API reference');
+  it('explains why the API reference is not linked yet', () => {
+    expect(fixture.debugElement.query(By.css('a[href="https://docs.talktoben.ai"]'))).toBeNull();
+    const button = fixture.debugElement.query(By.css('button[aria-label^="API reference."]'));
+    expect(button).toBeTruthy();
+    button.nativeElement.click();
+    fixture.detectChanges();
+    const tip = fixture.debugElement.query(By.css('.hood-api-reference-tip'));
+    expect(tip.nativeElement.textContent).toContain(
+      'AWS needs to verify this account before CloudFront can serve it',
+    );
+    button.nativeElement.click();
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.css('.hood-api-reference-tip'))).toBeNull();
+  });
+
+  it('pins the API reference note until Escape or an outside click', () => {
+    vi.useFakeTimers();
+    component.showApiReference();
+    component.hideApiReferenceSoon();
+    vi.advanceTimersByTime(100);
+    expect(component.apiReferenceOpen).toBe(false);
+
+    component.showApiReference();
+    component.hideApiReferenceSoon();
+    component.toggleApiReference();
+    vi.advanceTimersByTime(100);
+    expect(component.apiReferenceOpen).toBe(true);
+
+    component.hideApiReferenceSoon();
+    expect(component.apiReferenceOpen).toBe(true);
+
+    const note = document.createElement('span');
+    note.className = 'hood-api-reference';
+    component.onDocumentPointerDown({ target: note } as unknown as Event);
+    expect(component.apiReferenceOpen).toBe(true);
+
+    component.onDocumentPointerDown({ target: document.body } as unknown as Event);
+    expect(component.apiReferenceOpen).toBe(false);
+
+    component.toggleApiReference();
+    component.onEscape();
+    expect(component.apiReferenceOpen).toBe(false);
+    vi.useRealTimers();
   });
 
   it('exposes TalkToBen-specific summaries on tech pills', () => {
