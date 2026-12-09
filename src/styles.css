@@ -922,8 +922,10 @@ aside {
 }
 
 .portrait-frame {
-  /* The phone column is the full page, so the circle takes a smaller share than the desktop rail. */
+  /* portrait.jpg is 400×400. A wider frame only enlarges the bitmap.
+     The phone column is the full page, so the circle takes a smaller share than the desktop rail. */
   width: 72%;
+  max-width: 400px;
   margin: 0 auto 0.625rem;
   overflow: hidden;
   background: var(--muted);
@@ -1243,6 +1245,7 @@ html.dark .resume-file a:focus-visible {
 
 .skeleton.portrait {
   width: 72%;
+  max-width: 400px;
   margin: 0 auto;
   aspect-ratio: 1;
   border-radius: 9999px;
@@ -1747,10 +1750,9 @@ html.light .error {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   column-gap: 0.75rem;
   row-gap: 0.25rem;
-  margin-top: 0.125rem;
 }
 
 .hood-openapi .hood-openapi-links .hood-card-repo {
@@ -1803,23 +1805,23 @@ html.light .error {
     padding-bottom: 0.5rem;
   }
 
-    .hood-spine-mid {
-      /* The phone contract card sits 2px above Next's `py-1` wrapper. */
-      padding-top: 2px;
-      padding-bottom: 0.25rem;
-    }
+  .hood-spine-mid {
+    /* The phone contract card sits 2px above Next's `py-1` wrapper. */
+    padding-top: 2px;
+    padding-bottom: 0.25rem;
+  }
 
-    .hood-intro > p + .hood-heading {
-      /* Phone does not need the desktop How-heading trim. */
-      margin-top: 1.25rem;
-    }
+  .hood-intro > p + .hood-heading {
+    /* Phone does not need the desktop How-heading trim. */
+    margin-top: 1.25rem;
+  }
 
-    .hood-extras > div + div {
-      /* Phone line boxes land 3px past Next's `space-y-5` gap. */
-      margin-top: calc(1.25rem - 3px);
-    }
+  .hood-extras > div + div {
+    /* Phone line boxes land 3px past Next's `space-y-5` gap. */
+    margin-top: calc(1.25rem - 3px);
+  }
 
-    .hood-dep-labels-mobile {
+  .hood-dep-labels-mobile {
     gap: 0.375rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
@@ -2090,9 +2092,11 @@ html.light .error {
   .hood-openapi {
     position: relative;
     z-index: 1;
-    width: min(100%, 36%);
-    min-width: 11rem;
-    max-width: 17rem;
+    width: 100%;
+  }
+
+  .hood-openapi-divider {
+    display: block;
   }
 }
 
@@ -2462,7 +2466,7 @@ html.light .error {
   width: 100%;
 }
 
-[data-region="devtools-api"] .devtools-form {
+[data-region='devtools-api'] .devtools-form {
   gap: 0.75rem;
 }
 
