@@ -1,3 +1,5 @@
+// Full-page chat: transcript, streaming, and the profile rail.
+
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -111,6 +113,7 @@ interface RevealedPrompt {
   typing: boolean;
 }
 
+/** Chat page for `/` and `/embed`. */
 @Component({
   selector: 'app-chat-page',
   imports: [NgTemplateOutlet, UnderTheHood],

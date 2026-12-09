@@ -34,9 +34,12 @@ Playwright starts the fixture and Next.js on port 3100, then compares the two pa
 ## Checks
 
 ```bash
+pnpm docs:check
 pnpm test
 pnpm build
 ```
+
+`pnpm docs:check` requires a file summary and a comment on every export in `src/app`.
 
 Unit tests cover the SSE parser, profile check, and theme choice. The browser suite covers the visitor flows.
 

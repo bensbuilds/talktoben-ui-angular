@@ -1,3 +1,5 @@
+// Hidden panel for switching the API twin and probing endpoints.
+
 import {
   afterNextRender,
   Component,
