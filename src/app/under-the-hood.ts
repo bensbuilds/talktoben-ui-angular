@@ -1,7 +1,18 @@
 // Architecture section under the chat.
 
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, Input } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  Input,
+  NgZone,
+  OnDestroy,
+  ViewChild,
+} from '@angular/core';
 import type { ApiBackend } from './api-backend';
 import {
   hrefForBackend,
@@ -15,11 +26,41 @@ import type { Theme } from './theme';
 
 const HOOD_HASH = 'under-the-hood';
 const GITHUB_ORG = 'https://github.com/bensbuilds';
-const COL = { left: 50, right: 150 } as const;
-const STROKE = { muted: 1, active: 2 } as const;
 
 /** This host’s frontend twin — Next would set `"next"` on its site. */
 const ACTIVE_FRONTEND: 'next' | 'angular' = 'angular';
+
+/** Length of every short vertical leg, matching the Next diagram. */
+const ROUTE_LEG = 26;
+/** Junction ring radius. The stem grows by this so the line meets the ring at the same length as the other legs. */
+const ROUTE_RING = 4;
+/** Arrowhead height. The stroke stops at the base so the tip ends the leg. */
+const ROUTE_ARROW = 7;
+/** Diagram grid gap (`gap-2` / 0.5rem). */
+const COLUMN_GAP = 8;
+
+function columnX(width: number, onLeft: boolean): number {
+  const span = (width - COLUMN_GAP) / 4;
+  return onLeft ? span : width - span;
+}
+
+/** A bit under 2 CSS pixels, in whole device pixels, so every segment paints the same width. */
+function deviceStrokeWidth(): { stroke: number; device: number; dpr: number } {
+  const dpr = window.devicePixelRatio || 1;
+  const device = Math.max(2, Math.round(1.5 * dpr));
+  return { stroke: device / dpr, device, dpr };
+}
+
+function snapToDevice(origin: number, css: number, dpr: number, deviceStroke: number): number {
+  const device = (origin + css) * dpr;
+  const aligned = deviceStroke % 2 === 0 ? Math.round(device) : Math.floor(device) + 0.5;
+  return Math.round(((aligned - origin * dpr) / dpr) * 1000) / 1000;
+}
+
+function arrowPoints(x: number, tipY: number): string {
+  const base = tipY - ROUTE_ARROW;
+  return `${x - 5},${base} ${x + 5},${base} ${x},${tipY}`;
+}
 
 type GithubRepo = { name: string; href: string };
 type DiagramLogo = 'next' | 'angular' | 'go' | 'python' | 'openai' | 'aws';
@@ -75,7 +116,13 @@ function backendLabel(backend: ApiBackend): string {
   imports: [NgTemplateOutlet],
   templateUrl: './under-the-hood.html',
 })
-export class UnderTheHood {
+export class UnderTheHood implements AfterViewInit, OnDestroy {
+  private readonly zone = inject(NgZone);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+
+  @ViewChild('routeLines') private routeLines?: ElementRef<HTMLElement>;
+  @ViewChild('aiLines') private aiLines?: ElementRef<HTMLElement>;
+
   @Input({ required: true }) apiBackend!: ApiBackend;
   /** Live page theme from ChatPage so whoisben.dev links stay in sync with the toggle. */
   @Input() theme: Theme = 'dark';
@@ -83,8 +130,6 @@ export class UnderTheHood {
   readonly openApiRepo = OPENAPI_REPO;
   readonly apiReferenceUrl = 'https://docs.talktoben.ai';
   readonly activeFrontend = ACTIVE_FRONTEND;
-  readonly col = COL;
-  readonly stroke = STROKE;
 
   /** Label of the Technology Overview chip whose explanation is open, if any. */
   openTechLabel: string | null = null;
@@ -234,32 +279,168 @@ export class UnderTheHood {
     return this.apiBackend === 'python';
   }
 
-  get feX(): number {
-    return ACTIVE_FRONTEND === 'next' ? COL.left : COL.right;
+  /** Active frontend card is the left column on the Next.js host and the right column here. */
+  get routeOnLeft(): boolean {
+    return ACTIVE_FRONTEND === 'next';
   }
 
-  get beX(): number {
-    return this.apiBackend === 'go' ? COL.left : COL.right;
+  /** Go is the left backend card. Python is the right one. */
+  get backendOnLeft(): boolean {
+    return this.apiBackend === 'go';
   }
 
-  get crossActive(): boolean {
-    return this.feX !== this.beX;
+  /** Pixel size of the active-stack route, measured so one stroke can own every corner. */
+  stackWidth = 0;
+  stackHeight = 0;
+  /** Pixel width of the knowledge route. Its height is the stem plus one leg. */
+  aiWidth = 0;
+  aiHeight = 0;
+  /** Shared stroke width, in CSS pixels, aligned to the screen grid. */
+  routeStroke = 2;
+  /** Shared length of every short vertical leg, in CSS pixels. */
+  routeLeg = ROUTE_LEG;
+
+  private stackOrigin = { left: 0, top: 0 };
+  private aiOrigin = { left: 0, top: 0 };
+  private routeDpr = 1;
+  private routeDeviceStroke = 2;
+
+  private routeObserver?: ResizeObserver;
+  private scrollFrame = 0;
+
+  ngAfterViewInit(): void {
+    const paint = () => {
+      this.measureRoutes();
+      this.changeDetector.detectChanges();
+    };
+    const observe = () => {
+      this.routeObserver?.disconnect();
+      window.removeEventListener('scroll', this.onRouteScroll, true);
+      window.addEventListener('scroll', this.onRouteScroll, true);
+      if (typeof ResizeObserver === 'undefined') {
+        paint();
+        return;
+      }
+      this.routeObserver = new ResizeObserver(() => {
+        this.zone.run(paint);
+      });
+      if (this.routeLines) {
+        this.routeObserver.observe(this.routeLines.nativeElement);
+      }
+      if (this.aiLines) {
+        this.routeObserver.observe(this.aiLines.nativeElement);
+      }
+      paint();
+    };
+    observe();
   }
 
-  get idleFeX(): number {
-    return this.feX === COL.left ? COL.right : COL.left;
+  ngOnDestroy(): void {
+    this.routeObserver?.disconnect();
+    window.removeEventListener('scroll', this.onRouteScroll, true);
+    if (this.scrollFrame) {
+      cancelAnimationFrame(this.scrollFrame);
+    }
   }
 
-  get idleBeX(): number {
-    return this.beX === COL.left ? COL.right : COL.left;
+  private onRouteScroll = (): void => {
+    if (this.scrollFrame) {
+      return;
+    }
+    this.scrollFrame = requestAnimationFrame(() => {
+      this.scrollFrame = 0;
+      this.zone.run(() => {
+        this.measureRoutes();
+        this.changeDetector.detectChanges();
+      });
+    });
+  };
+
+  /** One polyline for the active frontend → backend route. Empty until the box is measured. */
+  get stackPoints(): string {
+    const { stackWidth: width, stackHeight: height } = this;
+    if (width === 0 || height === 0) {
+      return '';
+    }
+    const feX = this.snapStackX(columnX(width, this.routeOnLeft));
+    const beX = this.snapStackX(columnX(width, this.backendOnLeft));
+    const railX = this.snapStackX(this.routeOnLeft ? 1 : Math.max(1, width - 1));
+    const top = this.snapStackY(0);
+    const legY = top + this.routeLeg;
+    const tipY = this.snapStackY(height - 4);
+    const turnY = tipY - this.routeLeg;
+    if (turnY <= legY) {
+      return '';
+    }
+    return `${feX},${top} ${feX},${legY} ${railX},${legY} ${railX},${turnY} ${beX},${turnY} ${beX},${tipY - ROUTE_ARROW}`;
   }
 
-  get leftRailActive(): boolean {
-    return this.feX === COL.left;
+  get stackArrow(): string {
+    if (!this.stackPoints) {
+      return '';
+    }
+    return arrowPoints(
+      this.snapStackX(columnX(this.stackWidth, this.backendOnLeft)),
+      this.snapStackY(this.stackHeight - 4),
+    );
   }
 
-  get rightRailActive(): boolean {
-    return this.feX === COL.right;
+  /** Solid OpenAI route. The active backend is where it starts. */
+  get aiSolidPoints(): string {
+    const { aiWidth: width, aiHeight: height } = this;
+    if (width === 0 || height <= ROUTE_LEG) {
+      return '';
+    }
+    const leftX = this.snapAiX(columnX(width, true));
+    const rightX = this.snapAiX(columnX(width, false));
+    const top = this.snapAiY(0);
+    const joint = top + this.routeLeg + ROUTE_RING;
+    const base = joint + this.routeLeg - ROUTE_ARROW;
+    return this.backendOnLeft
+      ? `${leftX},${top} ${leftX},${base}`
+      : `${rightX},${top} ${rightX},${joint} ${leftX},${joint} ${leftX},${base}`;
+  }
+
+  /** Dashed S3 route, same stroke width as the solid route. */
+  get aiDashedPoints(): string {
+    if (!this.aiSolidPoints) {
+      return '';
+    }
+    const leftX = this.snapAiX(columnX(this.aiWidth, true));
+    const rightX = this.snapAiX(columnX(this.aiWidth, false));
+    const joint = this.snapAiY(0) + this.routeLeg + ROUTE_RING;
+    const base = joint + this.routeLeg - ROUTE_ARROW;
+    return this.backendOnLeft
+      ? `${leftX},${joint} ${rightX},${joint} ${rightX},${base}`
+      : `${rightX},${joint} ${rightX},${base}`;
+  }
+
+  get aiJunction(): { x: number; y: number } | null {
+    if (!this.aiSolidPoints) {
+      return null;
+    }
+    return {
+      x: this.snapAiX(columnX(this.aiWidth, this.backendOnLeft)),
+      y: this.snapAiY(0) + this.routeLeg + ROUTE_RING,
+    };
+  }
+
+  get aiLeftArrow(): string {
+    return this.aiSolidPoints
+      ? arrowPoints(
+          this.snapAiX(columnX(this.aiWidth, true)),
+          this.snapAiY(0) + this.routeLeg + ROUTE_RING + this.routeLeg,
+        )
+      : '';
+  }
+
+  get aiRightArrow(): string {
+    return this.aiSolidPoints
+      ? arrowPoints(
+          this.snapAiX(columnX(this.aiWidth, false)),
+          this.snapAiY(0) + this.routeLeg + ROUTE_RING + this.routeLeg,
+        )
+      : '';
   }
 
   get activeStackLabel(): string {
@@ -416,6 +597,44 @@ export class UnderTheHood {
     }
     this.stickyTech = false;
     this.openTechLabel = null;
+  }
+
+  private snapStackX(css: number): number {
+    return snapToDevice(this.stackOrigin.left, css, this.routeDpr, this.routeDeviceStroke);
+  }
+
+  private snapStackY(css: number): number {
+    return snapToDevice(this.stackOrigin.top, css, this.routeDpr, this.routeDeviceStroke);
+  }
+
+  private snapAiX(css: number): number {
+    return snapToDevice(this.aiOrigin.left, css, this.routeDpr, this.routeDeviceStroke);
+  }
+
+  private snapAiY(css: number): number {
+    return snapToDevice(this.aiOrigin.top, css, this.routeDpr, this.routeDeviceStroke);
+  }
+
+  private measureRoutes(): void {
+    const route = this.routeLines?.nativeElement;
+    const ai = this.aiLines?.nativeElement;
+    const { stroke, device, dpr } = deviceStrokeWidth();
+    this.routeStroke = stroke;
+    this.routeLeg = Math.round(ROUTE_LEG * dpr) / dpr;
+    this.routeDpr = dpr;
+    this.routeDeviceStroke = device;
+    if (route) {
+      const rect = route.getBoundingClientRect();
+      this.stackOrigin = { left: rect.left, top: rect.top };
+      this.stackWidth = route.clientWidth;
+      this.stackHeight = route.clientHeight;
+    }
+    if (ai) {
+      const rect = ai.getBoundingClientRect();
+      this.aiOrigin = { left: rect.left, top: rect.top };
+      this.aiWidth = ai.clientWidth;
+      this.aiHeight = ai.clientHeight;
+    }
   }
 
   private clearTechCloseTimer(): void {
