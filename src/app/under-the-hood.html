@@ -31,12 +31,11 @@
         content sync publishes a new revision (usually within about a minute), so edits go live
         without a redeploy. Each turn builds the system prompt from those notes — prompt grounding,
         not RAG. The API appends only the latest question to a JSONL log and does not keep a
-        transcript database. A short-lived counter per network address limits how often chat and
-        Ask Ben can be called. It is not a transcript. Optional
-        <span class="hood-mono">?for=</span> audience overlays tailor
-        the chat for a company or role by re-ranking approved facts only. If a topic is not covered,
-        the assistant says so instead of inventing details, and you can send that question to the
-        real Ben.
+        transcript database. A short-lived counter per network address limits how often chat and Ask
+        Ben can be called. It is not a transcript. Optional
+        <span class="hood-mono">?for=</span> audience overlays tailor the chat for a company or role
+        by re-ranking approved facts only. If a topic is not covered, the assistant says so instead
+        of inventing details, and you can send that question to the real Ben.
       </p>
     </div>
 
@@ -111,31 +110,50 @@
                       <ng-container *ngTemplateOutlet="externalMark"></ng-container>
                     </a>
                     <span class="hood-openapi-divider" aria-hidden="true"></span>
-                    <a
-                      class="hood-card-repo"
-                      [href]="apiReferenceUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <svg
-                        class="hood-doc-mark"
-                        viewBox="0 0 24 24"
-                        aria-hidden
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
+                    <span class="hood-api-reference">
+                      <button
+                        type="button"
+                        class="hood-api-reference-button"
+                        [class.is-open]="apiReferenceOpen"
+                        [attr.aria-expanded]="apiReferenceOpen"
+                        aria-controls="hood-api-reference-tip"
+                        [attr.aria-label]="'API reference. ' + apiReferenceNote"
+                        (click)="toggleApiReference()"
+                        (mouseenter)="showApiReference()"
+                        (mouseleave)="hideApiReferenceSoon()"
+                        (focus)="showApiReference()"
+                        (blur)="hideApiReferenceSoon()"
                       >
-                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                        <path d="M10 9H8" />
-                        <path d="M16 13H8" />
-                        <path d="M16 17H8" />
-                      </svg>
-                      <span>API reference</span>
-                      <ng-container *ngTemplateOutlet="externalMark"></ng-container>
-                    </a>
+                        <svg
+                          class="hood-doc-mark"
+                          viewBox="0 0 24 24"
+                          aria-hidden
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                          <path d="M10 9H8" />
+                          <path d="M16 13H8" />
+                          <path d="M16 17H8" />
+                        </svg>
+                        <span>API reference</span>
+                      </button>
+                      @if (apiReferenceOpen) {
+                        <span
+                          class="hood-api-reference-tip"
+                          id="hood-api-reference-tip"
+                          role="tooltip"
+                          (mouseenter)="showApiReference()"
+                          (mouseleave)="hideApiReferenceSoon()"
+                        >
+                          {{ apiReferenceNote }}
+                        </span>
+                      }
+                    </span>
                   </div>
                 </div>
                 <p class="hood-detail">One API specification for both frontends and backends.</p>
