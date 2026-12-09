@@ -107,6 +107,35 @@ describe('readChatStream', () => {
     );
   });
 
+  it('rejects a response that has no body', async () => {
+    await expect(
+      readChatStream({ ok: true, status: 200, body: null } as Response, () => {}),
+    ).rejects.toThrow(/unexpected/i);
+  });
+
+  it('skips a block with no data and throws on an error event', async () => {
+    const ignored: string[] = [];
+    const body = [
+      ': keep-alive',
+      '',
+      'event: ping',
+      'data: {}',
+      '',
+      'event: token',
+      '',
+      'event: token',
+      'data: {}',
+      '',
+      'event: error',
+      'data: {}',
+      '',
+    ].join('\n');
+    await expect(
+      readChatStream(new Response(`${body}\n`, { status: 200 }), (text) => ignored.push(text)),
+    ).rejects.toThrow(/unexpected/i);
+    expect(ignored).toEqual([]);
+  });
+
   it('rejects when the stream ends without done', async () => {
     const body = 'event: token\ndata: {"text":"Hi"}\n\n';
     await expect(readChatStream(new Response(body, { status: 200 }), () => {})).rejects.toThrow(
@@ -141,6 +170,22 @@ describe('streamChat', () => {
       audience: 'fixture-co',
     });
   });
+
+  it('omits the audience when the caller does not pass one', async () => {
+    let body = '';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        body = String(init?.body ?? '');
+        return new Response('event: done\ndata: {}\n\n', { status: 200 });
+      }),
+    );
+    await streamChat('http://127.0.0.1:8099', [{ role: 'user', content: 'Hi' }], () => {});
+    await streamChat('http://127.0.0.1:8099', [{ role: 'user', content: 'Hi' }], () => {}, {
+      audienceId: '  ',
+    });
+    expect(JSON.parse(body)).toEqual({ messages: [{ role: 'user', content: 'Hi' }] });
+  });
 });
 
 describe('submitAskBen', () => {
@@ -174,5 +219,26 @@ describe('submitAskBen', () => {
     await expect(
       submitAskBen('http://127.0.0.1:8099', { question: 'Where?', reply: 'Not in my notes.' }),
     ).rejects.toThrow(/our side/i);
+  });
+
+  it('uses the review acknowledgement when the body is not an id and a message', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 })),
+    );
+    await expect(
+      submitAskBen('http://127.0.0.1:8099', { question: 'Where?', reply: 'Not in my notes.' }),
+    ).resolves.toEqual({
+      id: '',
+      message: 'Thanks — this was sent to Ben to review.',
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('null', { status: 200 })),
+    );
+    await expect(
+      submitAskBen('http://127.0.0.1:8099', { question: 'Where?', reply: 'Not in my notes.' }),
+    ).resolves.toMatchObject({ id: '' });
   });
 });

@@ -87,7 +87,7 @@ function unwrapInlineMarkdown(text: string): string {
 }
 
 function withoutPartialHeading(lines: string[]): string {
-  const last = lines[lines.length - 1]?.trim() ?? '';
+  const last = lines[lines.length - 1].trim();
   if (isPartialReplyPromptHeading(last)) {
     return lines.slice(0, -1).join('\n').trimEnd();
   }

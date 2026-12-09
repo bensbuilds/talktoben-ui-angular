@@ -239,11 +239,30 @@ describe('devtools probes', () => {
     );
     expect(devtoolsProbeRequest({ ...baseInput, id: 'chat', chatMessage: ' ' })).toBeNull();
     expect(devtoolsProbeRequest({ ...baseInput, id: 'ask-ben', askReply: '' })).toBeNull();
+    expect(devtoolsProbeRequest({ ...baseInput, id: 'ask-ben', askQuestion: ' ' })).toBeNull();
+    expect(devtoolsProbeRequest({ ...baseInput, id: 'profile', audienceId: '' })?.url).toBe(
+      'https://api.example.test/api/profile',
+    );
+    const withoutAudience = devtoolsProbeRequest({ ...baseInput, id: 'chat', audienceId: ' ' });
+    expect(JSON.parse(withoutAudience?.body ?? '')).toEqual({
+      messages: [{ role: 'user', content: 'Hi' }],
+    });
     const chat = devtoolsProbeRequest({ ...baseInput, id: 'chat' });
     expect(JSON.parse(chat?.body ?? '')).toEqual({
       messages: [{ role: 'user', content: 'Hi' }],
       audience: 'seesaw',
     });
+  });
+
+  it('omits the method flag and body for a GET', () => {
+    expect(
+      curlForProbe({
+        id: 'health',
+        method: 'GET',
+        url: 'https://api.example.test/health',
+        headers: {},
+      }),
+    ).toBe('curl.exe -sS "https://api.example.test/health"');
   });
 
   it('quotes a PowerShell curl command', () => {
@@ -342,5 +361,33 @@ describe('runDevtoolsProbe', () => {
     expect(unreadable.body).toBe('cut off');
     expect(isAbortError(new DOMException('stopped', 'AbortError'))).toBe(true);
     expect(isAbortError(new Error('other'))).toBe(false);
+
+    await expect(
+      runDevtoolsProbe(request, async () => {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          text: async () => {
+            throw new DOMException('stopped', 'AbortError');
+          },
+        } as unknown as Response;
+      }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+
+    const unnamed = await runDevtoolsProbe(request, async () => {
+      throw 'offline';
+    });
+    expect(unnamed.body).toBe('The request failed.');
+  });
+
+  it('does nothing when window is missing', () => {
+    const saved = globalThis.window;
+    vi.stubGlobal('window', undefined);
+    try {
+      openDevtoolsPanel();
+    } finally {
+      vi.stubGlobal('window', saved);
+    }
   });
 });

@@ -44,6 +44,16 @@ function columnX(width: number, onLeft: boolean): number {
   return onLeft ? span : width - span;
 }
 
+/** Next.js draws its route down the left side. This Angular host draws it down the right. */
+export function routeOnLeftFor(frontend: 'next' | 'angular'): boolean {
+  return frontend === 'next';
+}
+
+/** Outer rail x, on the active frontend's side and inside the stroke. */
+export function outerRailX(width: number, onLeft: boolean): number {
+  return onLeft ? 1 : Math.max(1, width - 1);
+}
+
 /** A bit under 2 CSS pixels, in whole device pixels, so every segment paints the same width. */
 function deviceStrokeWidth(): { stroke: number; device: number; dpr: number } {
   const dpr = window.devicePixelRatio || 1;
@@ -99,8 +109,14 @@ const API_REPOS: Record<ApiBackend, GithubRepo> = {
   python: githubRepo('talktoben-api-python'),
 };
 
-function frontendLabel(frontend: 'next' | 'angular'): string {
+/** Display name for a frontend box in the diagram. */
+export function frontendLabel(frontend: 'next' | 'angular'): string {
   return frontend === 'next' ? 'Next.js' : 'Angular';
+}
+
+/** Whether this Angular build is showing `frontend` as the active twin. */
+export function frontendIsActive(frontend: 'next' | 'angular'): boolean {
+  return frontend === ACTIVE_FRONTEND;
 }
 
 function backendLabel(backend: ApiBackend): string {
@@ -281,7 +297,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
 
   /** Active frontend card is the left column on the Next.js host and the right column here. */
   get routeOnLeft(): boolean {
-    return ACTIVE_FRONTEND === 'next';
+    return routeOnLeftFor(ACTIVE_FRONTEND);
   }
 
   /** Go is the left backend card. Python is the right one. */
@@ -364,7 +380,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     }
     const feX = this.snapStackX(columnX(width, this.routeOnLeft));
     const beX = this.snapStackX(columnX(width, this.backendOnLeft));
-    const railX = this.snapStackX(this.routeOnLeft ? 1 : Math.max(1, width - 1));
+    const railX = this.snapStackX(outerRailX(width, this.routeOnLeft));
     const top = this.snapStackY(0);
     const legY = top + this.routeLeg;
     const tipY = this.snapStackY(height - 4);
@@ -455,7 +471,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
         title: 'Next.js',
         subtitle: 'React 19 · TypeScript',
         logo: 'next',
-        active: ACTIVE_FRONTEND === 'next',
+        active: frontendIsActive('next'),
         href: hrefForNextTwin(pageHrefForBackend),
         switchLabel: 'Open Next.js frontend',
         repo: UI_REPO,
@@ -465,7 +481,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
         title: 'Angular',
         subtitle: 'TypeScript',
         logo: 'angular',
-        active: ACTIVE_FRONTEND === 'angular',
+        active: frontendIsActive('angular'),
         href: hrefWithHashAndUpdates(pageHref, HOOD_HASH),
         switchLabel: 'Stay on Angular frontend',
         repo: ANGULAR_REPO,
@@ -555,11 +571,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     }
     this.clearTechCloseTimer();
     this.techCloseTimer = setTimeout(() => {
-      // Re-check sticky in case a click made the tip sticky during the delay.
-      if (this.stickyTech) {
-        this.techCloseTimer = null;
-        return;
-      }
+      // A click pins the tip and clears this timer, so a firing timer is still a hover.
       this.openTechLabel = null;
       this.techCloseTimer = null;
     }, 100);

@@ -22,7 +22,7 @@ export function typingStep(text: string, count: number): { next: number; delay: 
   if (count >= text.length) {
     return null;
   }
-  const nextChar = text[count] ?? '';
+  const nextChar = text.charAt(count);
   const isPause = nextChar === '\n' || PUNCTUATION.test(nextChar);
   const step = isPause || nextChar === ' ' ? 1 : 2;
   return { next: Math.min(count + step, text.length), delay: typingDelay(nextChar) };

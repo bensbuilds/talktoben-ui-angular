@@ -35,13 +35,13 @@ Playwright starts the fixture and Next.js on port 3100, then compares the two pa
 
 ```bash
 pnpm docs:check
-pnpm test
+pnpm exec ng test --watch=false
 pnpm build
 ```
 
 `pnpm docs:check` requires a file summary and a comment on every export in `src/app`.
 
-Unit tests cover the SSE parser, profile check, and theme choice. The browser suite covers the visitor flows.
+Unit tests cover `src/app` and must stay at 100% statements, branches, functions, and lines. `pnpm exec ng test --watch=false` fails when that drops. `src/main.ts` and `src/environments` are the bootstrap and the build-time API URLs, so they sit outside that gate. The browser suite covers the visitor flows.
 
 ## Deploy
 

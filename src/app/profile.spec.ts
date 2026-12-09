@@ -135,6 +135,78 @@ describe('fetchProfile errors', () => {
     vi.unstubAllGlobals();
   });
 
+  it('rejects an HTTP error and a body that is not an object', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 502 })),
+    );
+    await expect(fetchProfile('http://127.0.0.1:8099')).rejects.toThrow(/HTTP 502/);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('null', { status: 200 })),
+    );
+    await expect(fetchProfile('http://127.0.0.1:8099')).rejects.toThrow(/does not understand/);
+  });
+
+  it('rejects a profile that fails a field check and keeps a valid project', async () => {
+    const invalid: unknown[] = [
+      { ...profile, displayName: 1 },
+      { ...profile, headline: 1 },
+      { ...profile, location: 1 },
+      { ...profile, summary: 1 },
+      { ...profile, photoUrl: 1 },
+      { ...profile, disclosure: 1 },
+      { ...profile, placeholder: 'no' },
+      { ...profile, focusAreas: [null] },
+      { ...profile, focusAreas: [{ title: 1, detail: 'x' }] },
+      { ...profile, skills: 'TypeScript' },
+      { ...profile, skills: [1] },
+      { ...profile, starters: [''] },
+      { ...profile, starters: [1] },
+      { ...profile, openingMessage: ' ' },
+      { ...profile, links: null },
+      { ...profile, projects: 'nope' },
+      { ...profile, projects: [null] },
+      { ...profile, projects: [{ id: ' ', name: 'N', url: 'https://x.test', summary: 'S' }] },
+      { ...profile, projects: [{ id: 'p', name: ' ', url: 'https://x.test', summary: 'S' }] },
+      { ...profile, projects: [{ id: 'p', name: 'N', url: ' ', summary: 'S' }] },
+      { ...profile, projects: [{ id: 'p', name: 'N', url: 'https://x.test', summary: ' ' }] },
+      { ...profile, audience: { id: 'ok', label: 'L' } },
+    ];
+    for (const body of invalid) {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(JSON.stringify(body), { status: 200 })),
+      );
+      await expect(fetchProfile('http://127.0.0.1:8099')).rejects.toThrow(/does not understand/);
+    }
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              ...profile,
+              projects: [
+                {
+                  id: 'site',
+                  name: 'Fixture',
+                  url: 'https://fixture.example.invalid',
+                  summary: 'A fixture site.',
+                },
+              ],
+            }),
+            { status: 200 },
+          ),
+      ),
+    );
+    await expect(fetchProfile('http://127.0.0.1:8099')).resolves.toMatchObject({
+      projects: [{ id: 'site' }],
+    });
+  });
+
   it('sanitizes network failures in production', async () => {
     vi.stubGlobal(
       'fetch',

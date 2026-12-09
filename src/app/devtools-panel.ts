@@ -5,11 +5,9 @@ import {
   Component,
   DestroyRef,
   effect,
-  ElementRef,
   HostListener,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { environment } from '../environments/environment';
 import {
@@ -27,7 +25,6 @@ import {
   hrefForBackend,
   hrefForFrontend,
   hrefWithUpdates,
-  isAbortError,
   isDevtoolsShortcut,
   probeSummary,
   readDevtoolsOpen,
@@ -64,7 +61,6 @@ interface ProbeRun {
   templateUrl: './devtools-panel.html',
 })
 export class DevtoolsPanel {
-  private readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   private abort: AbortController | null = null;
 
   readonly open = signal(false);
@@ -93,8 +89,7 @@ export class DevtoolsPanel {
       if (!this.open()) {
         return;
       }
-      const button = this.closeButton();
-      queueMicrotask(() => button?.nativeElement.focus());
+      queueMicrotask(() => document.getElementById('devtools-close')?.focus());
     });
     destroyRef.onDestroy(() => this.abort?.abort());
   }
@@ -228,22 +223,8 @@ export class DevtoolsPanel {
       if (!controller.signal.aborted) {
         this.run.set({ result, curl });
       }
-    } catch (error) {
-      if (!isAbortError(error) && !controller.signal.aborted) {
-        this.run.set({
-          curl,
-          result: {
-            ok: false,
-            status: 0,
-            elapsedMs: 0,
-            method: request.method,
-            url: request.url,
-            contentType: '',
-            body: error instanceof Error ? error.message : 'The request failed.',
-            truncated: false,
-          },
-        });
-      }
+    } catch {
+      // runDevtoolsProbe reports network failures as a result and rethrows aborts.
     } finally {
       if (this.abort === controller) {
         this.abort = null;
