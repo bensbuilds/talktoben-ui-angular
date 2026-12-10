@@ -433,8 +433,6 @@
   >
     @if (card.active) {
       <span class="hood-card-badge">Active</span>
-    } @else if (card.href) {
-      <span class="hood-card-badge hood-card-badge-switch">Switch</span>
     }
     @if (card.href) {
       <a
@@ -449,6 +447,10 @@
           <span class="hood-title">{{ card.title }}</span>
           <span class="hood-detail">{{ card.subtitle }}</span>
         </span>
+        @if (!card.active) {
+          <!-- The badge sits on top of this link. Keep it inside so Switch itself navigates. -->
+          <span class="hood-card-badge hood-card-badge-switch">Switch</span>
+        }
         <span class="sr-only"> — {{ card.switchLabel }}</span>
       </a>
     } @else {

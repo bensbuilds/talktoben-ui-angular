@@ -78,7 +78,7 @@ type CssBox = { left: number; top: number; width: number; height: number };
 /** Drawn phone routes, in diagram coordinates. */
 export type PhoneDiagramRoutes = {
   stack: string;
-  /** Arrowhead polygon. Points left into a card that has another card beneath it. */
+  /** Arrowhead polygon. Points left into the active backend. */
   stackArrow: string;
   stackArrowX: number;
   stackArrowTip: number;
@@ -94,8 +94,6 @@ export type PhoneDiagramRoutes = {
   timingY: number;
 };
 
-/** A backend card farther than this above the AI row has another card beneath it. */
-const PHONE_DIRECT_GAP = 160;
 /** Room for the arrow shaft between the knowledge fork and the AI cards. */
 const PHONE_FORK_CLEARANCE = 20;
 /** Keep the timing label to the right of the junction ring and clear of the side rail. */
@@ -109,9 +107,8 @@ const PHONE_CORNER_CLEAR = 20;
 
 /**
  * Phone routes for one measured diagram.
- * The stack rail sits in the right padding. It arrows into the top of the active backend,
- * unless another backend card sits beneath it: then the arrow meets that card's right side
- * and the knowledge line leaves the lower right side of the same card. The fork runs to OpenAI and S3.
+ * The stack rail sits in the right padding. It arrows into the right side of the active backend,
+ * and the knowledge line leaves that card's lower right side. The fork runs to OpenAI and S3.
  * Returns null when the boxes are not laid out yet.
  */
 export function phoneDiagramRoutes(
@@ -136,7 +133,6 @@ export function phoneDiagramRoutes(
   const railX = origin.width - gutter;
   const startX = xAt(frontend, 1);
   const startY = yAt(frontend, 0.5);
-  const endX = xAt(backend, 0.5);
   const tipY = yAt(backend, 0);
   const baseY = tipY - ROUTE_ARROW;
   const aiTop = Math.min(yAt(openai, 0), yAt(s3, 0));
@@ -150,7 +146,6 @@ export function phoneDiagramRoutes(
   const s3X = xAt(s3, 0.5);
   const solidBase = yAt(openai, 0) - ROUTE_ARROW;
   const dashedBase = yAt(s3, 0) - ROUTE_ARROW;
-  const beside = aiTop - beBottom >= PHONE_DIRECT_GAP;
   const cardRight = Math.round(xAt(backend, 1));
   const enterY = Math.round(yAt(backend, PHONE_SIDE_ENTER));
   const leaveY = Math.round(
@@ -158,17 +153,13 @@ export function phoneDiagramRoutes(
   );
   const sideTipX = Math.min(cardRight, railX - ROUTE_ARROW);
   const neckX = sideTipX + ROUTE_ARROW;
-  const stack = beside
-    ? `${startX},${startY} ${railX},${startY} ${railX},${enterY}${neckX < railX ? ` ${neckX},${enterY}` : ''}`
-    : `${startX},${startY} ${railX},${startY} ${railX},${baseY} ${endX},${baseY}`;
-  const solid = beside
-    ? `${cardRight},${leaveY} ${railX},${leaveY} ${railX},${jointY} ${beX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`
-    : `${beX},${beBottom} ${beX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`;
+  const stack = `${startX},${startY} ${railX},${startY} ${railX},${enterY}${neckX < railX ? ` ${neckX},${enterY}` : ''}`;
+  const solid = `${cardRight},${leaveY} ${railX},${leaveY} ${railX},${jointY} ${beX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`;
   return {
     stack,
-    stackArrow: beside ? arrowPointsLeft(sideTipX, enterY) : arrowPoints(endX, tipY),
-    stackArrowX: beside ? sideTipX : endX,
-    stackArrowTip: beside ? enterY : tipY,
+    stackArrow: arrowPointsLeft(sideTipX, enterY),
+    stackArrowX: sideTipX,
+    stackArrowTip: enterY,
     solid,
     dashed: `${beX},${jointY} ${s3X},${jointY} ${s3X},${dashedBase}`,
     solidArrowX: openaiX,
