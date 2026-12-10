@@ -37,11 +37,9 @@ describe('UnderTheHood Technology Overview', () => {
       const link = rendered.debugElement.query(By.css('a.hood-mono'));
       const anchor = link.nativeElement as HTMLAnchorElement;
       expect(anchor.getAttribute('href')).toBe(
-        '/embed?for=affirm-pba-growth&backend=python&theme=light',
+        `${window.location.origin}/embed?for=affirm-pba-growth&backend=python&theme=light`,
       );
-      expect(anchor.textContent?.trim()).toBe(
-        '/embed?for=affirm-pba-growth&backend=python&theme=light',
-      );
+      expect(anchor.textContent?.trim()).toBe('/embed');
     } finally {
       window.history.replaceState(null, '', '/');
     }
