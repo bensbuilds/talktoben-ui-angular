@@ -569,9 +569,9 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** Embed route with the audience, backend, and theme query keys from this page. */
+  /** Absolute embed URL with this page's audience, backend, and theme query keys. */
   get embedHref(): string {
-    return embedPath(window.location.search);
+    return new URL(embedPath(window.location.search), window.location.href).href;
   }
 
   openDeveloperTools(): void {

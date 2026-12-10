@@ -2043,10 +2043,6 @@ html.light .error {
   border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
-.hood-section-narrow {
-  max-width: 48rem;
-}
-
 .hood-section > p:not(.hood-subheading) {
   margin-top: 0.5rem;
 }
