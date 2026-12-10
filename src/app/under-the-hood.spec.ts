@@ -174,8 +174,9 @@ describe('UnderTheHood Technology Overview', () => {
     const s3 = { left: 188, top: 700, width: 160, height: 100 };
     const direct = phoneDiagramRoutes(origin, 6, frontend, python, openai, s3);
     expect(direct?.stack.startsWith('348,100')).toBe(true);
-    expect(direct?.solid.startsWith('180,640')).toBe(true);
-    expect(direct?.solid).not.toContain('354,640');
+    expect(direct?.stack.endsWith('354,556')).toBe(true);
+    expect(direct?.stackArrow).toBe('354,551 354,561 347,556');
+    expect(direct?.solid.startsWith('348,620')).toBe(true);
     expect(direct !== null && direct.timingX > direct.junctionX).toBe(true);
     const go = { left: 12, top: 360, width: 336, height: 110 };
     const around = phoneDiagramRoutes(origin, 6, frontend, go, openai, s3);
@@ -277,7 +278,7 @@ describe('UnderTheHood Technology Overview', () => {
         },
       }) as DOMRect;
     document.body.append(diagram);
-    expect(readPhoneRoutes(diagram, true, 'angular', 'python')?.stack).toContain('348,513');
+    expect(readPhoneRoutes(diagram, true, 'angular', 'python')?.stack).toContain('348,556');
     expect(readPhoneRoutes(diagram, true, 'angular', 'go')?.solid).toContain('348,450 348,450');
     diagram.remove();
     window.matchMedia = originalMatch;
