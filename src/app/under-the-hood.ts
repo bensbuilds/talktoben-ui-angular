@@ -453,6 +453,19 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
       : `${rightX},${joint} ${rightX},${base}`;
   }
 
+  /** Point just above the dashed S3 run, where the timing label sits. */
+  get aiTimingAnchor(): { x: number; y: number } | null {
+    if (!this.aiJunction) {
+      return null;
+    }
+    const leftX = this.snapAiX(columnX(this.aiWidth, true));
+    const rightX = this.snapAiX(columnX(this.aiWidth, false));
+    return {
+      x: this.backendOnLeft ? (leftX + rightX) / 2 : rightX,
+      y: this.aiJunction.y,
+    };
+  }
+
   get aiJunction(): { x: number; y: number } | null {
     if (!this.aiSolidPoints) {
       return null;
@@ -552,7 +565,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
       },
       {
         title: 'Amazon S3',
-        subtitle: 'Knowledge loading · API memory',
+        subtitle: 'Knowledge bundle storage',
         logo: 'aws',
         active: false,
         why: 'Private Markdown and profile JSON sync into S3, then load into API memory on a content revision — not fetched per chat turn. Sometimes a few files are all you need.',
