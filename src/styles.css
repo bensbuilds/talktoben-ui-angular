@@ -1505,9 +1505,11 @@ html.light .error {
 }
 
 .hood-card-badge-switch {
+  /* Painted above the heading link. Ignore hits so Switch still opens that service. */
   border-color: transparent;
   background: transparent;
   color: var(--muted-foreground);
+  pointer-events: none;
 }
 
 .hood-card-heading {

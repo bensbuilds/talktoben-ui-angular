@@ -49,14 +49,15 @@ describe('UnderTheHood Technology Overview', () => {
     }
   });
 
-  it('uses the Switch label to open that service', () => {
+  it('keeps Switch beside the link that opens that service', () => {
     const badges = fixture.debugElement.queryAll(By.css('.hood-card-badge-switch'));
     expect(badges.length).toBeGreaterThan(0);
     for (const badge of badges) {
-      const link = badge.parent?.nativeElement as HTMLAnchorElement;
-      expect(link.tagName).toBe('A');
-      expect(link.getAttribute('href')).toBeTruthy();
-      expect(link.textContent).toContain('Switch');
+      const card = badge.parent?.nativeElement as HTMLElement;
+      expect(card.classList.contains('hood-card')).toBe(true);
+      const link = card.querySelector('a.hood-card-heading');
+      expect(link?.getAttribute('href')).toBeTruthy();
+      expect(badge.nativeElement.closest('a')).toBeNull();
     }
   });
 
