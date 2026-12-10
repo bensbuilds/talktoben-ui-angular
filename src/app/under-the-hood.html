@@ -62,12 +62,12 @@
             <div #routeLines class="hood-route-lines" aria-hidden="true">
               @if (stackPoints) {
                 <svg class="hood-route-svg" aria-hidden="true">
-                  <polyline
-                    [attr.points]="stackPoints"
+                  <path
+                    [attr.d]="routePath(stackPoints)"
                     fill="none"
                     stroke="var(--diagram-line)"
                     [attr.stroke-width]="routeStroke"
-                    stroke-linejoin="miter"
+                    stroke-linejoin="round"
                     stroke-linecap="butt"
                   />
                   <polygon [attr.points]="stackArrow" fill="var(--diagram-line)" />
@@ -190,20 +190,20 @@
             <div #aiLines class="hood-ai-lines">
               @if (aiSolidPoints) {
                 <svg class="hood-route-svg" aria-hidden="true">
-                  <polyline
-                    [attr.points]="aiSolidPoints"
+                  <path
+                    [attr.d]="routePath(aiSolidPoints)"
                     fill="none"
                     stroke="var(--diagram-line)"
                     [attr.stroke-width]="routeStroke"
-                    stroke-linejoin="miter"
+                    stroke-linejoin="round"
                     stroke-linecap="butt"
                   />
-                  <polyline
-                    [attr.points]="aiDashedPoints"
+                  <path
+                    [attr.d]="routePath(aiDashedPoints)"
                     fill="none"
                     stroke="var(--diagram-line)"
                     [attr.stroke-width]="routeStroke"
-                    stroke-linejoin="miter"
+                    stroke-linejoin="round"
                     stroke-linecap="butt"
                     stroke-dasharray="4 3"
                   />

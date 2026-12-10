@@ -38,6 +38,8 @@ const ROUTE_RING = 4;
 const ROUTE_ARROW = 7;
 /** Diagram grid gap (`gap-2` / 0.5rem). */
 const COLUMN_GAP = 8;
+/** How far a corner eases off the sharp turn. Small next to the 26px legs. */
+const ROUTE_CORNER = 6;
 
 function columnX(width: number, onLeft: boolean): number {
   const span = (width - COLUMN_GAP) / 4;
@@ -65,6 +67,52 @@ function snapToDevice(origin: number, css: number, dpr: number, deviceStroke: nu
   const device = (origin + css) * dpr;
   const aligned = deviceStroke % 2 === 0 ? Math.round(device) : Math.floor(device) + 0.5;
   return Math.round(((aligned - origin * dpr) / dpr) * 1000) / 1000;
+}
+
+function routeCoord(value: number): string {
+  return String(Math.round(value * 1000) / 1000);
+}
+
+/** Orthogonal route as an SVG path, with a short curve at each corner. */
+export function roundedRoutePath(points: string): string {
+  const coords = points
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((pair) => {
+      const [x, y] = pair.split(',').map(Number);
+      return { x, y };
+    });
+  if (coords.length < 2) {
+    return '';
+  }
+  const parts = [`M ${routeCoord(coords[0].x)} ${routeCoord(coords[0].y)}`];
+  for (let index = 1; index < coords.length - 1; index++) {
+    const prev = coords[index - 1];
+    const curr = coords[index];
+    const next = coords[index + 1];
+    const inX = curr.x - prev.x;
+    const inY = curr.y - prev.y;
+    const outX = next.x - curr.x;
+    const outY = next.y - curr.y;
+    const inLen = Math.hypot(inX, inY);
+    const outLen = Math.hypot(outX, outY);
+    const radius = Math.min(ROUTE_CORNER, inLen / 2, outLen / 2);
+    if (radius < 0.5) {
+      parts.push(`L ${routeCoord(curr.x)} ${routeCoord(curr.y)}`);
+      continue;
+    }
+    const startX = curr.x - (inX / inLen) * radius;
+    const startY = curr.y - (inY / inLen) * radius;
+    const endX = curr.x + (outX / outLen) * radius;
+    const endY = curr.y + (outY / outLen) * radius;
+    parts.push(
+      `L ${routeCoord(startX)} ${routeCoord(startY)} Q ${routeCoord(curr.x)} ${routeCoord(curr.y)} ${routeCoord(endX)} ${routeCoord(endY)}`,
+    );
+  }
+  const last = coords[coords.length - 1];
+  parts.push(`L ${routeCoord(last.x)} ${routeCoord(last.y)}`);
+  return parts.join(' ');
 }
 
 function arrowPoints(x: number, tipY: number): string {
@@ -451,6 +499,11 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     return this.backendOnLeft
       ? `${leftX},${joint} ${rightX},${joint} ${rightX},${base}`
       : `${rightX},${joint} ${rightX},${base}`;
+  }
+
+  /** Curved SVG path for one measured route. */
+  routePath(points: string): string {
+    return roundedRoutePath(points);
   }
 
   /** Point just above the dashed S3 run, where the timing label sits. */
