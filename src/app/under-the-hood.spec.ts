@@ -5,6 +5,7 @@ import {
   frontendIsActive,
   frontendLabel,
   outerRailX,
+  roundedRoutePath,
   routeOnLeftFor,
 } from './under-the-hood';
 
@@ -156,6 +157,12 @@ describe('UnderTheHood Technology Overview', () => {
     expect(component.aiJunction).toBeNull();
     expect(component.aiLeftArrow).toBe('');
     expect(component.aiRightArrow).toBe('');
+    expect(component.aiTimingAnchor).toBeNull();
+    expect(roundedRoutePath('')).toBe('');
+    expect(roundedRoutePath('0,0')).toBe('');
+    expect(roundedRoutePath('0,0 40,0')).toBe('M 0 0 L 40 0');
+    expect(roundedRoutePath('0,0 0,0 40,0')).toContain('L 0 0');
+    expect(roundedRoutePath('0,0 40,0 40,40')).toContain('Q 40 0');
   });
 
   it('draws the Go route on the left and the Python route on the right', () => {
@@ -187,6 +194,8 @@ describe('UnderTheHood Technology Overview', () => {
     expect(component.aiSolidPoints.split(' ')).toHaveLength(2);
     expect(component.aiDashedPoints.split(' ')).toHaveLength(3);
     expect(component.aiJunction).not.toBeNull();
+    expect(component.aiTimingAnchor?.x).toBeGreaterThan(component.aiJunction?.x ?? 0);
+    fixture.detectChanges();
     expect(component.aiLeftArrow.split(' ')).toHaveLength(3);
     expect(component.aiRightArrow.split(' ')).toHaveLength(3);
     expect(component.pythonBackend).toBe(false);
@@ -201,6 +210,9 @@ describe('UnderTheHood Technology Overview', () => {
     expect(component.backendCards.find((card) => card.logo === 'python')?.active).toBe(true);
     expect(component.whoisbenHref).toContain('backend=python');
     expect(component.aiCards.every((card) => card.active === false)).toBe(true);
+    const s3 = component.aiCards.find((card) => card.logo === 'aws');
+    expect(s3?.subtitle).toBe('Knowledge bundle storage');
+    expect(component.aiTimingAnchor?.x).toBe(component.aiJunction?.x);
     expect(component.aiSolidPoints.split(' ')).toHaveLength(4);
     expect(component.aiDashedPoints.split(' ')).toHaveLength(2);
     expect(component.stackPoints.split(' ')).toHaveLength(6);

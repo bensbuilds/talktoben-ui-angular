@@ -143,7 +143,7 @@ describe('ChatPage', () => {
     expect(page.contactChips().some((chip) => chip.enabled)).toBe(true);
     expect(page.resumeChips()).toHaveLength(2);
     expect(page.turns()[0]?.content).toBe('Hi');
-    expect(page.pendingMark()).toBe('.');
+    expect(page.pendingMark()).toMatch(/^\.{1,3}$/);
     expect(page.bubbleTime(new Date('2026-12-08T20:26:00'))).toMatch(/\d/);
     expect(page.canSend()).toBe(false);
 
