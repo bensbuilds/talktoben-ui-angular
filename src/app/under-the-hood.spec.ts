@@ -4,7 +4,10 @@ import {
   UnderTheHood,
   frontendIsActive,
   frontendLabel,
+  isPhoneDiagram,
   outerRailX,
+  phoneDiagramRoutes,
+  readPhoneRoutes,
   roundedRoutePath,
   routeOnLeftFor,
 } from './under-the-hood';
@@ -163,6 +166,143 @@ describe('UnderTheHood Technology Overview', () => {
     expect(roundedRoutePath('0,0 40,0')).toBe('M 0 0 L 40 0');
     expect(roundedRoutePath('0,0 0,0 40,0')).toContain('L 0 0');
     expect(roundedRoutePath('0,0 40,0 40,40')).toContain('Q 40 0');
+
+    const origin = { left: 0, top: 0, width: 360, height: 900 };
+    const frontend = { left: 12, top: 40, width: 336, height: 120 };
+    const python = { left: 12, top: 520, width: 336, height: 120 };
+    const openai = { left: 12, top: 700, width: 160, height: 100 };
+    const s3 = { left: 188, top: 700, width: 160, height: 100 };
+    const direct = phoneDiagramRoutes(origin, 6, frontend, python, openai, s3);
+    expect(direct?.stack.startsWith('348,100')).toBe(true);
+    expect(direct?.solid.startsWith('180,640')).toBe(true);
+    expect(direct?.solid).not.toContain('354,640');
+    expect(direct !== null && direct.timingX > direct.junctionX).toBe(true);
+    const go = { left: 12, top: 360, width: 336, height: 110 };
+    const around = phoneDiagramRoutes(origin, 6, frontend, go, openai, s3);
+    expect(around?.stack.endsWith('354,393')).toBe(true);
+    expect(around?.stackArrow).toBe('354,388 354,398 347,393');
+    expect(around?.solid.startsWith('348,450')).toBe(true);
+    expect(
+      around !== null && around.stackArrowTip < Number(around.solid.split(' ')[0]?.split(',')[1]),
+    ).toBe(true);
+    const roomy = phoneDiagramRoutes(origin, 4, frontend, go, openai, s3);
+    expect(roomy?.stack.endsWith('355,393')).toBe(true);
+    expect(roomy?.stackArrow).toBe('355,388 355,398 348,393');
+    expect(roomy?.solid.startsWith('348,450 356,450')).toBe(true);
+    const low = { ...go, height: 40 };
+    expect(
+      phoneDiagramRoutes(origin, 4, frontend, low, openai, s3)?.solid.startsWith('348,384'),
+    ).toBe(true);
+    const tiny = { ...go, height: 15 };
+    expect(
+      phoneDiagramRoutes(origin, 4, frontend, tiny, openai, s3)?.solid.startsWith('348,373'),
+    ).toBe(true);
+    expect(
+      phoneDiagramRoutes(origin, 6, { ...frontend, height: 0 }, python, openai, s3),
+    ).toBeNull();
+    expect(phoneDiagramRoutes(origin, 6, { ...frontend, top: 800 }, python, openai, s3)).toBeNull();
+    expect(
+      phoneDiagramRoutes(origin, 6, frontend, { ...python, top: 680, height: 40 }, openai, s3),
+    ).toBeNull();
+
+    const originalMatch = window.matchMedia;
+    Reflect.deleteProperty(window, 'matchMedia');
+    expect(isPhoneDiagram()).toBe(false);
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent() {
+        return false;
+      },
+    })) as typeof window.matchMedia;
+    expect(isPhoneDiagram()).toBe(false);
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('639'),
+      media: query,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent() {
+        return false;
+      },
+    })) as typeof window.matchMedia;
+    expect(isPhoneDiagram()).toBe(true);
+    const diagram = document.createElement('div');
+    expect(readPhoneRoutes(null, true, 'angular', 'python')).toBeNull();
+    expect(readPhoneRoutes(diagram, false, 'angular', 'python')).toBeNull();
+    expect(readPhoneRoutes(diagram, true, 'angular', 'python')).toBeNull();
+    const place = (name: string, left: number, top: number, width: number, height: number) => {
+      const card = document.createElement('div');
+      card.dataset['diagramCard'] = name;
+      card.getBoundingClientRect = () =>
+        ({
+          left,
+          top,
+          width,
+          height,
+          right: left + width,
+          bottom: top + height,
+          x: left,
+          y: top,
+          toJSON() {
+            return {};
+          },
+        }) as DOMRect;
+      diagram.append(card);
+    };
+    place('angular', 12, 180, 336, 120);
+    place('go', 12, 360, 336, 110);
+    place('python', 12, 520, 336, 120);
+    place('openai', 12, 700, 160, 100);
+    place('s3', 188, 700, 160, 100);
+    diagram.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 360,
+        height: 900,
+        right: 360,
+        bottom: 900,
+        x: 0,
+        y: 0,
+        toJSON() {
+          return {};
+        },
+      }) as DOMRect;
+    document.body.append(diagram);
+    expect(readPhoneRoutes(diagram, true, 'angular', 'python')?.stack).toContain('348,513');
+    expect(readPhoneRoutes(diagram, true, 'angular', 'go')?.solid).toContain('348,450 348,450');
+    diagram.remove();
+    window.matchMedia = originalMatch;
+
+    component.phoneRoute = {
+      stack: '0,0 10,0',
+      stackArrow: '0,0 1,0 0,1',
+      stackArrowX: 10,
+      stackArrowTip: 20,
+      solid: '0,0 10,0',
+      dashed: '0,0 10,0',
+      solidArrowX: 4,
+      solidArrowTip: 30,
+      dashedArrowX: 16,
+      dashedArrowTip: 30,
+      junctionX: 10,
+      junctionY: 24,
+      timingX: 14,
+      timingY: 24,
+    };
+    fixture.detectChanges();
+    expect(component.arrowFor(10, 20)).toBe('5,13 15,13 10,20');
+    fixture.componentRef.setInput('apiBackend', 'python');
+    component.ngAfterViewInit();
+    expect(component.phoneRoute).toBeNull();
   });
 
   it('draws the Go route on the left and the Python route on the right', () => {

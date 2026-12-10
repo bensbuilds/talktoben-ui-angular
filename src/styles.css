@@ -298,7 +298,11 @@ textarea:focus-visible {
   background: color-mix(in srgb, var(--muted) 60%, transparent);
 }
 
-.section-menu-panel {
+.section-nav-links {
+  display: none;
+}
+
+.section-menu.is-open .section-nav-links {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
@@ -312,7 +316,7 @@ textarea:focus-visible {
   border-radius: 1.26rem;
 }
 
-.section-menu-panel a {
+.section-menu.is-open .section-nav-link {
   padding: 0.625rem 0.75rem;
   color: var(--foreground);
   font-size: 0.875rem;
@@ -322,7 +326,7 @@ textarea:focus-visible {
   transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.section-menu-panel a:hover {
+.section-menu.is-open .section-nav-link:hover {
   background: var(--muted);
 }
 
@@ -977,9 +981,9 @@ aside {
 
 .chips {
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.25rem;
   align-items: stretch;
-  margin-top: 0.625rem;
+  margin-top: 0.75rem;
 }
 
 .chip {
@@ -1044,6 +1048,10 @@ button.chip:focus-visible {
 
 .chip-icon.tone-docx {
   color: var(--icon-word);
+}
+
+.chip-split {
+  margin-top: 0.75rem;
 }
 
 .resume-bar {
@@ -1413,6 +1421,7 @@ html.light .error {
 }
 
 .hood-diagram {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -1960,15 +1969,59 @@ html.light .error {
 }
 
 .hood-ai-mobile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  color: var(--muted-foreground);
-  font-size: 0.65rem;
-  line-height: 1.25rem;
-  text-align: center;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hood-phone-routes {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hood-phone-routes .hood-route-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (max-width: 639px) {
+  [data-region='hood-lane-ai'] .hood-lane-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hood-route-body {
+    /* Match the 1rem under the contract card, above Backend Implementations. */
+    padding-top: 1rem;
+  }
+
+  .hood-stack-ai {
+    /* The diagram gap is 0.5rem; this makes the same 1rem above AI & Knowledge. */
+    margin-top: 0.5rem;
+  }
+
+  .hood-diagram {
+    padding-right: 1.75rem;
+  }
+
+  [data-region='hood-lane-ai'] > .hood-lane-label {
+    /* Timing label shares this row. The fork sits just under it. */
+    margin-bottom: 2rem;
+  }
+
+  .hood-phone-routes .hood-ai-timing {
+    transform: translate(0, calc(-100% - 6px));
+    font-size: 0.6rem;
+  }
 }
 
 .hood-ai-mobile p {
@@ -2319,7 +2372,8 @@ html.light .error {
   }
 
   .hood-route-mobile,
-  .hood-ai-mobile {
+  .hood-ai-mobile,
+  .hood-phone-routes {
     display: none;
   }
 
@@ -2709,8 +2763,58 @@ html.light .error {
     padding-left: 2rem;
   }
 
-  .section-menu {
+  .menu-button {
     display: none;
+  }
+
+  /* Text links replace the three-line menu, matching whoisben.dev and Next.
+     The tick is a border centered on the 1.1rem gap; a transformed 1px fill
+     lands on different subpixels per link. */
+  .section-nav-links,
+  .section-menu.is-open .section-nav-links {
+    position: static;
+    z-index: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    gap: 0.2rem 1.1rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .section-nav-link,
+  .section-menu.is-open .section-nav-link {
+    position: relative;
+    padding: 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    text-decoration: none;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .section-nav-link:hover,
+  .section-menu.is-open .section-nav-link:hover {
+    color: var(--foreground);
+    background: transparent;
+  }
+
+  .section-nav-link + .section-nav-link::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.55rem - 0.5px);
+    width: 0;
+    height: 1.15rem;
+    margin-top: -0.575rem;
+    pointer-events: none;
+    border-left: 1px solid var(--rule);
   }
 
   .header-bar {

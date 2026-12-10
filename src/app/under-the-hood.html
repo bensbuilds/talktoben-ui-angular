@@ -43,7 +43,62 @@
     <figure class="hood-figure" aria-label="TalkToBen architecture">
       <figcaption class="hood-heading">Architecture</figcaption>
 
-      <div class="hood-diagram" data-region="hood-diagram">
+      <div #diagramRoot class="hood-diagram" data-region="hood-diagram">
+        @if (phoneRoute) {
+          <div class="hood-phone-routes" aria-hidden="true">
+            <svg class="hood-route-svg" aria-hidden="true">
+              <path
+                [attr.d]="routePath(phoneRoute.stack)"
+                fill="none"
+                stroke="var(--diagram-line)"
+                [attr.stroke-width]="routeStroke"
+                stroke-linejoin="round"
+                stroke-linecap="butt"
+              />
+              <polygon [attr.points]="phoneRoute.stackArrow" fill="var(--diagram-line)" />
+              <path
+                [attr.d]="routePath(phoneRoute.solid)"
+                fill="none"
+                stroke="var(--diagram-line)"
+                [attr.stroke-width]="routeStroke"
+                stroke-linejoin="round"
+                stroke-linecap="butt"
+              />
+              <path
+                [attr.d]="routePath(phoneRoute.dashed)"
+                fill="none"
+                stroke="var(--diagram-line)"
+                [attr.stroke-width]="routeStroke"
+                stroke-linejoin="round"
+                stroke-linecap="butt"
+                stroke-dasharray="4 3"
+              />
+              <circle
+                [attr.cx]="phoneRoute.junctionX"
+                [attr.cy]="phoneRoute.junctionY"
+                r="4"
+                fill="var(--background)"
+                stroke="var(--diagram-line)"
+                [attr.stroke-width]="routeStroke"
+              />
+              <polygon
+                [attr.points]="arrowFor(phoneRoute.solidArrowX, phoneRoute.solidArrowTip)"
+                fill="var(--diagram-line)"
+              />
+              <polygon
+                [attr.points]="arrowFor(phoneRoute.dashedArrowX, phoneRoute.dashedArrowTip)"
+                fill="var(--diagram-line)"
+              />
+            </svg>
+            <p
+              class="hood-ai-timing"
+              [style.left.px]="phoneRoute.timingX"
+              [style.top.px]="phoneRoute.timingY"
+            >
+              Startup load · Background refresh
+            </p>
+          </div>
+        }
         <div class="hood-stack">
           <div class="hood-lane" data-region="hood-lane-frontend">
             <p class="hood-lane-label">Frontend Implementations</p>
@@ -57,9 +112,6 @@
           </div>
 
           <div class="hood-route">
-            <div class="hood-route-mobile">
-              <p class="hood-active-stack">{{ activeStackLabel }}</p>
-            </div>
             <div #routeLines class="hood-route-lines" aria-hidden="true">
               @if (stackPoints) {
                 <svg class="hood-route-svg" aria-hidden="true">
@@ -375,6 +427,7 @@
 <ng-template #diagramCard let-card>
   <div
     class="hood-card"
+    [attr.data-diagram-card]="card.node"
     [class.hood-card-active]="card.active"
     [class.hood-card-invite]="!!card.href && !card.active"
     [attr.aria-current]="card.active ? 'true' : null"
