@@ -6,6 +6,7 @@ describe('application routes', () => {
     expect(routes.map((route) => [route.path, route.data])).toEqual([
       ['', { embed: false }],
       ['embed', { embed: true }],
+      ['roles', undefined],
     ]);
     expect(appConfig.providers.length).toBeGreaterThan(0);
   });

@@ -1,0 +1,53 @@
+<a class="skip-link" href="#role-url">Skip to role link</a>
+<div class="page">
+  <header class="site-header" data-region="header">
+    <div class="header-bar">
+      <a class="brand" href="/" data-region="brand">
+        <span>TalkToBen <span class="brand-ai">AI</span></span>
+      </a>
+    </div>
+  </header>
+  <main class="role-overlay">
+    <h1>Create a role overlay</h1>
+    <p class="role-lead">
+      Paste a job posting link. TalkToBen reads the public page, writes an overlay from it, and
+      opens a chat framed for that role.
+    </p>
+    <p class="role-lead">
+      Tracked roles are in the
+      <a
+        href="https://docs.google.com/spreadsheets/d/1URrJMiuRYmvPCHID-L2xsfJhwjzqYlKXhmWZ-izEJz0/edit?gid=0#gid=0"
+        target="_blank"
+        rel="noopener noreferrer"
+        >job applications</a
+      >
+      spreadsheet.
+    </p>
+    <form (submit)="onSubmit($event)">
+      <label for="role-url">Role URL</label>
+      <input
+        id="role-url"
+        name="url"
+        type="url"
+        required
+        placeholder="https://jobs.example.com/role/123"
+        [value]="url()"
+        [disabled]="running()"
+        (input)="url.set($any($event.target).value)"
+      />
+      <button type="submit" [disabled]="running()">
+        {{ running() ? 'Creating overlay' : 'Create overlay' }}
+      </button>
+    </form>
+    @if (steps().length) {
+      <ol aria-live="polite">
+        @for (step of steps(); track step.step) {
+          <li [class.done]="step.status === 'done'">{{ step.label }}</li>
+        }
+      </ol>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+  </main>
+</div>
