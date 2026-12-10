@@ -479,41 +479,6 @@
             {{ profile.location }}
           </p>
           <div class="chips">
-            @for (chip of contactChips(); track chip.tone) {
-              @if (chip.enabled) {
-                <a
-                  class="chip"
-                  [attr.data-region]="'chip-' + chip.tone"
-                  [href]="chip.href"
-                  [attr.title]="chip.title"
-                  [attr.target]="chip.href.startsWith('http') ? '_blank' : null"
-                  [attr.rel]="chip.href.startsWith('http') ? 'noopener noreferrer' : null"
-                >
-                  <span [class]="'chip-icon tone-' + chip.tone" aria-hidden="true">
-                    <ng-container
-                      [ngTemplateOutlet]="chipIcon"
-                      [ngTemplateOutletContext]="{ tone: chip.tone }"
-                    />
-                  </span>
-                  <span class="chip-label">{{ chip.label }}</span>
-                </a>
-              } @else {
-                <span
-                  class="chip soon"
-                  [attr.data-region]="'chip-' + chip.tone"
-                  [attr.title]="chip.title"
-                >
-                  <span [class]="'chip-icon tone-' + chip.tone" aria-hidden="true">
-                    <ng-container
-                      [ngTemplateOutlet]="chipIcon"
-                      [ngTemplateOutletContext]="{ tone: chip.tone }"
-                    />
-                  </span>
-                  <span class="chip-label">{{ chip.label }} (soon)</span>
-                </span>
-              }
-            }
-
             <div
               class="resume-bar"
               role="group"
@@ -566,6 +531,43 @@
                 }
               </span>
             </div>
+
+            @for (chip of contactChips(); track chip.tone) {
+              @if (chip.enabled) {
+                <a
+                  class="chip"
+                  [class.chip-split]="chip.tone === 'email' || chip.tone === 'website'"
+                  [attr.data-region]="'chip-' + chip.tone"
+                  [href]="chip.href"
+                  [attr.title]="chip.title"
+                  [attr.target]="chip.href.startsWith('http') ? '_blank' : null"
+                  [attr.rel]="chip.href.startsWith('http') ? 'noopener noreferrer' : null"
+                >
+                  <span [class]="'chip-icon tone-' + chip.tone" aria-hidden="true">
+                    <ng-container
+                      [ngTemplateOutlet]="chipIcon"
+                      [ngTemplateOutletContext]="{ tone: chip.tone }"
+                    />
+                  </span>
+                  <span class="chip-label">{{ chip.label }}</span>
+                </a>
+              } @else {
+                <span
+                  class="chip soon"
+                  [class.chip-split]="chip.tone === 'email' || chip.tone === 'website'"
+                  [attr.data-region]="'chip-' + chip.tone"
+                  [attr.title]="chip.title"
+                >
+                  <span [class]="'chip-icon tone-' + chip.tone" aria-hidden="true">
+                    <ng-container
+                      [ngTemplateOutlet]="chipIcon"
+                      [ngTemplateOutletContext]="{ tone: chip.tone }"
+                    />
+                  </span>
+                  <span class="chip-label">{{ chip.label }} (soon)</span>
+                </span>
+              }
+            }
           </div>
         } @else if (!loadError()) {
           <div class="profile-skeleton" aria-hidden="true">
