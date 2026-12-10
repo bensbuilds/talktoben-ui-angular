@@ -73,6 +73,157 @@ function routeCoord(value: number): string {
   return String(Math.round(value * 1000) / 1000);
 }
 
+type CssBox = { left: number; top: number; width: number; height: number };
+
+/** Drawn phone routes, in diagram coordinates. */
+export type PhoneDiagramRoutes = {
+  stack: string;
+  /** Arrowhead polygon. Points left into a card that has another card beneath it. */
+  stackArrow: string;
+  stackArrowX: number;
+  stackArrowTip: number;
+  solid: string;
+  dashed: string;
+  solidArrowX: number;
+  solidArrowTip: number;
+  dashedArrowX: number;
+  dashedArrowTip: number;
+  junctionX: number;
+  junctionY: number;
+  timingX: number;
+  timingY: number;
+};
+
+/** A backend card farther than this above the AI row has another card beneath it. */
+const PHONE_DIRECT_GAP = 160;
+/** Room for the arrow shaft between the knowledge fork and the AI cards. */
+const PHONE_FORK_CLEARANCE = 20;
+/** Keep the timing label to the right of the junction ring and clear of the side rail. */
+const PHONE_TIMING_INSET = 8;
+/** Incoming side arrow, as a fraction of the backend card height. */
+const PHONE_SIDE_ENTER = 0.3;
+/** Rail inset from the diagram's right edge. The phone padding leaves the arrow a shaft. */
+const PHONE_RAIL_INSET = 4;
+/** Outgoing line meets the card this far above the bottom, clear of the rounded corner. */
+const PHONE_CORNER_CLEAR = 20;
+
+/**
+ * Phone routes for one measured diagram.
+ * The stack rail sits in the right padding. It arrows into the top of the active backend,
+ * unless another backend card sits beneath it: then the arrow meets that card's right side
+ * and the knowledge line leaves the lower right side of the same card. The fork runs to OpenAI and S3.
+ * Returns null when the boxes are not laid out yet.
+ */
+export function phoneDiagramRoutes(
+  origin: CssBox,
+  gutter: number,
+  frontend: CssBox,
+  backend: CssBox,
+  openai: CssBox,
+  s3: CssBox,
+): PhoneDiagramRoutes | null {
+  if (
+    origin.width < 1 ||
+    frontend.height < 1 ||
+    backend.height < 1 ||
+    openai.height < 1 ||
+    s3.height < 1
+  ) {
+    return null;
+  }
+  const xAt = (box: CssBox, fraction: number) => box.left - origin.left + box.width * fraction;
+  const yAt = (box: CssBox, fraction: number) => box.top - origin.top + box.height * fraction;
+  const railX = origin.width - gutter;
+  const startX = xAt(frontend, 1);
+  const startY = yAt(frontend, 0.5);
+  const endX = xAt(backend, 0.5);
+  const tipY = yAt(backend, 0);
+  const baseY = tipY - ROUTE_ARROW;
+  const aiTop = Math.min(yAt(openai, 0), yAt(s3, 0));
+  const jointY = aiTop - ROUTE_ARROW - PHONE_FORK_CLEARANCE;
+  const beBottom = yAt(backend, 1);
+  if (baseY <= startY || jointY <= beBottom) {
+    return null;
+  }
+  const beX = xAt(backend, 0.5);
+  const openaiX = xAt(openai, 0.5);
+  const s3X = xAt(s3, 0.5);
+  const solidBase = yAt(openai, 0) - ROUTE_ARROW;
+  const dashedBase = yAt(s3, 0) - ROUTE_ARROW;
+  const beside = aiTop - beBottom >= PHONE_DIRECT_GAP;
+  const cardRight = Math.round(xAt(backend, 1));
+  const enterY = Math.round(yAt(backend, PHONE_SIDE_ENTER));
+  const leaveY = Math.round(
+    Math.min(beBottom - 2, Math.max(enterY + 12, beBottom - PHONE_CORNER_CLEAR)),
+  );
+  const sideTipX = Math.min(cardRight, railX - ROUTE_ARROW);
+  const neckX = sideTipX + ROUTE_ARROW;
+  const stack = beside
+    ? `${startX},${startY} ${railX},${startY} ${railX},${enterY}${neckX < railX ? ` ${neckX},${enterY}` : ''}`
+    : `${startX},${startY} ${railX},${startY} ${railX},${baseY} ${endX},${baseY}`;
+  const solid = beside
+    ? `${cardRight},${leaveY} ${railX},${leaveY} ${railX},${jointY} ${beX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`
+    : `${beX},${beBottom} ${beX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`;
+  return {
+    stack,
+    stackArrow: beside ? arrowPointsLeft(sideTipX, enterY) : arrowPoints(endX, tipY),
+    stackArrowX: beside ? sideTipX : endX,
+    stackArrowTip: beside ? enterY : tipY,
+    solid,
+    dashed: `${beX},${jointY} ${s3X},${jointY} ${s3X},${dashedBase}`,
+    solidArrowX: openaiX,
+    solidArrowTip: yAt(openai, 0),
+    dashedArrowX: s3X,
+    dashedArrowTip: yAt(s3, 0),
+    junctionX: beX,
+    junctionY: jointY,
+    timingX: beX + PHONE_TIMING_INSET,
+    timingY: jointY,
+  };
+}
+
+function cardBox(diagram: HTMLElement, name: string): CssBox | null {
+  const el = diagram.querySelector(`[data-diagram-card="${name}"]`);
+  if (!el) {
+    return null;
+  }
+  const rect = el.getBoundingClientRect();
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+}
+
+/** True while the diagram is the one-column phone layout. */
+export function isPhoneDiagram(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
+}
+
+/** Measure the phone routes from the cards currently in `diagram`. */
+export function readPhoneRoutes(
+  diagram: HTMLElement | null,
+  narrow: boolean,
+  frontend: 'next' | 'angular',
+  backend: ApiBackend,
+): PhoneDiagramRoutes | null {
+  if (!diagram || !narrow) {
+    return null;
+  }
+  const frontendBox = cardBox(diagram, frontend);
+  const backendBox = cardBox(diagram, backend);
+  const openai = cardBox(diagram, 'openai');
+  const s3 = cardBox(diagram, 's3');
+  if (!frontendBox || !backendBox || !openai || !s3) {
+    return null;
+  }
+  const rect = diagram.getBoundingClientRect();
+  return phoneDiagramRoutes(
+    { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+    PHONE_RAIL_INSET,
+    frontendBox,
+    backendBox,
+    openai,
+    s3,
+  );
+}
+
 /** Orthogonal route as an SVG path, with a short curve at each corner. */
 export function roundedRoutePath(points: string): string {
   const coords = points
@@ -120,11 +271,18 @@ function arrowPoints(x: number, tipY: number): string {
   return `${x - 5},${base} ${x + 5},${base} ${x},${tipY}`;
 }
 
+/** Arrowhead pointing left, with the tip at `tipX`. */
+function arrowPointsLeft(tipX: number, y: number): string {
+  const base = tipX + ROUTE_ARROW;
+  return `${base},${y - 5} ${base},${y + 5} ${tipX},${y}`;
+}
+
 type GithubRepo = { name: string; href: string };
 type DiagramLogo = 'next' | 'angular' | 'go' | 'python' | 'openai' | 'aws';
 type PracticeIcon = 'layers' | 'sparkles' | 'shield' | 'workflow';
 
 type DiagramCardModel = {
+  node: string;
   title: string;
   subtitle: string;
   logo: DiagramLogo;
@@ -184,6 +342,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
   private readonly zone = inject(NgZone);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
+  @ViewChild('diagramRoot') private diagramRoot?: ElementRef<HTMLElement>;
   @ViewChild('routeLines') private routeLines?: ElementRef<HTMLElement>;
   @ViewChild('aiLines') private aiLines?: ElementRef<HTMLElement>;
 
@@ -384,6 +543,8 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
   routeStroke = 2;
   /** Shared length of every short vertical leg, in CSS pixels. */
   routeLeg = ROUTE_LEG;
+  /** Phone routes. Null on the wide layout and before the cards are measured. */
+  phoneRoute: PhoneDiagramRoutes | null = null;
 
   private stackOrigin = { left: 0, top: 0 };
   private aiOrigin = { left: 0, top: 0 };
@@ -409,6 +570,9 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
       this.routeObserver = new ResizeObserver(() => {
         this.zone.run(paint);
       });
+      if (this.diagramRoot) {
+        this.routeObserver.observe(this.diagramRoot.nativeElement);
+      }
       if (this.routeLines) {
         this.routeObserver.observe(this.routeLines.nativeElement);
       }
@@ -506,6 +670,11 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     return roundedRoutePath(points);
   }
 
+  /** Arrowhead for one phone route, with the tip at `tipY`. */
+  arrowFor(x: number, tipY: number): string {
+    return arrowPoints(x, tipY);
+  }
+
   /** Point just above the dashed S3 run, where the timing label sits. */
   get aiTimingAnchor(): { x: number; y: number } | null {
     if (!this.aiJunction) {
@@ -556,6 +725,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     const pageHrefForBackend = new URL(hrefForBackend(pageHref, this.apiBackend), pageHref).href;
     return [
       {
+        node: 'next',
         title: 'Next.js',
         subtitle: 'React 19 · TypeScript',
         logo: 'next',
@@ -566,6 +736,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
         why: 'My first serious dive into modern React. What better way to learn than to build an AI version of myself?',
       },
       {
+        node: 'angular',
         title: 'Angular',
         subtitle: 'TypeScript',
         logo: 'angular',
@@ -585,6 +756,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     ).href;
     return [
       {
+        node: 'go',
         title: 'Go',
         subtitle: 'HTTP API',
         logo: 'go',
@@ -595,6 +767,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
         why: 'Coming from C#/.NET, I wanted to explore a different approach to backend development, particularly simplicity and concurrency.',
       },
       {
+        node: 'python',
         title: 'Python',
         subtitle: 'FastAPI',
         logo: 'python',
@@ -610,6 +783,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
   get aiCards(): DiagramCardModel[] {
     return [
       {
+        node: 'openai',
         title: 'OpenAI',
         subtitle: 'Response generation',
         logo: 'openai',
@@ -617,6 +791,7 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
         why: "The conversational part of my digital twin. It's given approved information about me, not permission to invent a more impressive résumé.",
       },
       {
+        node: 's3',
         title: 'Amazon S3',
         subtitle: 'Knowledge bundle storage',
         logo: 'aws',
@@ -769,6 +944,12 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
       this.aiWidth = ai.clientWidth;
       this.aiHeight = ai.clientHeight;
     }
+    this.phoneRoute = readPhoneRoutes(
+      this.diagramRoot?.nativeElement ?? null,
+      isPhoneDiagram(),
+      ACTIVE_FRONTEND,
+      this.pythonBackend ? 'python' : 'go',
+    );
   }
 
   private clearTechCloseTimer(): void {

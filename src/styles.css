@@ -1413,6 +1413,7 @@ html.light .error {
 }
 
 .hood-diagram {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -1960,15 +1961,52 @@ html.light .error {
 }
 
 .hood-ai-mobile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  color: var(--muted-foreground);
-  font-size: 0.65rem;
-  line-height: 1.25rem;
-  text-align: center;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hood-phone-routes {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hood-phone-routes .hood-route-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (max-width: 639px) {
+  [data-region='hood-lane-ai'] .hood-lane-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hood-route-body {
+    padding-top: 0.5rem;
+  }
+
+  .hood-diagram {
+    padding-right: 1.25rem;
+  }
+
+  [data-region='hood-lane-ai'] > .hood-lane-label {
+    margin-bottom: 4rem;
+  }
+
+  .hood-phone-routes .hood-ai-timing {
+    transform: translate(0, calc(-100% - 6px));
+    font-size: 0.6rem;
+  }
 }
 
 .hood-ai-mobile p {
@@ -2319,7 +2357,8 @@ html.light .error {
   }
 
   .hood-route-mobile,
-  .hood-ai-mobile {
+  .hood-ai-mobile,
+  .hood-phone-routes {
     display: none;
   }
 
