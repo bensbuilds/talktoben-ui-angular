@@ -977,9 +977,9 @@ aside {
 
 .chips {
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.25rem;
   align-items: stretch;
-  margin-top: 0.625rem;
+  margin-top: 0.75rem;
 }
 
 .chip {
@@ -1044,6 +1044,10 @@ button.chip:focus-visible {
 
 .chip-icon.tone-docx {
   color: var(--icon-word);
+}
+
+.chip-split {
+  margin-top: 0.75rem;
 }
 
 .resume-bar {
