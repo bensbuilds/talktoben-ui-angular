@@ -2000,7 +2000,13 @@ html.light .error {
   }
 
   .hood-route-body {
-    padding-top: 0.5rem;
+    /* Match the 1rem under the contract card, above Backend Implementations. */
+    padding-top: 1rem;
+  }
+
+  .hood-stack-ai {
+    /* The diagram gap is 0.5rem; this makes the same 1rem above AI & Knowledge. */
+    margin-top: 0.5rem;
   }
 
   .hood-diagram {
@@ -2008,7 +2014,8 @@ html.light .error {
   }
 
   [data-region='hood-lane-ai'] > .hood-lane-label {
-    margin-bottom: 4rem;
+    /* Timing label shares this row. The fork sits just under it. */
+    margin-bottom: 2rem;
   }
 
   .hood-phone-routes .hood-ai-timing {
