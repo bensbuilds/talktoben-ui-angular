@@ -102,8 +102,8 @@ const PHONE_FORK_CLEARANCE = 20;
 const PHONE_TIMING_INSET = 8;
 /** Incoming side arrow, as a fraction of the backend card height. */
 const PHONE_SIDE_ENTER = 0.3;
-/** Rail inset from the diagram's right edge. The phone padding leaves the arrow a shaft. */
-const PHONE_RAIL_INSET = 4;
+/** Rail inset from the diagram's right edge, so the line clears the border. */
+const PHONE_RAIL_INSET = 12;
 /** Outgoing line meets the card this far above the bottom, clear of the rounded corner. */
 const PHONE_CORNER_CLEAR = 20;
 

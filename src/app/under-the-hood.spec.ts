@@ -277,8 +277,8 @@ describe('UnderTheHood Technology Overview', () => {
         },
       }) as DOMRect;
     document.body.append(diagram);
-    expect(readPhoneRoutes(diagram, true, 'angular', 'python')?.stack).toContain('356,');
-    expect(readPhoneRoutes(diagram, true, 'angular', 'go')?.solid).toContain('356,');
+    expect(readPhoneRoutes(diagram, true, 'angular', 'python')?.stack).toContain('348,513');
+    expect(readPhoneRoutes(diagram, true, 'angular', 'go')?.solid).toContain('348,450 348,450');
     diagram.remove();
     window.matchMedia = originalMatch;
 
