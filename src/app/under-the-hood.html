@@ -31,12 +31,11 @@
         content sync publishes a new revision (usually within about a minute), so edits go live
         without a redeploy. Each turn builds the system prompt from those notes — prompt grounding,
         not RAG. The API appends only the latest question to a JSONL log and does not keep a
-        transcript database. A short-lived counter per network address limits how often chat and
-        Ask Ben can be called. It is not a transcript. Optional
-        <span class="hood-mono">?for=</span> audience overlays tailor
-        the chat for a company or role by re-ranking approved facts only. If a topic is not covered,
-        the assistant says so instead of inventing details, and you can send that question to the
-        real Ben.
+        transcript database. A short-lived counter per network address limits how often chat and Ask
+        Ben can be called. It is not a transcript. Optional
+        <span class="hood-mono">?for=</span> audience overlays tailor the chat for a company or role
+        by re-ranking approved facts only. If a topic is not covered, the assistant says so instead
+        of inventing details, and you can send that question to the real Ben.
       </p>
     </div>
 
@@ -166,7 +165,7 @@
         <div class="hood-stack hood-stack-ai">
           <div class="hood-ai-mobile">
             <p>↓ OpenAI · response generation</p>
-            <p>↓ Amazon S3 · knowledge loading</p>
+            <p>↓ Amazon S3 · Startup load · Background refresh</p>
           </div>
           <div class="hood-ai-route" aria-hidden="true">
             <div #aiLines class="hood-ai-lines">
@@ -202,6 +201,16 @@
                   <polygon [attr.points]="aiLeftArrow" fill="var(--diagram-line)" />
                   <polygon [attr.points]="aiRightArrow" fill="var(--diagram-line)" />
                 </svg>
+              }
+              @if (aiTimingAnchor) {
+                <p
+                  class="hood-ai-timing"
+                  [class.hood-ai-timing-beside]="!backendOnLeft"
+                  [style.left.px]="aiTimingAnchor.x"
+                  [style.top.px]="aiTimingAnchor.y"
+                >
+                  Startup load · Background refresh
+                </p>
               }
             </div>
           </div>
