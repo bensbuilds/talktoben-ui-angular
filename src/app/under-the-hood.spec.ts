@@ -5,6 +5,7 @@ import {
   frontendIsActive,
   frontendLabel,
   outerRailX,
+  roundedRoutePath,
   routeOnLeftFor,
 } from './under-the-hood';
 
@@ -120,6 +121,11 @@ describe('UnderTheHood Technology Overview', () => {
     expect(component.aiLeftArrow).toBe('');
     expect(component.aiRightArrow).toBe('');
     expect(component.aiTimingAnchor).toBeNull();
+    expect(roundedRoutePath('')).toBe('');
+    expect(roundedRoutePath('0,0')).toBe('');
+    expect(roundedRoutePath('0,0 40,0')).toBe('M 0 0 L 40 0');
+    expect(roundedRoutePath('0,0 0,0 40,0')).toContain('L 0 0');
+    expect(roundedRoutePath('0,0 40,0 40,40')).toContain('Q 40 0');
   });
 
   it('draws the Go route on the left and the Python route on the right', () => {
