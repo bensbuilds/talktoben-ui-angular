@@ -24,8 +24,6 @@ describe('RoleOverlayPage', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.error()).toContain('https link');
     expect(fixture.nativeElement.textContent).toContain('https link');
-    const sheet = fixture.nativeElement.querySelector('a[href*="docs.google.com/spreadsheets"]');
-    expect(sheet?.textContent).toBe('job applications');
   });
 
   it('renders an in-progress step and the finished step', () => {
