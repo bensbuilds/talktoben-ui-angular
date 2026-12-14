@@ -331,6 +331,7 @@
                   @if (openTechLabel === item.label) {
                     <div
                       class="hood-tech-tip"
+                      clampTechTip
                       role="tooltip"
                       [id]="techTipId(item.label)"
                       (mouseenter)="showTech(item.label)"
