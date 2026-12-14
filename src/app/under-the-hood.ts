@@ -14,6 +14,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import type { ApiBackend } from './api-backend';
+import { ClampTechTip } from './clamp-tech-tip';
 import {
   hrefForBackend,
   hrefForNextTwin,
@@ -326,7 +327,7 @@ function backendLabel(backend: ApiBackend): string {
  */
 @Component({
   selector: 'app-under-the-hood',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, ClampTechTip],
   templateUrl: './under-the-hood.html',
 })
 export class UnderTheHood implements AfterViewInit, OnDestroy {
