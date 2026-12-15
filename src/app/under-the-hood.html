@@ -162,50 +162,31 @@
                       <ng-container *ngTemplateOutlet="externalMark"></ng-container>
                     </a>
                     <span class="hood-openapi-divider" aria-hidden="true"></span>
-                    <span class="hood-api-reference">
-                      <button
-                        type="button"
-                        class="hood-api-reference-button"
-                        [class.is-open]="apiReferenceOpen"
-                        [attr.aria-expanded]="apiReferenceOpen"
-                        aria-controls="hood-api-reference-tip"
-                        [attr.aria-label]="'API reference. ' + apiReferenceNote"
-                        (click)="toggleApiReference()"
-                        (mouseenter)="showApiReference()"
-                        (mouseleave)="hideApiReferenceSoon()"
-                        (focus)="showApiReference()"
-                        (blur)="hideApiReferenceSoon()"
+                    <a
+                      class="hood-card-repo"
+                      [href]="apiReferenceUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <svg
+                        class="hood-doc-mark"
+                        viewBox="0 0 24 24"
+                        aria-hidden
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
                       >
-                        <svg
-                          class="hood-doc-mark"
-                          viewBox="0 0 24 24"
-                          aria-hidden
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.75"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-                          <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-                          <path d="M10 9H8" />
-                          <path d="M16 13H8" />
-                          <path d="M16 17H8" />
-                        </svg>
-                        <span>API reference</span>
-                      </button>
-                      @if (apiReferenceOpen) {
-                        <span
-                          class="hood-api-reference-tip"
-                          id="hood-api-reference-tip"
-                          role="tooltip"
-                          (mouseenter)="showApiReference()"
-                          (mouseleave)="hideApiReferenceSoon()"
-                        >
-                          {{ apiReferenceNote }}
-                        </span>
-                      }
-                    </span>
+                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                        <path d="M10 9H8" />
+                        <path d="M16 13H8" />
+                        <path d="M16 17H8" />
+                      </svg>
+                      <span>API reference</span>
+                      <ng-container *ngTemplateOutlet="externalMark"></ng-container>
+                    </a>
                   </div>
                 </div>
                 <p class="hood-detail">One API specification for both frontends and backends.</p>

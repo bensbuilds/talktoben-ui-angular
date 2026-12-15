@@ -343,29 +343,16 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
   @Input() theme: Theme = 'dark';
 
   readonly openApiRepo = OPENAPI_REPO;
-  /**
-   * docs.talktoben.ai has no DNS yet. AWS refused the CloudFront distribution
-   * until the account is verified, so the label explains that instead of linking.
-   */
-  readonly apiReferenceNote =
-    "The API reference isn't live yet. AWS needs to verify this account before CloudFront can serve it, and I'm working with them to resolve that.";
+  readonly apiReferenceUrl = 'https://docs.talktoben.ai';
   readonly activeFrontend = ACTIVE_FRONTEND;
 
   /** Label of the Technology Overview chip whose explanation is open, if any. */
   openTechLabel: string | null = null;
 
-  /** When true, the API reference explanation is visible. */
-  apiReferenceOpen = false;
-
   /** When true, the open tip stays until Escape, outside click, or a second toggle. */
   private stickyTech = false;
 
-  /** When true, the API reference note stays until Escape, outside click, or a second toggle. */
-  private apiReferenceSticky = false;
-
   private techCloseTimer: ReturnType<typeof setTimeout> | null = null;
-
-  private apiReferenceCloseTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly techGroups: TechGroup[] = [
     {
@@ -582,7 +569,6 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     if (this.scrollFrame) {
       cancelAnimationFrame(this.scrollFrame);
     }
-    this.clearApiReferenceCloseTimer();
   }
 
   private onRouteScroll = (): void => {
@@ -843,41 +829,11 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     this.stickyTech = true;
   }
 
-  showApiReference(): void {
-    this.clearApiReferenceCloseTimer();
-    this.apiReferenceOpen = true;
-  }
-
-  hideApiReferenceSoon(): void {
-    if (this.apiReferenceSticky) {
-      return;
-    }
-    this.clearApiReferenceCloseTimer();
-    this.apiReferenceCloseTimer = setTimeout(() => {
-      this.apiReferenceOpen = false;
-      this.apiReferenceCloseTimer = null;
-    }, 100);
-  }
-
-  toggleApiReference(): void {
-    this.clearApiReferenceCloseTimer();
-    if (this.apiReferenceSticky && this.apiReferenceOpen) {
-      this.apiReferenceSticky = false;
-      this.apiReferenceOpen = false;
-      return;
-    }
-    this.apiReferenceOpen = true;
-    this.apiReferenceSticky = true;
-  }
-
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.clearTechCloseTimer();
     this.stickyTech = false;
     this.openTechLabel = null;
-    this.clearApiReferenceCloseTimer();
-    this.apiReferenceSticky = false;
-    this.apiReferenceOpen = false;
   }
 
   @HostListener('document:pointerdown', ['$event'])
@@ -889,14 +845,6 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     if (this.stickyTech && this.openTechLabel != null && !target.closest('.hood-tech-item')) {
       this.stickyTech = false;
       this.openTechLabel = null;
-    }
-    if (
-      this.apiReferenceSticky &&
-      this.apiReferenceOpen &&
-      !target.closest('.hood-api-reference')
-    ) {
-      this.apiReferenceSticky = false;
-      this.apiReferenceOpen = false;
     }
   }
 
@@ -948,13 +896,6 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     if (this.techCloseTimer != null) {
       clearTimeout(this.techCloseTimer);
       this.techCloseTimer = null;
-    }
-  }
-
-  private clearApiReferenceCloseTimer(): void {
-    if (this.apiReferenceCloseTimer != null) {
-      clearTimeout(this.apiReferenceCloseTimer);
-      this.apiReferenceCloseTimer = null;
     }
   }
 }
