@@ -41,10 +41,66 @@ const ROUTE_ARROW = 7;
 const COLUMN_GAP = 8;
 /** How far a corner eases off the sharp turn. Small next to the 26px legs. */
 const ROUTE_CORNER = 6;
+/** Gap between Python's dashed drop and the start of the timing label. */
+const PYTHON_LABEL_GAP = 12;
+/** Keep the timing label this far inside the route box. */
+const PYTHON_LABEL_EDGE = 8;
+/** Rendered width of "Startup load · Background refresh" at 0.65rem. */
+const PYTHON_LABEL_WIDTH = 160;
+/** Widest line of the wrapped label ("Background refresh") at 0.65rem. */
+const PYTHON_LABEL_WRAP_WIDTH = 96;
+/** Keep Python's drop at least this far inside the right-hand card. */
+const PYTHON_CARD_INSET = 12;
 
 function columnX(width: number, onLeft: boolean): number {
   const span = (width - COLUMN_GAP) / 4;
   return onLeft ? span : width - span;
+}
+
+/**
+ * Desktop routes from the active backend to OpenAI (solid) and S3 (dashed).
+ * For Go, `s3X` is the right column center. For Python the stem and the S3 drop share that x.
+ */
+function knowledgeRoutePoints(
+  leftX: number,
+  rightX: number,
+  s3X: number,
+  top: number,
+  leg: number,
+  backendOnLeft: boolean,
+): { solid: string; dashed: string; jointY: number; tipY: number } {
+  const jointY = top + leg + ROUTE_RING;
+  const tipY = jointY + leg;
+  const base = tipY - ROUTE_ARROW;
+  const solid = backendOnLeft
+    ? `${leftX},${top} ${leftX},${base}`
+    : `${s3X},${top} ${s3X},${jointY} ${leftX},${jointY} ${leftX},${base}`;
+  const dashed = backendOnLeft
+    ? `${leftX},${jointY} ${rightX},${jointY} ${rightX},${base}`
+    : `${s3X},${jointY} ${s3X},${base}`;
+  return { solid, dashed, jointY, tipY };
+}
+
+/** Python's timing label stays on one line when that line fits in the route. */
+function pythonLabelFitsOnOneLine(width: number, rightX: number): boolean {
+  return rightX + PYTHON_LABEL_GAP + PYTHON_LABEL_WIDTH <= width - PYTHON_LABEL_EDGE;
+}
+
+/**
+ * X of Python's straight drop into S3.
+ * Uses the column center when the timing label fits beside it, and steps left only as far as the label needs.
+ * On a row too narrow for one line, the drop stays on the card and the label wraps.
+ */
+function pythonDropX(width: number, columnCenter: number): number {
+  const minX = (width + COLUMN_GAP) / 2 + PYTHON_CARD_INSET;
+  // One pixel of slack, so device-pixel snapping cannot push the label past the edge.
+  const roomFor = (labelWidth: number) =>
+    width - PYTHON_LABEL_EDGE - PYTHON_LABEL_GAP - labelWidth - 1;
+  const oneLineX = roomFor(PYTHON_LABEL_WIDTH);
+  if (oneLineX >= minX) {
+    return Math.min(columnCenter, oneLineX);
+  }
+  return Math.min(columnCenter, Math.max(minX, roomFor(PYTHON_LABEL_WRAP_WIDTH)));
 }
 
 /** Next.js draws its route down the left side. This Angular host draws it down the right. */
@@ -615,32 +671,12 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
 
   /** Solid OpenAI route. The active backend is where it starts. */
   get aiSolidPoints(): string {
-    const { aiWidth: width, aiHeight: height } = this;
-    if (width === 0 || height <= ROUTE_LEG) {
-      return '';
-    }
-    const leftX = this.snapAiX(columnX(width, true));
-    const rightX = this.snapAiX(columnX(width, false));
-    const top = this.snapAiY(0);
-    const joint = top + this.routeLeg + ROUTE_RING;
-    const base = joint + this.routeLeg - ROUTE_ARROW;
-    return this.backendOnLeft
-      ? `${leftX},${top} ${leftX},${base}`
-      : `${rightX},${top} ${rightX},${joint} ${leftX},${joint} ${leftX},${base}`;
+    return this.knowledgePoints()?.solid ?? '';
   }
 
   /** Dashed S3 route, same stroke width as the solid route. */
   get aiDashedPoints(): string {
-    if (!this.aiSolidPoints) {
-      return '';
-    }
-    const leftX = this.snapAiX(columnX(this.aiWidth, true));
-    const rightX = this.snapAiX(columnX(this.aiWidth, false));
-    const joint = this.snapAiY(0) + this.routeLeg + ROUTE_RING;
-    const base = joint + this.routeLeg - ROUTE_ARROW;
-    return this.backendOnLeft
-      ? `${leftX},${joint} ${rightX},${joint} ${rightX},${base}`
-      : `${rightX},${joint} ${rightX},${base}`;
+    return this.knowledgePoints()?.dashed ?? '';
   }
 
   /** Curved SVG path for one measured route. */
@@ -653,45 +689,79 @@ export class UnderTheHood implements AfterViewInit, OnDestroy {
     return arrowPoints(x, tipY);
   }
 
-  /** Point just above the dashed S3 run, where the timing label sits. */
+  /**
+   * Anchor for the timing label. Go centers it on the dashed run.
+   * Python anchors it on the dashed drop, and the label sits to the right of that drop.
+   */
   get aiTimingAnchor(): { x: number; y: number } | null {
-    if (!this.aiJunction) {
+    const points = this.knowledgePoints();
+    if (!points) {
       return null;
     }
-    const leftX = this.snapAiX(columnX(this.aiWidth, true));
-    const rightX = this.snapAiX(columnX(this.aiWidth, false));
     return {
-      x: this.backendOnLeft ? (leftX + rightX) / 2 : rightX,
-      y: this.aiJunction.y,
+      x: this.backendOnLeft ? (points.leftX + points.rightX) / 2 : points.s3X,
+      y: points.jointY,
     };
   }
 
+  /** True when Python's timing label fits on one line to the right of the dashed drop. */
+  get aiTimingOnOneLine(): boolean {
+    const points = this.knowledgePoints();
+    if (!points || this.backendOnLeft) {
+      return false;
+    }
+    return pythonLabelFitsOnOneLine(this.aiWidth, points.s3X);
+  }
+
+  /** Junction ring. Go uses the column center. Python uses the straight drop into S3. */
   get aiJunction(): { x: number; y: number } | null {
-    if (!this.aiSolidPoints) {
+    const points = this.knowledgePoints();
+    if (!points) {
       return null;
     }
     return {
-      x: this.snapAiX(columnX(this.aiWidth, this.backendOnLeft)),
-      y: this.snapAiY(0) + this.routeLeg + ROUTE_RING,
+      x: this.backendOnLeft ? points.leftX : points.s3X,
+      y: points.jointY,
     };
   }
 
+  /** Arrow into the OpenAI card. */
   get aiLeftArrow(): string {
-    return this.aiSolidPoints
-      ? arrowPoints(
-          this.snapAiX(columnX(this.aiWidth, true)),
-          this.snapAiY(0) + this.routeLeg + ROUTE_RING + this.routeLeg,
-        )
-      : '';
+    const points = this.knowledgePoints();
+    return points ? arrowPoints(points.leftX, points.tipY) : '';
   }
 
+  /** Arrow into the S3 card. Python's tip is the straight drop. */
   get aiRightArrow(): string {
-    return this.aiSolidPoints
-      ? arrowPoints(
-          this.snapAiX(columnX(this.aiWidth, false)),
-          this.snapAiY(0) + this.routeLeg + ROUTE_RING + this.routeLeg,
-        )
-      : '';
+    const points = this.knowledgePoints();
+    return points ? arrowPoints(points.s3X, points.tipY) : '';
+  }
+
+  /** Measured desktop knowledge routes, or null before the row has a size. */
+  private knowledgePoints(): {
+    solid: string;
+    dashed: string;
+    jointY: number;
+    tipY: number;
+    leftX: number;
+    rightX: number;
+    s3X: number;
+  } | null {
+    const { aiWidth: width, aiHeight: height } = this;
+    if (width === 0 || height <= ROUTE_LEG) {
+      return null;
+    }
+    const leftX = this.snapAiX(columnX(width, true));
+    const rightCol = columnX(width, false);
+    const rightX = this.snapAiX(rightCol);
+    const s3X = this.backendOnLeft ? rightX : this.snapAiX(pythonDropX(width, rightCol));
+    const top = this.snapAiY(0);
+    return {
+      ...knowledgeRoutePoints(leftX, rightX, s3X, top, this.routeLeg, this.backendOnLeft),
+      leftX,
+      rightX,
+      s3X,
+    };
   }
 
   get activeStackLabel(): string {
