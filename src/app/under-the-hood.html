@@ -257,11 +257,18 @@
               @if (aiTimingAnchor) {
                 <p
                   class="hood-ai-timing"
-                  [class.hood-ai-timing-beside]="!backendOnLeft"
+                  [class.hood-ai-timing-beside]="aiTimingOnOneLine"
+                  [class.hood-ai-timing-wrap]="!backendOnLeft && !aiTimingOnOneLine"
                   [style.left.px]="aiTimingAnchor.x"
                   [style.top.px]="aiTimingAnchor.y"
                 >
-                  Startup load · Background refresh
+                  @if (!backendOnLeft && !aiTimingOnOneLine) {
+                    Startup load ·
+                    <br />
+                    Background refresh
+                  } @else {
+                    Startup load · Background refresh
+                  }
                 </p>
               }
             </div>

@@ -1896,8 +1896,15 @@ html.light .error {
   white-space: nowrap;
 }
 
+/* Python: the label sits under the solid line and to the right of the dashed drop. */
 .hood-ai-timing-beside {
-  transform: translate(calc(-100% - 10px), calc(-100% - 6px));
+  transform: translate(12px, 2px);
+}
+
+/* Python on a narrow desktop row: two lines, still to the right of the dashed drop. */
+.hood-ai-timing-wrap {
+  transform: translate(12px, calc(-50% - 4px));
+  text-align: left;
 }
 
 /* Active-stack route. Geometry matches the Next diagram's gap-2 column centers. */

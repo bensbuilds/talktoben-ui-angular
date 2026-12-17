@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -293,6 +294,7 @@ describe('UnderTheHood Technology Overview', () => {
     component.aiWidth = 0;
     component.aiHeight = 80;
     expect(component.aiSolidPoints).toBe('');
+    expect(component.aiTimingOnOneLine).toBe(false);
     component.aiWidth = 400;
     component.aiHeight = 26;
     expect(component.aiSolidPoints).toBe('');
@@ -309,6 +311,7 @@ describe('UnderTheHood Technology Overview', () => {
     expect(component.aiDashedPoints.split(' ')).toHaveLength(3);
     expect(component.aiJunction).not.toBeNull();
     expect(component.aiTimingAnchor?.x).toBeGreaterThan(component.aiJunction?.x ?? 0);
+    expect(component.aiTimingOnOneLine).toBe(false);
     fixture.detectChanges();
     expect(component.aiLeftArrow.split(' ')).toHaveLength(3);
     expect(component.aiRightArrow.split(' ')).toHaveLength(3);
@@ -326,11 +329,34 @@ describe('UnderTheHood Technology Overview', () => {
     expect(component.aiCards.every((card) => card.active === false)).toBe(true);
     const s3 = component.aiCards.find((card) => card.logo === 'aws');
     expect(s3?.subtitle).toBe('Knowledge bundle storage');
-    expect(component.aiTimingAnchor?.x).toBe(component.aiJunction?.x);
+    const jointX = component.aiJunction?.x ?? 0;
+    const jointY = component.aiJunction?.y ?? 0;
+    expect(jointX).toBe(219);
+    expect(component.aiTimingAnchor?.x).toBe(jointX);
+    expect(component.aiTimingOnOneLine).toBe(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.hood-ai-timing-beside')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.hood-ai-timing-wrap')).toBeFalsy();
+    const base = jointY + component.routeLeg - 7;
+    expect(component.aiDashedPoints).toBe(`${jointX},${jointY} ${jointX},${base}`);
+    const s3Tip = component.aiRightArrow.split(' ').at(-1);
+    expect(Number(s3Tip?.split(',')[0])).toBe(jointX);
     expect(component.aiSolidPoints.split(' ')).toHaveLength(4);
     expect(component.aiDashedPoints.split(' ')).toHaveLength(2);
     expect(component.stackPoints.split(' ')).toHaveLength(6);
     expect(component.stackArrow.split(' ')).toHaveLength(3);
+    component.aiWidth = 800;
+    expect(component.aiJunction?.x).toBe(602);
+    expect(component.aiTimingOnOneLine).toBe(true);
+    fixture.componentRef.injector.get(ChangeDetectorRef).detectChanges();
+    expect(fixture.nativeElement.querySelector('.hood-ai-timing-beside')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.hood-ai-timing-wrap')).toBeFalsy();
+    component.aiWidth = 240;
+    expect(component.aiJunction?.x).toBe(136);
+    expect(component.aiTimingOnOneLine).toBe(false);
+    fixture.componentRef.injector.get(ChangeDetectorRef).detectChanges();
+    expect(fixture.nativeElement.querySelector('.hood-ai-timing-wrap')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.hood-ai-timing-beside')).toBeFalsy();
   });
 
   it('remeasures the route when the page scrolls', () => {
