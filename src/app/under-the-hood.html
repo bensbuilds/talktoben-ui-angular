@@ -91,10 +91,17 @@
             </svg>
             <p
               class="hood-ai-timing"
+              [class.hood-ai-timing-beside]="phoneRoute.straightS3 && phoneRoute.timingOneLine"
+              [class.hood-ai-timing-wrap]="phoneRoute.straightS3 && !phoneRoute.timingOneLine"
               [style.left.px]="phoneRoute.timingX"
               [style.top.px]="phoneRoute.timingY"
             >
-              Startup load · Background refresh
+              @if (phoneRoute.straightS3 && !phoneRoute.timingOneLine) {
+                Startup load · <br />
+                Background refresh
+              } @else {
+                Startup load · Background refresh
+              }
             </p>
           </div>
         }
