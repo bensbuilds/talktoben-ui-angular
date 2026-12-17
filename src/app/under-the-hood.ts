@@ -149,6 +149,10 @@ export type PhoneDiagramRoutes = {
   junctionY: number;
   timingX: number;
   timingY: number;
+  /** Python drops straight into S3. The timing label sits to the right of that drop. */
+  straightS3: boolean;
+  /** The straight-drop label fits on one line. */
+  timingOneLine: boolean;
 };
 
 /** Room for the arrow shaft between the knowledge fork and the AI cards. */
@@ -161,11 +165,14 @@ const PHONE_SIDE_ENTER = 0.3;
 const PHONE_RAIL_INSET = 12;
 /** Outgoing line meets the card this far above the bottom, clear of the rounded corner. */
 const PHONE_CORNER_CLEAR = 20;
+/** Phone Python drop sits this far left of the widest label-fit position. */
+const PHONE_S3_NUDGE = 24;
 
 /**
  * Phone routes for one measured diagram.
- * The stack rail sits in the right padding. It arrows into the right side of the active backend,
- * and the knowledge line leaves that card's lower right side. The fork runs to OpenAI and S3.
+ * The stack rail sits in the right padding. It arrows into the right side of the active backend.
+ * Go's knowledge line leaves that card's lower right side and forks to OpenAI and S3.
+ * Python drops straight into S3 from the bottom of the card, as close to center as the label allows.
  * Returns null when the boxes are not laid out yet.
  */
 export function phoneDiagramRoutes(
@@ -175,6 +182,7 @@ export function phoneDiagramRoutes(
   backend: CssBox,
   openai: CssBox,
   s3: CssBox,
+  straightIntoS3 = false,
 ): PhoneDiagramRoutes | null {
   if (
     origin.width < 1 ||
@@ -211,22 +219,39 @@ export function phoneDiagramRoutes(
   const sideTipX = Math.min(cardRight, railX - ROUTE_ARROW);
   const neckX = sideTipX + ROUTE_ARROW;
   const stack = `${startX},${startY} ${railX},${startY} ${railX},${enterY}${neckX < railX ? ` ${neckX},${enterY}` : ''}`;
-  const solid = `${cardRight},${leaveY} ${railX},${leaveY} ${railX},${jointY} ${beX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`;
+  const dropX = straightIntoS3
+    ? Math.min(
+        s3X,
+        Math.max(
+          xAt(s3, 0) + PYTHON_CARD_INSET,
+          openaiX + ROUTE_LEG,
+          pythonDropX(origin.width, s3X) - PHONE_S3_NUDGE,
+        ),
+      )
+    : s3X;
+  const solid = straightIntoS3
+    ? `${dropX},${beBottom} ${dropX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`
+    : `${cardRight},${leaveY} ${railX},${leaveY} ${railX},${jointY} ${beX},${jointY} ${openaiX},${jointY} ${openaiX},${solidBase}`;
+  const dashed = straightIntoS3
+    ? `${dropX},${jointY} ${dropX},${dashedBase}`
+    : `${beX},${jointY} ${s3X},${jointY} ${s3X},${dashedBase}`;
   return {
     stack,
     stackArrow: arrowPointsLeft(sideTipX, enterY),
     stackArrowX: sideTipX,
     stackArrowTip: enterY,
     solid,
-    dashed: `${beX},${jointY} ${s3X},${jointY} ${s3X},${dashedBase}`,
+    dashed,
     solidArrowX: openaiX,
     solidArrowTip: yAt(openai, 0),
-    dashedArrowX: s3X,
+    dashedArrowX: straightIntoS3 ? dropX : s3X,
     dashedArrowTip: yAt(s3, 0),
-    junctionX: beX,
+    junctionX: straightIntoS3 ? dropX : beX,
     junctionY: jointY,
-    timingX: beX + PHONE_TIMING_INSET,
+    timingX: straightIntoS3 ? dropX : beX + PHONE_TIMING_INSET,
     timingY: jointY,
+    straightS3: straightIntoS3,
+    timingOneLine: straightIntoS3 && pythonLabelFitsOnOneLine(origin.width, dropX),
   };
 }
 
@@ -269,6 +294,7 @@ export function readPhoneRoutes(
     backendBox,
     openai,
     s3,
+    backend === 'python',
   );
 }
 
