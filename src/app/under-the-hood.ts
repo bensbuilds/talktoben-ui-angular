@@ -159,8 +159,10 @@ export type PhoneDiagramRoutes = {
 const PHONE_FORK_CLEARANCE = 20;
 /** Keep the timing label to the right of the junction ring and clear of the side rail. */
 const PHONE_TIMING_INSET = 8;
-/** Incoming side arrow, as a fraction of the backend card height. */
+/** Go's incoming arrow stays in the upper part of the card, above the side exit. */
 const PHONE_SIDE_ENTER = 0.3;
+/** Python has no side exit, so the incoming arrow meets the vertical middle. */
+const PHONE_PYTHON_SIDE_ENTER = 0.5;
 /** Rail inset from the diagram's right edge, so the line clears the border. */
 const PHONE_RAIL_INSET = 12;
 /** Outgoing line meets the card this far above the bottom, clear of the rounded corner. */
@@ -171,6 +173,7 @@ const PHONE_S3_NUDGE = 24;
 /**
  * Phone routes for one measured diagram.
  * The stack rail sits in the right padding. It arrows into the right side of the active backend.
+ * Go's arrow stays above that card's side exit. Python's arrow meets the vertical middle.
  * Go's knowledge line leaves that card's lower right side and forks to OpenAI and S3.
  * Python drops straight into S3 from the bottom of the card, as close to center as the label allows.
  * Returns null when the boxes are not laid out yet.
@@ -212,7 +215,8 @@ export function phoneDiagramRoutes(
   const solidBase = yAt(openai, 0) - ROUTE_ARROW;
   const dashedBase = yAt(s3, 0) - ROUTE_ARROW;
   const cardRight = Math.round(xAt(backend, 1));
-  const enterY = Math.round(yAt(backend, PHONE_SIDE_ENTER));
+  const enterFraction = straightIntoS3 ? PHONE_PYTHON_SIDE_ENTER : PHONE_SIDE_ENTER;
+  const enterY = Math.round(yAt(backend, enterFraction));
   const leaveY = Math.round(
     Math.min(beBottom - 2, Math.max(enterY + 12, beBottom - PHONE_CORNER_CLEAR)),
   );
