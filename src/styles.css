@@ -283,14 +283,6 @@ textarea:focus-visible {
   border-radius: 0.9rem;
 }
 
-.theme-button,
-.menu-button {
-  transition:
-    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 .theme-button {
   color: var(--foreground);
 }
@@ -333,7 +325,6 @@ textarea:focus-visible {
   font-weight: 500;
   text-decoration: none;
   border-radius: 0.9rem;
-  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .section-menu.is-open .section-nav-link:hover {
@@ -390,9 +381,6 @@ textarea:focus-visible {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 1.62rem;
-  transition:
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .starter-toggle {
@@ -496,7 +484,6 @@ textarea:focus-visible {
   background: transparent;
   border: 0;
   border-radius: 1.26rem;
-  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .starter-menu button:hover {
@@ -529,7 +516,6 @@ textarea:focus-visible {
   height: 1rem;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 200ms;
 }
 
 .transcript-fade.visible {
@@ -575,25 +561,6 @@ textarea:focus-visible {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 1.62rem;
-  animation: bubble-enter 300ms ease-out both;
-}
-
-@keyframes bubble-enter {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bubble {
-    animation: none;
-  }
 }
 
 .bubble.user {
@@ -773,9 +740,6 @@ html.dark .bubble.user {
   text-decoration: none;
   border: 1px solid var(--border);
   border-radius: 1.26rem;
-  transition:
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .project-card:hover {
@@ -820,9 +784,6 @@ html.dark .bubble.user {
   background: transparent;
   border: 1px solid var(--border);
   border-radius: 1.26rem;
-  transition:
-    background-color 150ms,
-    border-color 150ms;
 }
 
 .reply-prompt:hover:not(:disabled) {
@@ -841,22 +802,6 @@ html.dark .bubble.user {
   opacity: 1;
 }
 
-@keyframes prompt-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.prompt-rise {
-  animation: prompt-rise 300ms ease-out both;
-}
-
 .prompt-caret::after {
   content: '';
   display: inline-block;
@@ -869,7 +814,6 @@ html.dark .bubble.user {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .prompt-rise,
   .prompt-caret::after {
     animation: none;
   }
@@ -1009,10 +953,6 @@ aside {
   background: color-mix(in srgb, var(--background) 30%, transparent);
   border: 1px solid var(--border);
   border-radius: 1.26rem;
-  transition:
-    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 a.chip:hover,
@@ -1118,7 +1058,6 @@ button.chip:focus-visible {
   padding-left: 0.5rem;
   font-weight: 400;
   white-space: nowrap;
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .resume-file a.tone-pdf {
@@ -1198,7 +1137,6 @@ html.dark .resume-file a:focus-visible {
   text-underline-offset: 2px;
   background: transparent;
   border: 0;
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ask-ben button:hover:not(:disabled),
@@ -2168,10 +2106,6 @@ html.light .error {
   font-size: 0.75rem;
   line-height: 1rem;
   cursor: pointer;
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease;
 }
 
 .hood-tech-pill:hover,
@@ -2991,9 +2925,6 @@ html.light .error {
   background: var(--background);
   border: 1px solid var(--border);
   border-radius: calc(0.9rem * 1.4);
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
 }
 
 .devtools-option:hover:not(:disabled):not(.active) {
