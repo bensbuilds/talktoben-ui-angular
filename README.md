@@ -56,4 +56,4 @@ Pushes to `main` publish a static build to S3 and invalidate CloudFront. The liv
 
 The sync does not delete objects that were removed from git. The production build calls `https://api.talktoben.ai`, and `?backend=python` calls `https://api.python.talktoben.ai`. Both APIs must allow `https://angular.talktoben.ai`.
 
-`/embed` has no file of its own. Attach `deploy/spa-routing.js` as a CloudFront viewer-request function. It serves real files and rewrites every other path to `/index.html`.
+Attach `deploy/spa-routing.js` as a CloudFront viewer-request function. It serves real files, rewrites `/embed` to `/embed.html` so that route can send `noindex`, and rewrites every other path to `/index.html`.
