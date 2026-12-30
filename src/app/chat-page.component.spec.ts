@@ -136,7 +136,10 @@ describe('ChatPage', () => {
     const page = await mount({ audience: 'fixture-co' });
     expect(page.embed).toBe(false);
     expect(page.profile()?.displayName).toBe('Ben');
-    expect(page.assistantName()).toContain('Ben');
+    expect(page.assistantName()).toBe('Ben (AI)');
+    expect(document.querySelector('[data-region="profile-name"]')?.textContent?.trim()).toBe(
+      'Benjamin Gregg',
+    );
     expect(page.featuredStarters()).toEqual(['What is your experience?']);
     expect(page.mobileQuestions().length).toBeGreaterThan(0);
     expect(page.portrait()).toContain('portrait');
