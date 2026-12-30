@@ -336,7 +336,7 @@
                       @if (cards.length > 0) {
                         <ul class="project-cards">
                           @for (item of cards; track item.project.id) {
-                            <li class="prompt-rise">
+                            <li>
                               <a
                                 class="project-card"
                                 [href]="item.project.url"
@@ -366,7 +366,7 @@
                       @if (prompts.length > 0) {
                         <ul class="reply-prompts">
                           @for (item of prompts; track item.prompt) {
-                            <li class="prompt-rise">
+                            <li>
                               <button
                                 type="button"
                                 class="reply-prompt"
