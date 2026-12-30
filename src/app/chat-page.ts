@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../environments/environment';
 import {
@@ -122,6 +123,7 @@ interface RevealedPrompt {
 export class ChatPage {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly meta = inject(Meta);
 
   /** `/embed` is the chat-only route. The full page adds the header and sections. */
   readonly embed = this.route.snapshot.data['embed'] === true;
@@ -185,6 +187,7 @@ export class ChatPage {
   private abort: AbortController | null = null;
 
   constructor() {
+    this.syncEmbedRobots();
     applyThemeClass(this.theme());
     void this.loadProfile();
     this.watchTranscriptEdges();
@@ -210,6 +213,15 @@ export class ChatPage {
 
   pendingMark(): string {
     return '.'.repeat(this.pendingFrame() + 1);
+  }
+
+  /** `/embed` stays out of search results. The full page leaves indexing alone. */
+  private syncEmbedRobots(): void {
+    if (this.embed) {
+      this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+      return;
+    }
+    this.meta.removeTag('name="robots"');
   }
 
   /** Escape and a click outside close the same menus as the Next.js page. */

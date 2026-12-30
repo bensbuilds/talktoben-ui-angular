@@ -135,6 +135,7 @@ describe('ChatPage', () => {
   it('loads the profile and toggles the page chrome', async () => {
     const page = await mount({ audience: 'fixture-co' });
     expect(page.embed).toBe(false);
+    expect(document.querySelector('meta[name="robots"]')).toBeNull();
     expect(page.profile()?.displayName).toBe('Ben');
     expect(page.assistantName()).toContain('Ben');
     expect(page.featuredStarters()).toEqual(['What is your experience?']);
@@ -296,6 +297,9 @@ describe('ChatPage', () => {
   it('shows settled cards and prompts when motion is reduced', async () => {
     const page = await mount({ embed: true, reducedMotion: true });
     expect(page.embed).toBe(true);
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex, nofollow',
+    );
     const at = new Date('2026-12-08T20:26:00');
     page.turns.set([
       {
