@@ -136,6 +136,10 @@ describe('ChatPage', () => {
     const page = await mount({ audience: 'fixture-co' });
     expect(page.embed).toBe(false);
     expect(document.querySelector('meta[name="robots"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-region="brand"]')?.getAttribute('href')).toBe(
+      '#top',
+    );
+    expect(fixture.nativeElement.querySelector('#top')).toBeTruthy();
     expect(page.profile()?.displayName).toBe('Ben');
     expect(page.assistantName()).toBe('Ben (AI)');
     expect(document.querySelector('[data-region="profile-name"]')?.textContent?.trim()).toBe(
